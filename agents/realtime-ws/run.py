@@ -130,7 +130,7 @@ def run_openai(cfg, pcm, vad_probe):
     ws.send(json.dumps({"type": "session.update", "session": {
         "type": "realtime", "output_modalities": ["audio"],
         "instructions": INSTRUCTIONS + MENU.read_text(),
-        "tools": TOOLS, "tool_choice": "auto",
+        "tools": TOOLS, "tool_choice": "required",
         "audio": {"input": {"format": {"type": "audio/pcm", "rate": 24000},
                             "turn_detection": vad},
                   "output": {"format": {"type": "audio/pcm", "rate": 24000}, "voice": "marin"}}}}))
@@ -177,7 +177,8 @@ def run_openai(cfg, pcm, vad_probe):
     if not vad_probe:
         ws.send(json.dumps({"type": "input_audio_buffer.commit"}))
         ws.send(json.dumps({"type": "response.create",
-                            "response": {"output_modalities": ["audio"]}}))
+                            "response": {"output_modalities": ["audio"],
+                                         "tool_choice": "required"}}))
     else:
         time.sleep(3)  # let the final VAD window close
     deadline = time.time() + 90
