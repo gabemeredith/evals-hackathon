@@ -1,0 +1,25 @@
+# Inkling via Tinker (Thinking Machines' SDK, no Modal endpoint): raw clip -> Inkling -> 4-key ticket + reply.
+# Same prompt and retries as agents/audio-native. Audio-capable models (checked 2026-12-05):
+#   thinkingmachines/Inkling, thinkingmachines/Inkling-Small. Inkling-2-Mini / Inkling-2-Small reject audio.
+# Inkling thinks in visible text first: keep MAX_TOKENS at 16000 (4000 runs out before the answer).
+name: inkling-tinker
+install_cmd: pip install --quiet tinker==0.41.0 tinker-cookbook==0.7.1 tml-renderers==0.5.0 imageio-ffmpeg==0.5.1
+run_cmd: MODEL={MODEL} MAX_TOKENS={MAX_TOKENS} python3 /bundle/*/run.py "{problem_statement_path}"
+output_artifacts:
+  - path: artifacts/ticket.json
+    source: /logs/artifacts/ticket.json
+install_egress: "*"
+egress_allowlist:
+  - "*.thinkingmachines.dev"
+  - "*.thinkingmachines.ai"
+secrets:
+  TINKER_API_KEY: tinker-key-env
+defaults:
+  MODEL:
+    type: str
+    required: false
+    default: thinkingmachines/Inkling
+  MAX_TOKENS:
+    type: int
+    required: false
+    default: 16000
