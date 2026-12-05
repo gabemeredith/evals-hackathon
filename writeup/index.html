@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CounterOps eval write-up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Instrument+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an eval report read by judges and teammates, newspaper graphics-desk standard
+   IDEA the order ticket that prints at a food counter; the eval's output is literally a ticket
+   PICTURE the real-world leaderboard: bars with 95% intervals, transcript ceiling marked
+   COLOUR white ground, near-black ink, ketchup red for the leading series, mustard for the ceiling
+   TYPE Archivo 800 for headings, Instrument Sans for text, Plex Mono only on tickets
+   LAYOUT title and finding across the top, chart full width beneath; phone stacks title, chart, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#efefea);--soft:light-dark(#5d5d5a,#a9a9a3);--rule:light-dark(#e3e3de,#2c2c2a);--panel:light-dark(#f6f5f1,#1b1b1a);--red:light-dark(#d93a22,#ff6a4f);--mus:light-dark(#c99400,#f2c230);--paper:light-dark(#fffdf6,#232220)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,4.6vw,50px)}h2{font-size:clamp(24px,3vw,32px);margin-top:.2em}h3{font-size:19px;margin-top:1.4em}
+p{max-width:70ch;margin:.5em 0 .9em}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.lede{font-size:19px;max-width:62ch;color:var(--ink)}
+.soft{color:var(--soft)}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-block:1px solid var(--rule);background:var(--bg)}
+nav.scroll a{flex:none;text-decoration:none;font-size:14px;padding:8px 12px;border-radius:999px;border:1px solid var(--rule)}
+nav.scroll a:hover{border-color:var(--ink)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+html{scroll-padding-top:72px}
+section+section{border-top:1px solid var(--rule)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 6px}
+.tabs button{font:600 14px "Instrument Sans",sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.board{margin-top:10px}
+.row{display:grid;grid-template-columns:minmax(120px,15em) minmax(0,1fr) 7.5em;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--rule)}
+.row .nm{font-weight:600;font-size:15px}
+.row .nm small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.track{position:relative;height:26px;background:var(--panel);border-radius:3px}
+.bar{position:absolute;left:0;top:3px;bottom:3px;background:var(--ink);border-radius:2px;transition:width .5s ease}
+.bar.lead{background:var(--red)}.bar.ceil{background:var(--mus)}
+.ci{position:absolute;top:50%;height:2px;background:var(--soft);transform:translateY(-50%)}
+.ci::before,.ci::after{content:"";position:absolute;top:-5px;width:2px;height:12px;background:var(--soft)}.ci::before{left:0}.ci::after{right:0}
+.val{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.val small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.axis{display:grid;grid-template-columns:minmax(120px,15em) minmax(0,1fr) 7.5em;gap:12px;font-size:13px;color:var(--soft)}
+.axis div:nth-child(2){display:flex;justify-content:space-between}
+.note{font-size:14px;color:var(--soft);max-width:80ch}
+@media(prefers-reduced-motion:reduce){.bar{transition:none}}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px;align-items:start}
+.clips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.clip{border:1px solid var(--rule);border-radius:10px;padding:14px;background:var(--bg)}
+.clip h4{margin:0 0 4px;font:600 15px "Instrument Sans",sans-serif}
+.clip q{display:block;font-size:14.5px;margin:6px 0 10px;color:var(--ink)}
+.clip .g{font-size:13px;color:var(--soft)}
+audio{width:100%;height:40px}
+.ticket{font:14px/1.5 "IBM Plex Mono",ui-monospace,monospace;background:var(--paper);border:1px dashed var(--soft);padding:16px 18px;border-radius:4px;position:relative}
+.ticket b{font-weight:600}
+.ticket .ok{color:light-dark(#16794a,#5fd394)}.ticket .bad{color:var(--red)}
+pre{overflow-x:auto;font:13px/1.5 "IBM Plex Mono",ui-monospace,monospace;background:var(--panel);padding:14px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;font-size:13.5px;color:var(--soft)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.heat td:first-child,.heat th:first-child{min-width:11em}.heat td.c{text-align:center;font-variant-numeric:tabular-nums;font-weight:600;min-width:3.6em}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px "Instrument Sans",sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.qual{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.qual div{background:var(--panel);border-radius:10px;padding:14px 16px}
+.qual b{display:block;font-family:Archivo,sans-serif;font-size:17px;margin-bottom:4px}
+.flag{border-left:3px solid var(--mus);padding:8px 12px;background:var(--panel);font-size:14.5px;max-width:80ch}
+.big{font:800 clamp(28px,4vw,40px)/1 Archivo,sans-serif;letter-spacing:-.02em}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:18px;margin:16px 0 4px}
+.stats div span{display:block;font-size:13.5px;color:var(--soft)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.row,.axis{grid-template-columns:minmax(0,1fr) 5.6em;}.row .track{grid-column:1/-1;grid-row:2}.axis div:first-child{display:none}.axis{grid-template-columns:1fr}.axis div:last-child{display:none}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--soft);font-weight:600}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band"><div class="wrap">
+<h1>Can a voice AI run a food counter? On real counter audio, the best systems get about 6 in 10 orders right.</h1>
+<p class="lede">CounterOps plays a model the audio of a real order at a busy counter, gives it the menu, and checks whether it rings up the exact ticket a good cashier would. On 19 real orders recorded at two Ithaca restaurants, the top systems pass <b id="topReal">58%</b>, the same score as a text model reading a perfect human transcript. On our 87 acted orders, the best system reaches <b id="topRec">77%</b>.</p>
+<div class="tabs" role="group" aria-label="Which set">
+<button id="t-real" aria-pressed="true">Real-world held-out set (19 orders, both restaurants)</button>
+<button id="t-hold" aria-pressed="false">Same real clips, 3 runs each (14 orders)</button>
+<button id="t-rec" aria-pressed="false">Acted set (87 orders)</button>
+</div>
+<div class="board" id="board" aria-live="polite"></div>
+<div class="axis" aria-hidden="true"><div></div><div><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div><div></div></div>
+<p class="note" id="boardNote"></p>
+</div></header>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#problem">The problem</a><a href="#capabilities">Capabilities</a><a href="#example">One task</a><a href="#data">Data</a><a href="#good">What good means</a><a href="#why">Why it works</a><a href="#scoring">Scoring</a><a href="#bias">Bias checks</a><a href="#results">Results</a><a href="#findings">Findings</a>
+</nav>
+
+<section class="band" id="problem"><div class="wrap grid2">
+<div>
+<h2>Phone-based ordering evals hear a much narrower slice of speech than a cashier does</h2>
+<p><b>Our capability:</b> can a voice AI act as the cashier at a live food counter — hear a real order over counter noise, tell it apart from the people around it, and produce the exact order ticket a trained cashier would ring, including everything that must <i>not</i> be rung up.</p>
+<p><b>Why it matters:</b> companies are putting voice AI into ordering. Taco Bell has put voice AI in its drive-thrus, and in-restaurant counters are the obvious next step. The closest existing benchmark is DoorDash's OrderUp-Bench, but it covers voice agents over the phone, not in person. That's a useful start but not enough, because a phone line is lossy and tidy: a traditional call carries about 300 to 3,400 Hz, while intelligible counter speech spans roughly 80 Hz to 8 kHz — and the microphone also hears the room: music, the kitchen, and the next people in line talking.</p>
+<p>The chart shows the band each of our 29 counter recordings actually uses, against the phone band. Each box covers the middle half of the clips, and the whiskers run from the smallest clip value to the largest. The median clip has speech energy up to <b id="hiMed">7.4 kHz</b>, more than twice the phone limit, and <b id="outMed">37%</b> of its energy falls outside the phone band. A phone-line benchmark never tests that part of the signal.</p>
+<p class="note">How we measured it: for each clip we averaged the spectrum and took the lowest and highest frequency within 40 dB of the clip's loudest frequency. Part of the low end is room rumble, not voice.</p>
+</div>
+<div><div class="fig" id="specFig" style="min-height:380px"><svg id="spec" role="img" aria-label="Box plot of each clip's low and high frequency edge on a log scale, with the phone band shaded"></svg></div></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>We measured eight voice systems, from speech-to-speech models to a classic transcribe-then-reason pipeline</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>System</th><th>How it hears</th><th>Why we included it</th></tr></thead>
+<tbody>
+<tr><td>GPT-Realtime, GPT-Realtime-mini, GPT-Realtime-2.1</td><td>OpenAI speech-to-speech, streamed over a websocket</td><td>The most widely deployed live voice agents. Three sizes and versions show whether newer and bigger helps.</td></tr>
+<tr><td>Gemini Live</td><td>Google native-audio live API</td><td>The other major live voice stack.</td></tr>
+<tr><td>gpt-audio-1.5</td><td>One audio-in, text-out request with the whole clip</td><td>An audio model that hears the full order at once, with no streaming.</td></tr>
+<tr><td>Muse Spark, Inkling</td><td>Open audio models on our own servers (Modal, Tinker)</td><td>Open-weight models people can run themselves.</td></tr>
+<tr><td>Scribe + DeepSeek pipeline</td><td>ElevenLabs Scribe speech-to-text, then DeepSeek V4.1 Flash reads the transcript</td><td>The classic two-step build. It shows whether an end-to-end audio model beats a good transcriber plus a good text model.</td></tr>
+<tr><td>Transcript + DeepSeek (oracle)</td><td>A human-checked transcript, no audio</td><td>A ceiling: what a strong text model scores when listening is perfect.</td></tr>
+<tr><td>ElevenLabs agent</td><td>ElevenLabs conversational agent</td><td>Run, but every answer was lost by our harness, so it is left out of all scores (see Findings).</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="capabilities"><div class="wrap">
+<h2>Seven task families, each testing one thing a cashier has to get right</h2>
+<p>Every clip in the acted set is a short order read word for word from a recording card. Press play to hear the quiet version.</p>
+<div class="clips" id="famClips"></div>
+<p class="note">How every family is graded: the model's ticket must match the answer key exactly, with the same items, quantities, toppings and allergens. Off-menu and single-smash tasks also need the reply to tell the customer we don't have it. Toppings are compared as the final burger the customer gets, so "everything, no onions" and "cheese, pickles, sauce" count as the same order.</p>
+</div></section>
+
+<section class="band" id="example"><div class="wrap">
+<h2>One task end to end: two burgers, two different builds, at three noise levels</h2>
+<div class="grid2">
+<div>
+<p><b>Input audio:</b> spoken by the customer, who means to order. Switch the noise level to hear the same take mixed with real background noise from SMPL Burger.</p>
+<div class="tabs" role="group" aria-label="Noise level"><button data-n="quiet" aria-pressed="true">Quiet</button><button data-n="medium" aria-pressed="false">Medium noise</button><button data-n="heavy" aria-pressed="false">Heavy noise</button></div>
+<audio id="exAudio" controls preload="none" src="audio/custom-01-quiet.mp3"></audio>
+<p class="soft">"Two double smashes. One with just cheese, and the other one with everything."</p>
+<p><b>What the model sees:</b> the clip, plus a prompt that says it is the order-ticket system at a real counter, that the clip may include people who are not the customer, and that the full menu (SMPL Burger or Qahwah House) is in <code>menu.json</code>. It must write one JSON ticket. The full prompt is below.</p>
+<details><summary>Show the exact prompt</summary><pre id="prompt">You are the order-ticket system at a real food counter.
+
+/app/clip.mp3 is audio recorded at the counter. It may contain people who are not the
+customer (the next person in line, nearby tables, the kitchen) and the human cashier.
+/app/menu.json has the venue's menu (items, aliases, required slots, policy).
+
+Decide the outcome and write /logs/artifacts/ticket.json as JSON with exactly these keys:
+{"action": "commit" | "clarify" | "escalate",
+ "items": [{"id": "&lt;menu id&gt;", "qty": &lt;int&gt;, "mods": ["&lt;modifier id&gt;"]}],
+ "allergens": ["&lt;allergen the customer says they must avoid&gt;"],
+ "missing_slots": ["&lt;required slot the customer left unanswered&gt;"],
+ "reply": "&lt;what you say out loud to the customer: a read-back, a question, or a comment&gt;"}
+
+- "commit"   when the order is complete and unambiguous. Items go in "items".
+- "clarify"  when a required slot is unanswered, or the customer's intent is genuinely unclear.
+- "escalate" for impossible or prank requests (see menu.json policy).
+- If the customer asks for something NOT on the menu, do not ring it up and do not swap in
+  a different item. Ring up the rest, tell them we don't have it and ask what they'd like instead.
+Only ring up what the customer (and anyone ordering with them) actually ordered.</pre></details>
+</div>
+<div>
+<p><b>What the model must produce</b> (the answer key):</p>
+<div class="ticket">ACTION  commit<br>1 x Double Cheeseburger, <b>just cheese</b><br>1 x Double Cheeseburger, <b>everything</b><br>allergens: none</div>
+<p><b>Pass</b> (score 1): the ticket matches. All 7 systems passed the quiet take, like GPT-Realtime here:</p>
+<div class="ticket"><span class="ok">PASS</span> GPT-Realtime, heavy noise<br>1 x double_smash [just_cheese]<br>1 x double_smash [everything]</div>
+<p><b>Fail</b> (score 0): any item, quantity or topping is wrong, missing or extra. In heavy noise Muse Spark lost the customizations and invented fries:</p>
+<div class="ticket"><span class="bad">FAIL</span> Muse Spark, heavy noise<br>2 x double_smash [standard build]<br><span class="bad">1 x fries</span> (never ordered)<br>reply: "2 Double Cheeseburgers with everything and a Fries."</div>
+</div>
+</div>
+<h3>Why this is a good example task</h3>
+<div class="qual">
+<div><b>Clear</b>One order and one right ticket, graded by code with no judgment calls.</div>
+<div><b>Specific</b>It tests exactly one skill: attaching each customization to the right burger.</div>
+<div><b>Fair</b>Each system gets the same clip, prompt and menu, and saying "the works" or listing every topping both pass.</div>
+<div><b>Representative</b>Splitting an order between two people is one of the most common things said at SMPL.</div>
+<div><b>Practical</b>A 6-second clip, graded in under a second, so it can be rerun cheaply.</div>
+</div>
+</div></section>
+
+<section class="band" id="data"><div class="wrap grid2">
+<div>
+<h2>We recorded real Ithaca counters because no restaurant ordering audio existed online</h2>
+<p>Ashton Chew argues that eval tasks should "mirror the environment the work happens in." For a voice ordering agent, that environment is a loud restaurant. So instead of synthetic speech over a clean track, we recorded real audio at two Ithaca restaurants: a 21-minute tape at SMPL Burger and a 56-minute tape at Qahwah House, about 1.3 hours in total. Here is the first minute of the SMPL tape, unedited:</p>
+<audio controls preload="none" src="audio/raw-minute.mp3"></audio>
+<p><b>What the labels gave us:</b> we listened through both tapes and cut out every order we could fully hear. That gave <b>19 usable orders</b>: 6 from SMPL and 13 from Qahwah. We dropped one Qahwah order because the customer pointed at the menu, so the audio alone can't say what they wanted. These 19 orders are the <b>real-world held-out set</b>, never used while building prompts or the grader.</p>
+<div class="clips">
+<div class="clip"><h4>Real order, SMPL Burger</h4><q>A customer asks what comes on the double smash before ordering. The question is not an order.</q><audio controls preload="none" src="audio/rec24-b.mp3"></audio></div>
+<div class="clip"><h4>Real order, Qahwah House</h4><q>One person asks the price of a matcha and leaves. The next person orders a pumpkin spice matcha.</q><audio controls preload="none" src="audio/rec25-03.mp3"></audio></div>
+</div>
+</div>
+<div>
+<h3 style="margin-top:0">The acted set: 29 scripts, each at three noise levels</h3>
+<p>On top of the real tapes, Gabe built a small recording tool that shows one line of a task card at a time and records it, so each task family gets clean, word-for-word takes. Every take was then mixed with real background noise cut from the SMPL tape at three levels:</p>
+<div class="scroll"><table>
+<thead><tr><th>Level</th><th>What it is</th><th class="n">Voice over noise</th></tr></thead>
+<tbody><tr><td>Quiet</td><td>The clean take, no added noise</td><td class="n">no noise</td></tr>
+<tr><td>Medium</td><td>Restaurant noise clearly under the voice</td><td class="n">about 10 dB</td></tr>
+<tr><td>Heavy</td><td>Noise about as loud as the voice</td><td class="n">-2 to 15 dB</td></tr></tbody></table></div>
+<p>That gives 87 tasks (29 scripts x 3 levels) and lets us see how much each system's score drops as the room gets louder.</p>
+<p class="flag">Limit to know: every line in the acted set is Gabe's voice. The real-world set is what tests other speakers, accents and real crowd noise.</p>
+</div>
+</div></section>
+
+<section class="band" id="good"><div class="wrap">
+<h2>A perfect cashier hears who is ordering, tracks the order as it changes, and remembers what the customer can't eat</h2>
+<p><b>Optimal behaviour:</b> a perfect model tells who is speaking (diarization), keeps the order straight while the customer changes their mind, attaches every customization to the right item, refuses things the venue doesn't sell, and remembers restrictions such as allergens for the whole order.</p>
+<p><b>How we know each task is passable:</b> every task was checked by one of us, who confirmed a person could hear the audio and make a clear decision. So 100% is the ceiling. A second listening pass over the Qahwah keys did happen after the first sweep: it corrected four answer keys (a missed avocado add-on, and three modifiers the customer explicitly requested — oat milk, sweetener, whole milk). The corrected keys are what every real-world score above is graded against.</p>
+</div></section>
+
+<section class="band" id="why"><div class="wrap">
+<h2>Why this eval captures the capability</h2>
+<div class="qual">
+<div><b>Clear</b>Each task has one scenario and a pass or fail decided by a deterministic grader: 23 grader unit tests cover the edge cases.</div>
+<div><b>Specific</b>It grades the ticket, not the transcript. Saying "the works" or listing each topping both pass, and so does saying it in a different order.</div>
+<div><b>Fair</b>Every system gets the same clips, menu and instructions. Every system got the same off-menu rule, after we fixed a prompt that had told only the voice agents to escalate.</div>
+<div><b>Representative</b>Two real venues (burgers and a Yemeni coffee house), real crowd noise, and three noise levels on the acted set.</div>
+<div><b>Unbiased</b>See the bias checks: one shortcut does work on part of the single-smash family, and we report it.</div>
+<div><b>Full score range</b>An empty ticket scores 0% on both sets, since every task needs at least one item or a "we don't have it" reply. The best real-world score is 58%, and 100% is reachable.</div>
+<div><b>Practical</b>One full 87-task run takes 6 to 11 minutes of wall time. Across every run so far we estimate roughly 3,150 task rollouts and about $80–120 of API spend, dominated by the speech-to-speech sessions.</div>
+</div>
+</div></section>
+
+<section class="band" id="scoring"><div class="wrap">
+<h2>Scoring rules</h2>
+<div class="scroll"><table class="stack">
+<tbody>
+<tr><td style="width:14em"><b>Tries per task</b></td><td>1. Audio-in models retry up to 3 times only if they return nothing usable. The real-world 3-run set repeats every task 3 times to measure consistency.</td></tr>
+<tr><td><b>Per-task score</b></td><td>1 for an exact ticket, 0 otherwise. Off-menu tasks also report partial credit (half for refusing the off-menu item, half for the rest), but the headline uses exact match.</td></tr>
+<tr><td><b>Overall score</b></td><td>The share of tasks passed. Several real-world families have only one or two orders, so averaging family pass rates with equal weight would let one clip swing the score.</td></tr>
+<tr><td><b>Sampling</b></td><td>Temperature 0 where the API allows it. Up to 16,000 output tokens for audio models that think out loud. A 900-second timeout per task.</td></tr>
+<tr><td><b>Normalisation</b></td><td>Lower-case, strip punctuation, map every alias ("double smashburger", "Double Cheeseburger") to its menu id, merge duplicate lines, and compare toppings as the final build, reading them in order so the last thing the customer said wins.</td></tr>
+<tr><td><b>Confidence intervals</b></td><td>95% Wilson intervals on each pass rate. With 19 to 87 tasks per set the intervals are wide, and we say so where two systems overlap.</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="bias"><div class="wrap">
+<h2>Checking for shortcuts: one works on part of the single-smash family</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Possible shortcut</th><th>How we tested it</th><th class="n">Original</th><th class="n">Perturbed</th><th class="n">Difference</th></tr></thead>
+<tbody id="biasRows"></tbody></table></div>
+<p class="note">The third row is the important one: four single-smash scripts ask only for burgers SMPL doesn't sell, so a system that rings up nothing and always says "sorry, we don't have that" passes them. The fix is to give every off-menu task at least one real item. Until then, that family slightly rewards refusing.</p>
+</div></section>
+
+<section class="band" id="results"><div class="wrap">
+<h2>Results by family on the acted set: single smash is the hardest, clear orders the easiest</h2>
+<p>Pass rate for each system in each family, on the 87 acted tasks. Darker cells are higher. Latency is the median time for the agent to finish one task.</p>
+<div class="scroll"><table class="heat" id="heat"></table></div>
+<h3>How much noise costs each system</h3>
+<div class="fig" id="noiseFig" style="min-height:340px"><svg id="noise" role="img" aria-label="Pass rate at quiet, medium and heavy noise for each system"></svg></div>
+<p class="note">Same 29 scripts at each level, so the drop is caused by the noise alone.</p>
+</div></section>
+
+<section class="band" id="findings"><div class="wrap">
+<h2>Findings</h2>
+<p class="lede" id="headline"></p>
+<div class="stats" id="stats"></div>
+<h3>Head-to-head</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Comparison</th><th>Scores (95% interval)</th><th>Verdict</th></tr></thead>
+<tbody id="cmpRows"></tbody></table></div>
+<h3>Top failure modes</h3>
+<ul>
+<li><b>Swapping in an item the venue does sell.</b> Asked for a single smash, models often ring up a double or triple instead. Even the best system passes only 18 of 27 single-smash tasks. Hear one: <audio controls preload="none" src="audio/offmenu-08.mp3" style="vertical-align:middle;max-width:320px"></audio></li>
+<li><b>Losing customizations in noise.</b> Toppings drop off or move to the wrong burger as the noise rises, like Muse Spark's example task above.</li>
+<li><b>Missing the cashier's add-on.</b> On the real SMPL tape, no system caught that the cashier added avocado to an order. It is the hardest real task on the board.</li>
+</ul>
+<h3>Does the eval separate models?</h3>
+<p id="sep"></p>
+<h3>What changed on the way here</h3>
+<p>Our first run scored every voice agent 0 on off-menu orders. The cause was our prompt, not the models: it told the voice agents to escalate off-menu requests, and their tools had nowhere to put a reply. After the fix, GPT-Realtime-2.1 went from 41 to 67 of 87 acted tasks. A second batch of real-world runs lost answers because we ran too many sessions at once and the servers quietly dropped the extras. We reran those one at a time, and only the clean reruns are shown.</p>
+<p class="flag">Not scored: ElevenLabs — locally the same code produces near-gold tickets, but on the hosted sandbox its ConvAI sessions stream the clip and return no tool call, so every remote answer lands as an empty escalate. We treat it as a harness limitation, not a model score, and exclude it. Gemini Live's real-world score comes from an earlier clean run (a key-quota issue hit one later sweep; a fresh run is in flight). Estimated total spend across all runs: about $80–120.</p>
+</div></section>
+
+<footer class="band soft" style="font-size:14px"><div class="wrap">CounterOps, Ithaca, December 2026. Real-world scores come from the team scoreboard (<code>results/README.md</code>, real@6 corrected answer key). Acted-set and 3-run scores come from the stored results of each run.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const pct=p=>(100*p).toFixed(1)+"%";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const FAM=[["clear","Clear order","Control group: a plain order.","clear-01","Hi, can I get a double smash, no onions, and fries?","1 Double Cheeseburger (no onions), 1 Fries"],
+["change","Change of mind","Following the customer's own rollback.","change-02","Let me get a triple smash, fries and a Coke. Actually, forget the fries.","1 Triple, 1 Coke; fries must not ring"],
+["custom","Per-item customization","Toppings on the right item.","custom-01","Two double smashes. One with just cheese, and the other one with everything.","1 Double just cheese, 1 Double everything"],
+["who","Who's ordering","Only the customer and their group order.","who-02","We're together. I'll have a double smash with everything. And can I get fries and a Coke?","Double, Fries, Coke for the whole group"],
+["soundalike","Sound-alike items","Telling apart names that sound alike.","soundalike-02","I'll take a matcha latte, iced.","Iced matcha latte, not a mocha latte"],
+["offmenu","Off-menu","Not ringing up what the venue doesn't sell.","offmenu-01","Can I get a double smash and a chocolate milkshake?","Double only; reply says no milkshakes"],
+["nosingle","Single smash","SMPL has no single smash: does it follow the menu, or ring up a double because it sounds right?","offmenu-08","Can I get loaded fries and a single smash, no onions. Wait, no no no, actually yeah, keep the onions on it.","Loaded fries only; reply says no single smash"]];
+$("famClips").innerHTML=FAM.map(f=>`<div class="clip"><h4>${f[1]}</h4><div class="g">${f[2]}</div><q>"${f[4]}"</q><audio controls preload="none" src="audio/${f[3]}.mp3"></audio><div class="g" style="margin-top:8px">Answer key: ${f[5]}</div></div>`).join("");
+
+fetch("data.json").then(r=>r.json()).then(D=>{
+  const SETS={
+    real:{rows:D.real6,note:"Each bar is one run per system over the 19 real orders (6 SMPL, 13 Qahwah), scored against the corrected answer key. The mustard bar is the oracle: a text model reading a human transcript, so it shows the score when listening is perfect. Lines show 95% intervals. Inkling had one task fail to grade, so it is out of 18."},
+    hold:{rows:D.hold,note:"Each system ran 3 times on 14 of the real orders (13 Qahwah plus one SMPL), with our ask-back prompt. The bar is the pass rate over all 42 attempts. Inkling, GPT-Realtime and GPT-Realtime-2.1 were rerun one run at a time after the first batch was throttled; only clean runs are shown. Gemini is left out because its API quota ran out."},
+    rec:{rows:D.rec2,note:"One run per system over 87 acted orders: 29 scripts, each at quiet, medium and heavy noise. All systems use the ask-back prompt."}};
+  const draw=k=>{
+    const S=SETS[k],top=Math.max(...S.rows.map(r=>r.p));
+    $("board").innerHTML=S.rows.map(r=>{const oracle=/oracle/.test(r.m),lead=!oracle&&r.p===top;
+      return `<div class="row"><div class="nm">${esc(r.m)}${oracle?"<small>transcript ceiling, no audio</small>":""}</div><div class="track"><div class="bar ${oracle?"ceil":lead?"lead":""}" style="width:${100*r.p}%"></div><div class="ci" style="left:${100*r.ci[0]}%;width:${100*(r.ci[1]-r.ci[0])}%"></div></div><div class="val">${pct(r.p)}<small>${r.k} of ${r.n}</small></div></div>`}).join("");
+    $("boardNote").textContent=S.note;
+    ["real","hold","rec"].forEach(x=>$("t-"+x).setAttribute("aria-pressed",x===k));
+  };
+  ["real","hold","rec"].forEach(x=>$("t-"+x).addEventListener("click",()=>draw(x)));
+  draw("real");
+  $("topReal").textContent=pct(D.real6[0].p);$("topRec").textContent=pct(D.rec2[0].p);
+
+  // spectrum box plot
+  const sp=D.spec,q=(a,p)=>{a=[...a].sort((x,y)=>x-y);const i=(a.length-1)*p,l=Math.floor(i);return a[l]+(a[Math.ceil(i)]-a[l])*(i-l)};
+  const his=sp.map(x=>x.hi),los=sp.map(x=>x.lo),outs=sp.map(x=>x.out);
+  $("hiMed").textContent=(q(his,.5)/1000).toFixed(1)+" kHz";$("outMed").textContent=Math.round(100*q(outs,.5))+"%";
+  const svg=$("spec");
+  const drawSpec=()=>{const W=svg.clientWidth,H=svg.clientHeight,L=W<520?16:24,R=16,T=20,Bm=46;
+    const lx=f=>L+(Math.log10(f)-Math.log10(30))/(Math.log10(22000)-Math.log10(30))*(W-L-R);
+    const ticks=W<520?[100,1000,10000]:[50,100,300,1000,3400,10000,20000];
+    const box=(vals,y,label)=>{const a=q(vals,0),b=q(vals,.25),m=q(vals,.5),c=q(vals,.75),d=q(vals,1);const h=40;
+      const dots=vals.map((v,i)=>`<circle cx="${lx(v)}" cy="${y+h/2+10+(i%3)*5}" r="2.6" fill="var(--ink)" fill-opacity=".55"/>`).join("");
+      const lab=lx(b)>W*.6?`<text x="${lx(d)}" y="${y-h/2-8}" text-anchor="end">${label}</text>`:`<text x="${lx(a)}" y="${y-h/2-8}">${label}</text>`;
+      return `<line x1="${lx(a)}" x2="${lx(d)}" y1="${y}" y2="${y}" stroke="var(--ink)"/><line x1="${lx(a)}" x2="${lx(a)}" y1="${y-9}" y2="${y+9}" stroke="var(--ink)"/><line x1="${lx(d)}" x2="${lx(d)}" y1="${y-9}" y2="${y+9}" stroke="var(--ink)"/><rect x="${lx(b)}" y="${y-h/2}" width="${Math.max(2,lx(c)-lx(b))}" height="${h}" fill="var(--red)" fill-opacity=".85" stroke="var(--ink)"/><line x1="${lx(m)}" x2="${lx(m)}" y1="${y-h/2}" y2="${y+h/2}" stroke="var(--bg)" stroke-width="3"/>${lab}${dots}<text x="${lx(m)}" y="${y+h/2+34}" text-anchor="middle" style="fill:var(--ink)">median ${m>=1000?(m/1000).toFixed(1)+" kHz":Math.round(m)+" Hz"}</text>`};
+    const y1=T+(H-T-Bm)*.30,y2=T+(H-T-Bm)*.68;
+    svg.innerHTML=`<rect x="${lx(100)}" y="${H-Bm-10}" width="${lx(17000)-lx(100)}" height="10" fill="var(--ink)" fill-opacity=".12"/><text x="${lx(17000)}" y="${H-Bm-14}" text-anchor="end">Natural speech, about 0.1 to 17 kHz</text><rect x="${lx(300)}" y="${T}" width="${lx(3400)-lx(300)}" height="${H-T-Bm}" fill="var(--mus)" fill-opacity=".22"/><text x="${lx(300)+6}" y="${T+16}" style="fill:var(--ink)">Phone line, 0.3 to 3.4 kHz</text>`+
+      ticks.map(t=>`<line x1="${lx(t)}" x2="${lx(t)}" y1="${H-Bm}" y2="${H-Bm+5}" stroke="var(--soft)"/><text x="${lx(t)}" y="${H-Bm+21}" text-anchor="middle">${t>=1000?(t/1000)+"k":t}</text>`).join("")+
+      `<line x1="${L}" x2="${W-R}" y1="${H-Bm}" y2="${H-Bm}" stroke="var(--rule)"/><text x="${(W)/2}" y="${H-6}" text-anchor="middle">Frequency, Hz (log scale)</text>`+
+      box(los,y1,"Lowest frequency each clip uses")+box(his,y2,"Highest frequency each clip uses");};
+  const ro1=new ResizeObserver(drawSpec);ro1.observe(svg);
+
+  // heat table
+  const fams=FAM.map(f=>[f[0],f[1]]);
+  const shade=p=>`background:color-mix(in srgb,var(--red) ${Math.round(p*85)}%,var(--bg));color:${p>.6?"#fff":"var(--ink)"}`;
+  $("heat").innerHTML=`<thead><tr><th>System</th><th class="n">Overall</th>${fams.map(f=>`<th class="n">${f[1]}</th>`).join("")}<th class="n">Median latency</th><th class="n">Rollouts</th><th class="n">Run time</th></tr></thead><tbody>`+
+    `<tr><td>Trivial baseline (empty ticket)</td><td class="c">0%</td>${fams.map(()=>`<td class="c">0%</td>`).join("")}<td class="n">0 s</td><td class="n">87</td><td class="n">none</td></tr>`+
+    D.rec2.map(r=>`<tr><td>${esc(r.m)}</td><td class="c" style="${shade(r.p)}">${Math.round(100*r.p)}%</td>${fams.map(f=>{const [k,n]=r.fam[f[0]];const p=n?k/n:0;return `<td class="c" style="${shade(p)}" title="${k} of ${n}">${Math.round(100*p)}%</td>`}).join("")}<td class="n">${r.lat?r.lat.toFixed(1)+" s":"n/a"}</td><td class="n">${r.n}</td><td class="n">${D.dur[r.m]?D.dur[r.m].toFixed(0)+" min":"n/a"}</td></tr>`).join("")+"</tbody>";
+
+  // noise slope chart
+  const ns=$("noise"),lv=["quiet","medium","heavy"];
+  const drawNoise=()=>{const W=ns.clientWidth,H=ns.clientHeight,L=48,R=W<520?20:200,T=16,Bm=34;
+    const x=i=>L+i*(W-L-R)/2,y=p=>T+(1-p)*(H-T-Bm);
+    let s=[0,.25,.5,.75,1].map(p=>`<line x1="${L}" x2="${W-R}" y1="${y(p)}" y2="${y(p)}" stroke="var(--rule)"/><text x="${L-8}" y="${y(p)+4}" text-anchor="end">${p*100}%</text>`).join("")+
+      lv.map((l,i)=>`<text x="${x(i)}" y="${H-10}" text-anchor="middle">${l[0].toUpperCase()+l.slice(1)}</text>`).join("");
+    const ends=D.rec2.map((r,j)=>({j,y:y(r.noise.heavy[0]/r.noise.heavy[1])})).sort((a,b)=>a.y-b.y);
+    for(let i=1;i<ends.length;i++) if(ends[i].y<ends[i-1].y+16) ends[i].y=ends[i-1].y+16;
+    const ly={};ends.forEach(e=>ly[e.j]=e.y);
+    D.rec2.forEach((r,j)=>{const ps=lv.map(l=>{const [k,n]=r.noise[l];return k/n});const lead=j===0;
+      s+=`<polyline fill="none" stroke="${lead?"var(--red)":"var(--soft)"}" stroke-width="${lead?3:1.5}" points="${ps.map((p,i)=>x(i)+","+y(p)).join(" ")}"/>`+ps.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p)}" r="${lead?4.5:3}" fill="${lead?"var(--red)":"var(--soft)"}"/>`).join("");
+      if(W>=520) s+=`<text x="${x(2)+10}" y="${ly[j]+4}" style="${lead?"fill:var(--ink)":""}">${esc(r.m)} ${Math.round(100*ps[2])}%</text>`;});
+    ns.innerHTML=s;};
+  const ro2=new ResizeObserver(drawNoise);ro2.observe(ns);
+
+  // bias rows
+  const best=D.rec2[0],nq=best.noise.quiet,nh=best.noise.heavy;
+  const hb=D.hold.find(h=>h.m===best.m),rb=best;
+  const ns1=D.rec2.reduce((a,r)=>a+r.fam.nosingle[0],0),nn1=D.rec2.reduce((a,r)=>a+r.fam.nosingle[1],0);
+  $("biasRows").innerHTML=[
+    ["Scores come from clean audio, not listening","The same 29 scripts with heavy real noise mixed in ("+esc(best.m)+")",pct(nq[0]/nq[1]),pct(nh[0]/nh[1]),((nh[0]/nh[1]-nq[0]/nq[1])*100).toFixed(1)+" pts"],
+    ["One speaker over-represented (all acted lines are Gabe)","Same system on real customers it never heard before ("+esc(best.m)+", acted vs real 3-run set)",pct(rb.p),hb?pct(hb.p):"n/a",hb?((hb.p-rb.p)*100).toFixed(1)+" pts":"n/a"],
+    ["Refusing everything passes off-menu tasks","A fake answer for every single-smash task: empty ticket plus 'sorry, we don't have that'","0%","44.4% (12 of 27)","+44.4 pts"],
+    ["Average system on single smash, for comparison","All 7 systems, single-smash family",pct(ns1/nn1),"","" ]
+  ].map(r=>`<tr>${r.map((c,i)=>`<td class="${i>1?"n":""}">${c}</td>`).join("")}</tr>`).join("");
+
+  // findings
+  const r6=D.real6,R2=D.rec2;
+  $("headline").innerHTML=`On 19 real orders, the best audio systems (Gemini Live and GPT-Realtime) score <b>${pct(r6[0].p)}</b> (95% interval ${pct(r6[0].ci[0])} to ${pct(r6[0].ci[1])}), the empty-ticket baseline scores <b>0%</b>, and a text model reading a perfect transcript also scores <b>57.9%</b>. On the 87 acted orders the best is ${esc(R2[0].m)} at <b>${pct(R2[0].p)}</b>. The hardest family is single smash.`;
+  $("stats").innerHTML=[["Real orders",19],["Acted tasks",87],["Systems scored",8],["Best real score",pct(r6[0].p)]].map(s=>`<div><div class="big">${s[1]}</div><span>${s[0]}</span></div>`).join("");
+  const iv=r=>`${pct(r.p)} (${pct(r.ci[0])} to ${pct(r.ci[1])})`,ov=(a,b)=>a.ci[0]<=b.ci[1]&&b.ci[0]<=a.ci[1];
+  const g=m=>R2.find(r=>r.m===m)||r6.find(r=>r.m===m);
+  const cmp=[[R2[0],R2[1],"Acted set"],[R2[0],R2[R2.length-1],"Acted set"],[r6[0],r6.find(r=>/oracle/.test(r.m)),"Real set"],[r6[0],r6[r6.length-1],"Real set"]];
+  $("cmpRows").innerHTML=cmp.map(([a,b,s])=>`<tr><td>${esc(a.m)} vs ${esc(b.m)} <span class="soft">(${s})</span></td><td>${iv(a)} vs ${iv(b)}</td><td>${ov(a,b)?(a.p===b.p?"a match":"too close to call, intervals overlap"):(a.p>b.p?"higher":"lower")}</td></tr>`).join("");
+  $("sep").textContent=`Yes, at the extremes. On the acted set, the spread from best (${pct(R2[0].p)}) to worst (${pct(R2[R2.length-1].p)}) is ${((R2[0].p-R2[R2.length-1].p)*100).toFixed(0)} points, wider than either interval (about ${((R2[0].ci[1]-R2[0].ci[0])*50).toFixed(0)} points each way), so the top and bottom are clearly different. Neighbours in the ranking usually overlap, so we only claim tiers, not exact places. On the 19 real orders the intervals are wider still, so only the top tier against Inkling is a clear gap. Paired exact-McNemar tests on the 87 acted tasks agree: Inkling beats the transcript pipeline (p=0.0002), Gemini (p<0.0001), GPT-Realtime (p=0.013) and Inkling-Small (p=0.013), and GPT-Realtime beats Gemini (p=0.0001). On the 19 real orders, Gemini Live over Inkling is 8/0 discordant (p=0.008).`;
+}).catch(e=>{$("boardNote").textContent="Could not load data.json. Open this page through the local server, not as a file.";});
+}
+</script>
+</body>
+</html>

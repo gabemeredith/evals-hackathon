@@ -145,3 +145,26 @@ Same schema + grader across all three; `task/<id>/reward` and
   SMPL has no single smash. forbidden.rollback can't encode a cancelled item
   that legitimately lands, so the trap lives in qty over-count / off-menu
   catastrophic_fail instead.
+
+## 2026-12-05 real@5/@6 + writeup
+
+- real@5: transcripts moved to data/real/<rec>/transcripts/<id>.txt only;
+  build_dataset.py hard-exits on any transcript field in tasks.yaml;
+  invariant #10 rejects transcript files in the audio dataset. Transcripts
+  are quarantined for the oracle rung, never shipped to audio agents.
+- real@6: second-listener gold corrections verified by ear — rec24-02
+  avocado add-on (cashier-offered, accepted; added `avocado` modifier),
+  rec25-02 oat, rec25-11 sweetener (customer asked FOR it; both Scribe and
+  the oracle independently produced it), rec25-13 whole_milk on the latte.
+  Grader now emits exact_match_lenient + default_echo_mods alongside strict
+  exact_match; menus gained 12oz→small, whole_milk, sweetener aliases.
+- Oracle finding: transcript-rung scores BELOW top audio models on hard
+  tasks — machine transcripts lose exactly the information that decides
+  them (e.g. "Mont Noir" for mofawar). Oracle is a probe, not a ceiling.
+- ElevenLabs remote diagnosis: stale platform secret caused 19s auth-fail
+  escalates; after refresh, sessions stream full-length but return no tool
+  call. Excluded from boards as a harness limitation, not a model score.
+- Tinker sampling gate: both orgs' keys get 400 "Sampling is not supported"
+  for Inkling*/Muse-Spark mid-session — service-side, not our config.
+- Writeup landed on origin/recorded-evals; writeup/ dir cherry-picked onto
+  main (index.html + data.json + audio/). Root README now reflects real@6.

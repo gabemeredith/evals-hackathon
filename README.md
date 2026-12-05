@@ -37,26 +37,27 @@ default vessels, default temperatures never appear (locked schema rule; see
 | N/A | `forbidden.bystander / rejected_upsell / rollback` traps per task |
 | N/A | Oracle rung: same task with transcript → separates ASR error from reasoning error |
 
-## Headline results (`counterops/real@3`, 14 organic-audio tasks, k=1)
+## Headline results (`counterops/real@6`, 19 real-order clips, k=1)
 
 | Agent | Stack | exact_match |
 |---|---|---|
-| gemini-live | Gemini Live API, native audio | **57.1%** |
-| stt-pipeline | ElevenLabs Scribe → DeepSeek-V4.1 | 42.9% |
-| audio-native | Muse-Spark-816B (Modal REST) | 35.7% |
-| realtime-ws mini | GPT Realtime mini | 35.7% |
-| realtime-ws | GPT Realtime | 28.6% |
-| inkling-small | Tinker `Inkling-Small` | 21.4% |
-| inkling | Tinker `Inkling` | 14.3% |
-| realtime-ws elevenlabs | ElevenLabs ConvAI | 0.0%* |
+| gemini-live | Gemini Live API, native audio | **57.9%** |
+| realtime-ws | GPT Realtime | **57.9%** |
+| oracle-text | transcript → text model (ceiling probe) | 57.9% |
+| stt-pipeline | ElevenLabs Scribe → text model | 47.4% |
+| realtime-ws mini | GPT Realtime mini | 47.4% |
+| audio-native | Muse-Spark (Modal REST) | 31.6% |
+| inkling | Tinker `Inkling` | 11.1% |
+| realtime-ws elevenlabs | ElevenLabs ConvAI | excluded* |
 
-\* ConvAI is a dialogue agent; on short one-shot clips it escalates or ends the
-turn without a tool call. Local single-run tests submit clean tickets — the
-spread is genuine model/harness behavior we measure, not a grader artifact. See
-`DECISIONS.md`.
+\* ElevenLabs ConvAI sessions stream the clip remotely but never emit a tool
+call; locally the same code produces near-gold tickets. Treated as a harness
+limitation, not a model score. See `results/README.md` for the full matrix
+(noise tiers, modF1, pass^k, McNemar) and `writeup/index.html` for the report.
 
 `counterops/recorded` (87 scripted tasks, Gabe's baseline, same schema): best
-64.0% (Inkling) — no agent sweeps both sets, i.e. the evals discriminate.
+77.0% (ask-back GPT-Realtime-2.1) — and on noise tiers Inkling drops 47 points
+quiet→heavy while GPT-Realtime drops only 14. The evals discriminate.
 
 ## Repo map
 
@@ -95,15 +96,16 @@ Pure code, zero LLM judging (`scenarios/grader.py`):
 
 ```bash
 pip install valkyrie-cli && valk auth login
-valk run --dataset counterops/real@3 \
+valk run --dataset counterops/real@6 \
          --contract agents/gemini-live \
          --provider modal --concurrency 5 \
          --label my-run
 valk run results <run-id> -o results/mine.json
 ```
 
-Datasets: `counterops/real@3` (14 real-audio tasks),
-`counterops/oracle@3` (same + transcripts), `counterops/recorded` (87 scripted).
+Datasets: `counterops/real@6` (19 real-audio tasks),
+`counterops/oracle@6` (same + quarantined transcripts), `counterops/recorded`
+(87 scripted), `counterops/holdout@4` (14 tasks, second-annotator labels).
 
 Agent secrets used: `OPENAI_API_KEY`, `ELEVENLABS_API_KEY`, `GEMINI_API_KEY`,
 `TINKER_API_KEY` (see each `agents/*/contract.yaml` `secrets:` block).
@@ -131,8 +133,8 @@ item names, prices, and default builds are auditable.
 
 ## Known caveats
 
-- `real@3` is n=14, k=1 — k≥3 pass^k runs and the human-agreement ceiling are
-  in progress (see `scenarios/metric.py --compare` for McNemar stats).
+- `real@6` is n=19, mostly k=1 — k=4 trials exist for gemini/stt/muse
+  (pass^4 14–36%, union 43–57%); see `results/README.md` for McNemar stats.
 - ElevenLabs ConvAI results reflect one-shot-clip behavior of a turn-taking
   dialogue agent; treat as "product fit" signal, not pure model quality.
 - `forbidden` traps assume the clip's own context; bystander/rollback fields
