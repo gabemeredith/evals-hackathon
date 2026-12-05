@@ -11,7 +11,7 @@ install_egress: "*"
 egress_allowlist:
   - api.openai.com
 secrets:
-  OPENAI_API_KEY: openai-key
+  OPENAI_API_KEY: modal-model-key
 defaults:
   OPENAI_BASE_URL:
     type: str
