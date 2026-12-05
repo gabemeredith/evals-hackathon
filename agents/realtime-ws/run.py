@@ -27,10 +27,22 @@ DRY_RUN=1 decodes the clip and prints the frame schedule without connecting.
 import base64, json, os, pathlib, subprocess, sys, time
 
 def _ffmpeg():
+    import shutil
+    cands = []
     try:
-        import imageio_ffmpeg; return imageio_ffmpeg.get_ffmpeg_exe()
+        import imageio_ffmpeg
+        cands.append(imageio_ffmpeg.get_ffmpeg_exe())
     except Exception:
-        return "ffmpeg"
+        pass
+    cands.append(shutil.which("ffmpeg") or "ffmpeg")
+    for c in cands:
+        try:
+            subprocess.run([c, "-v", "error", "-version"],
+                           check=True, capture_output=True)
+            return c
+        except Exception:
+            continue
+    return cands[-1]
 FFMPEG=_ffmpeg()
 
 CLIP = pathlib.Path(os.environ.get("CLIP", "/app/clip.mp3"))
@@ -57,6 +69,9 @@ customer's order (and anyone ordering with them) goes on the ticket.
 When the order is complete and unambiguous, call submit_order.
 If a required slot is unanswered or the customer's intent is unclear, call ask_clarification.
 For impossible, off-menu, or prank requests (see policy), call escalate_to_manager.
+"mods" in submit_order lists ONLY non-default changes (removals, additions,
+explicit choices). Items already include their menu "defaults" — never list
+standard build toppings as mods.
 Call exactly one tool, exactly once, after the customer finishes.
 
 MENU:
@@ -216,7 +231,7 @@ def run_elevenlabs(cfg, pcm, vad_probe):
                                     "prompt": eval_mode + INSTRUCTIONS + MENU.read_text(),
                                     "tools": tools}},
                                 "turn": {"type": "silence",
-                                         "silence_timeout_ms": 2500},
+                                         "silence_timeout_ms": 8000},
                                 "asr": {"user_input_audio_format": "pcm_16000"}}},
                       timeout=30)
     if r.status_code != 200:
@@ -270,13 +285,14 @@ def run_elevenlabs(cfg, pcm, vad_probe):
                 pass
         threading.Thread(target=reader, daemon=True).start()
 
+        pace = float(os.environ.get("PACE", "1.0"))  # 1.0 = real-time; 0 = blast
         for off in range(0, len(pcm16), CHUNK):
             ws.send(json.dumps({"user_audio_chunk":
                                 base64.b64encode(pcm16[off:off + CHUNK]).decode()}))
             sent_ms = off / 32
-            if vad_probe:
-                time.sleep(CHUNK / 32000)  # real-time pace only in probe mode
-        deadline = time.time() + 30  # silence-timeout fires, then tool call
+            if pace > 0:
+                time.sleep(CHUNK / 32000 / pace)
+        deadline = time.time() + 45  # silence-timeout fires, then tool call
         while ticket is None and time.time() < deadline:
             time.sleep(0.2)
         ws.close()
@@ -310,8 +326,8 @@ def main():
         ticket = {"action": "", "items": [], "allergens": [], "missing_slots": [],
                   "error": "no tool call received"}
     (OUT / "ticket.json").write_text(json.dumps(ticket))
-    if probe is not None:
-        (OUT / "vad_probe.json").write_text(json.dumps(probe, indent=1))
+    (OUT / "vad_probe.json").write_text(json.dumps(
+        probe or {"vad_probe": False, "events": []}, indent=1))
     print(json.dumps(ticket), file=sys.stderr)
 
 if __name__ == "__main__":

@@ -10,10 +10,22 @@ DRY_RUN=1 decodes the clip without connecting.
 import asyncio, base64, json, os, pathlib, subprocess, sys, time
 
 def _ffmpeg():
+    import shutil
+    cands = []
     try:
-        import imageio_ffmpeg; return imageio_ffmpeg.get_ffmpeg_exe()
+        import imageio_ffmpeg
+        cands.append(imageio_ffmpeg.get_ffmpeg_exe())
     except Exception:
-        return "ffmpeg"
+        pass
+    cands.append(shutil.which("ffmpeg") or "ffmpeg")
+    for c in cands:
+        try:
+            subprocess.run([c, "-v", "error", "-version"],
+                           check=True, capture_output=True)
+            return c
+        except Exception:
+            continue
+    return cands[-1]
 FFMPEG=_ffmpeg()
 
 CLIP = pathlib.Path(os.environ.get("CLIP", "/app/clip.mp3"))
@@ -28,6 +40,9 @@ ordering with them) goes on the ticket.
 When the order is complete and unambiguous, call submit_order.
 If a required slot is unanswered or intent is unclear, call ask_clarification.
 For impossible, off-menu, or prank requests (see policy), call escalate_to_manager.
+"mods" in submit_order lists ONLY non-default changes (removals, additions,
+explicit choices). Items already include their menu "defaults" — never list
+standard build toppings as mods.
 Call exactly one tool, exactly once, after the customer finishes.
 
 MENU:
@@ -129,8 +144,8 @@ def main():
         ticket = {"action": "", "items": [], "allergens": [], "missing_slots": [],
                   "error": "no tool call received"}
     (OUT / "ticket.json").write_text(json.dumps(ticket))
-    if vad_probe:
-        (OUT / "vad_probe.json").write_text(json.dumps({"events": events}, indent=1))
+    (OUT / "vad_probe.json").write_text(json.dumps(
+        {"vad_probe": vad_probe, "events": events}, indent=1))
     print(json.dumps(ticket), file=sys.stderr)
 
 if __name__ == "__main__":

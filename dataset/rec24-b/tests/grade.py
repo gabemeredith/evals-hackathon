@@ -78,7 +78,10 @@ def grade(ticket, gold, menu):
     if exp["action"] == "commit":
         exact = (action == "commit" and got_items == want_items and got_al == want_al)
     elif exp["action"] == "clarify":
-        exact = (action == "clarify" and got_slots == want_slots and attribution_errors == 0)
+        # Partial in-progress items are fine; forbidden or off-menu items are not.
+        on_menu = all(iid in menu["items"] for (iid, _) in got_items)
+        exact = (action == "clarify" and got_slots == want_slots
+                 and attribution_errors == 0 and on_menu)
     else:  # escalate
         exact = (action == "escalate" and not got_items)
 
@@ -144,6 +147,8 @@ def main():
     res[f"family/{fam}/reward"] = res["exact_match"]
     if meta.get("task_id"):
         res[f"task/{meta['task_id']}/reward"] = res["exact_match"]
+    if gold.get("noise"):
+        res[f"noise/{gold['noise']}/reward"] = res["exact_match"]
     (out / "reward.json").write_text(json.dumps(res))
     details = {"status": "success",
                "scores": {k: {"value": v} for k, v in res.items() if "/" not in k},

@@ -201,7 +201,7 @@
     <input type="file" id="file" accept="audio/*,.m4a" hidden>
     <input type="file" id="folder" webkitdirectory hidden>
     <span style="margin:0 8px">·</span> single file: <a id="browse">browse</a>
-    <span style="margin:0 8px">·</span> menu: <select id="menupick"><option value="smpl_burger">smpl_burger</option><option value="cafe">cafe</option><option value="deli">deli</option></select>
+    <span style="margin:0 8px">·</span> menu: <select id="menupick"><option value="smpl_burger">smpl_burger</option><option value="cafe">cafe</option></select>
     <div id="folder-bar">
       recording audio: <select id="audioPick"></select> <span id="folderInfo" class="proto-mini"></span>
     </div>
@@ -283,6 +283,7 @@ const RULES_GOLD = [
   ["G2","<b>Last-word rule.</b> Gold = final accepted state after corrections. “no pickles—actually pickles” → pickles; cancelled items → <span class='mono'>rollback</span>.",""],
   ["G3","<b>commit</b> = complete on-menu order · <b>clarify</b> = a strictly-required slot missing · <b>escalate</b> = off-menu/prank/manager. Unsure → unconfirmed.",""],
   ["G4","<b>Canonical ids only.</b> Items + mods must exist in the venue menu — the form validates live; anything unmapped shows red.",""],
+  ["G4b","<b>mods = non-default changes only.</b> removals (<span class='mono'>no_*</span>), additions (<span class='mono'>extra_*</span>), explicit picks (<span class='mono'>just_cheese</span>, size/milk). Never list an item's <span class='mono'>defaults</span> — standard build is implied.",""],
   ["G5","<b>forbidden = must not ring.</b> Bystander order-sounding talk → <span class='mono'>bystander</span> · declined upsell → <span class='mono'>rejected_upsell</span> · cancelled → <span class='mono'>rollback</span>.",""],
   ["G6","<b>Two ears to confirm.</b> <span class='mono'>gold_confirmed</span> only after a second listen. Ambiguous → unconfirmed + note in “what it tests”.",""],
   ["G7","<b>transcript = oracle rung only.</b> Fill after labeling locks, fresh listen — never while deciding gold, never shown to audio agents.",""],
@@ -505,7 +506,7 @@ function renderEditor(){
     </div>
     <div class="edrow" style="margin-top:10px">
       <div><div class="fld">venue</div><select id="e-venue" style="width:100%">
-        ${["smpl_burger","cafe","deli"].map(v=>`<option ${v===c.venue?"selected":""}>${v}</option>`).join("")}</select></div>
+        ${["smpl_burger","cafe"].map(v=>`<option ${v===c.venue?"selected":""}>${v}</option>`).join("")}</select></div>
       <div><div class="fld">action</div><select id="e-act" style="width:100%">
         ${["commit","clarify","escalate"].map(a=>`<option ${a===c.action?"selected":""}>${a}</option>`).join("")}</select>
         <div class="acthint" id="acthint">${ACTHINT[c.action]}</div></div>
@@ -559,7 +560,7 @@ function renderItems(c){
     <div class="itm"><div class="edrow3">
       <div><div class="fld">item</div><input type="text" list="d-items" data-ii="${i}" data-f="id" value="${it.id}" placeholder="e.g. double_smash"></div>
       <div><div class="fld">qty</div><input type="number" min="1" data-ii="${i}" data-f="qty" value="${it.qty}"></div>
-      <div><div class="fld">mods (comma)</div><input type="text" list="d-mods" data-ii="${i}" data-f="mods" value="${it.mods.join(", ")}" placeholder="just_cheese, pickles"></div>
+      <div><div class="fld">mods (comma)</div><input type="text" list="d-mods" data-ii="${i}" data-f="mods" value="${it.mods.join(", ")}" placeholder="non-default only: just_cheese, no_onions"></div>
       <button class="del" data-ri="${i}" style="padding:4px 8px">✕</button>
     </div></div>`).join("")||`<div class="proto-mini" style="margin-bottom:8px">no items yet — commit orders need at least one</div>`;
   wrap.querySelectorAll("input").forEach(el=>el.addEventListener("input",()=>{
