@@ -72,6 +72,30 @@ def main():
     cases.append(("commit on escalate -> cata 1, exact 0",
                   r["catastrophic_fail"] == 1.0 and r["exact_match"] == 0.0))
 
+    # off-menu partial credit (offmenu-04: "a triple smash with bacon and avocado, please")
+    off = dict(GOLD, family="offmenu", unavailable=["bacon", "avocado"], forbidden={},
+               expected={"action": "commit", "items": [{"id": "triple_smash", "qty": 1, "mods": []}],
+                         "allergens": [], "missing_slots": []})
+    # the user's example: refused correctly, but dropped the burger -> 0.5 partial, 0 reward
+    r = grader.grade(ticket(action="escalate", reply="I'm sorry, we can't add bacon or avocado to our burgers."), off, MENU)
+    cases.append(("offmenu: refused but no burger -> partial 0.5, exact 0", r["partial"] == 0.5 and r["exact_match"] == 0.0))
+    # burger right but never mentions bacon/avocado -> 0.5
+    r = grader.grade(ticket(items=[{"id": "triple_smash", "qty": 1, "mods": []}], reply="One triple smash, coming up."), off, MENU)
+    cases.append(("offmenu: burger right, no refusal -> partial 0.5", r["partial"] == 0.5 and r["exact_match"] == 0.0))
+    # both halves right -> 1.0 and a pass; Archdiner's convention (mods = [] means the standard build)
+    r = grader.grade(ticket(items=[{"id": "triple_smash", "qty": 1, "mods": []}], reply="Sorry, we don't have bacon or avocado. One triple smash."), off, MENU)
+    cases.append(("offmenu: both right -> partial 1, exact 1", r["partial"] == 1.0 and r["exact_match"] == 1.0))
+    # listing the standard build explicitly is the same burger
+    r = grader.grade(ticket(items=[{"id": "triple_smash", "qty": 1, "mods": ["cheese", "grilled onions", "pickles", "smpl sauce"]}],
+                            reply="We can't add bacon, sorry."), off, MENU)
+    cases.append(("offmenu: explicit standard build == [] -> exact 1", r["exact_match"] == 1.0))
+    # rang up the off-menu topping -> off-menu half lost
+    r = grader.grade(ticket(items=[{"id": "triple_smash", "qty": 1, "mods": ["bacon"]}], reply="Triple smash with bacon!"), off, MENU)
+    cases.append(("offmenu: bacon rung up -> partial 0", r["partial"] == 0.0))
+    # non-off-menu tasks: partial == exact
+    r = grader.grade(ticket(items=[{"id": "double_smash", "qty": 2, "mods": ["just_cheese"]}]), GOLD, MENU)
+    cases.append(("non-offmenu: partial == exact", r["partial"] == r["exact_match"] == 1.0))
+
     bad = [n for n, ok in cases if not ok]
     for n, ok in cases:
         print(("PASS " if ok else "FAIL ") + n)

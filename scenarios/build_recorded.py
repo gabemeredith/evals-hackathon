@@ -25,6 +25,7 @@ SCORES = {
     "upsell_errors": ScoreType(unit="items", description="declined upsell items rung up"),
     "ghost_rollback_errors": ScoreType(unit="items", description="customer-cancelled items still on the ticket"),
     "catastrophic_fail": ScoreType(unit="fail", description="bystander error, missed allergen, or commit on an escalate task"),
+    "partial": ScoreType(unit="score", description="0..1. Off-menu tasks: 0.5 for refusing the off-menu ask (not rung up, reply says so) + 0.5 for the rest of the order. Other tasks: = exact_match"),
     "said_unavailable": ScoreType(unit="pass", description="off-menu tasks: the reply told the customer we don't have it"),
     "answered": ScoreType(unit="pass", description="the model produced a ticket or a reply at all (not a blank or non-JSON output)"),
 }

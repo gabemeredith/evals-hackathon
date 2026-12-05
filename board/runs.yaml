@@ -24,3 +24,28 @@ runs:
     model: Muse Spark
     org: Meta
     group: "Agent v1: 2k tokens, 1 try"
+  # Archdiner's sweep (started by sar367, 2026-12-05 15:06): live voice agents and the cascaded pipeline, same dataset.
+  - id: 58edbae9-15d1-4285-8d37-9628ad85059f
+    model: ElevenLabs agent
+    org: ElevenLabs
+    group: "Archdiner's sweep: voice agents"
+  - id: 979e4eb3-7091-4084-9ba3-df515490cb27
+    model: GPT-Realtime
+    org: OpenAI
+    group: "Archdiner's sweep: voice agents"
+  - id: 15bba44b-2fa4-4ab5-afae-22af7ec82911
+    model: GPT-Realtime-mini
+    org: OpenAI
+    group: "Archdiner's sweep: voice agents"
+  - id: 0ed0ee5a-94fb-4801-9ac0-3d41ce232366
+    model: Gemini Live
+    org: Google
+    group: "Archdiner's sweep: voice agents"
+  - id: 1a4bed30-3046-44e1-99bf-1fee397798c3
+    model: Scribe + DeepSeek pipeline
+    org: ElevenLabs + DeepSeek
+    group: "Archdiner's sweep: voice agents"
+  - id: f9326128-a68c-406b-a990-a5d1a38e77b3
+    model: GPT-Realtime-2.1
+    org: OpenAI
+    group: "Archdiner's sweep: voice agents"
