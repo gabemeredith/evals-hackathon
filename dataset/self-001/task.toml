@@ -1,0 +1,29 @@
+schema_version = "1.3"
+
+[task]
+name = "put-the-evals-in-the-bag/self-001"
+
+[metadata]
+tests = "The customer's own change of mind DOES count (mirror of category 2)"
+category = "own"
+tags = ["self_correction"]
+
+[metadata.audio_conditions]
+tir_db = "None"
+babble = "medium"
+tts = "macos-say (placeholder for elevenlabs)"
+
+[metadata.valkyrie]
+verifier_result_file = "details.json"
+
+[agent]
+timeout_sec = 900.0
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 120.0
+
+[verifier.environment]
+cpus = 1.0
+memory_mb = 1024
+storage_mb = 1024

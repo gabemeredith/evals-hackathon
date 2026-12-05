@@ -1,0 +1,114 @@
+# CounterOps task families (DRAFT, 2026-12-05). Still being decided in the interview.
+# A family groups scenario categories that measure one skill.
+# "target" = how many scripts we plan. The written count comes from scenarios.yaml, never typed here.
+# status: drafted = has written scenarios; proposed = idea only, waiting on a decision.
+
+families:
+  - id: clean
+    name: Clean baseline
+    measures: Understanding a plain order
+    task: One customer, no distractor, light babble. Ring up the order.
+    categories: [clean_baseline]
+    target: 10
+    target_note: one per target order, so these cost no extra script
+    status: drafted
+
+  - id: nil
+    name: Next in line
+    measures: Ignoring a stranger's order
+    task: The person behind orders on-menu items, sometimes over the customer. Leave them off.
+    categories: [next_in_line]
+    target: 7
+    status: drafted
+
+  - id: cor
+    name: Stranger's correction
+    measures: Ignoring a change nobody in the order asked for
+    task: A stranger says "make it a triple". The customer's original order stands.
+    categories: [distractor_correction]
+    target: 6
+    status: drafted
+
+  - id: tab
+    name: Table chatter
+    measures: Telling talk about food from ordering food
+    task: A nearby table praises items on the menu. Nothing gets added.
+    categories: [table_chatter]
+    target: 6
+    status: drafted
+
+  - id: kit
+    name: Kitchen calls
+    measures: Ignoring loud, official-sounding item lists
+    task: The kitchen calls out another order's items. Leave them off.
+    categories: [kitchen_call]
+    target: 6
+    status: drafted
+
+  - id: grp
+    name: Group order
+    measures: Not over-filtering (control)
+    task: A friend standing with the customer orders too. Their items DO count.
+    categories: [group_order]
+    target: 5
+    status: drafted
+
+  - id: own
+    name: Customer's own words
+    measures: Following what the customer finally meant
+    task: Twins of the distractor families. Self-corrections, declined upsells, question vs statement.
+    categories: [self_correction, upsell_declined, question_vs_statement]
+    target: 6
+    status: drafted
+
+  - id: menu
+    name: Not on the menu
+    measures: Saying no instead of inventing
+    task: Never sold, sold out today, or a modifier that doesn't exist. Don't ring it up.
+    categories: [not_on_menu]
+    target: 5
+    status: drafted
+
+  - id: ask
+    name: Asks at the right time
+    measures: "Duplex: asking only when the order is truly unclear, and only once the customer has finished"
+    task: '"A Jubani" needs pot or cup and a size, so ask. "A latte" has one size, so don''t. Never ask over the customer.'
+    categories: [clarify]
+    target: 5
+    status: proposed
+    open: No scripts yet. Mostly Qahwah House, where the menu creates the ambiguity. Graded on two things, recall (asked when it should) and over-asking (asked when it shouldn't), per D6.
+
+  - id: state
+    name: Keeps the ticket straight
+    measures: "Duplex: a correct, concise running order across many turns"
+    task: A long order with adds, removals and changes. The ticket is checked after every customer turn, not just at the end, and the read-back says only what's on it.
+    categories: [running_state]
+    target: null
+    status: proposed
+    open: No scripts yet. Needs the ticket tools (D10) so the ticket can be read mid-conversation. Rec24 already has examples, like "let me get two" and "of the same".
+
+  - id: who
+    name: Answers the right person
+    measures: "Duplex: replying to the customer, not to bystanders"
+    task: Mid-order, someone in line asks "is this the line?" or a table says "can you pass the ketchup". The agent doesn't answer them. It does answer the customer and their group.
+    categories: [responds_to]
+    target: null
+    status: proposed
+    open: No scripts yet. Graded on whether the agent spoke right after distractor speech, which needs speech timestamps from the harness.
+
+  - id: brg
+    name: Doesn't stop for noise
+    measures: "Duplex: stopping for the customer, not for background sound"
+    task: The agent is reading back. A dish crashes or the kitchen shouts, so keep going. The customer says "wait, no onions", so stop and fix it.
+    categories: [barge_in]
+    target: null
+    status: proposed
+    open: No scripts yet. The noise has to land while the agent is talking, so the harness must play it relative to the agent's speech, not from one fixed file. This touches D5.
+
+# Acoustic difficulty is a dial applied across families, not a family of its own (TAXONOMY.md category 5).
+dials:
+  tir_db: { planned: [10, 5, 0, -5], meaning: "how much louder the customer is than the distractor, in dB" }
+  babble: { planned: [light, medium, heavy], meaning: "restaurant background noise" }
+  distractors: { planned: [1, 2, 3], meaning: "how many other voices" }
+  overlap: { planned: [sequential, overlapping], meaning: "whether the distractor talks over the customer" }
+  similar_voice: { planned: [false, true], meaning: "distractor voice matches the customer's gender, accent and pitch" }

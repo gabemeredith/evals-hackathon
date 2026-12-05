@@ -1,0 +1,98 @@
+# Qahwah House (Ithaca). Typed from menus/sources/qahwah_menu_photo.png on 2026-12-05.
+# Check against the photo before freezing. "marked: true" = the item has the small dark dot
+# on the menu (meaning unknown, probably signature/popular). Prices in USD.
+
+venue: qahwah_house
+name: Qahwah House
+
+# Shared size ladder for Yemeni coffee & tea AND organic tea.
+# The customer has to pick dine-in pot vs on-the-go cup. A natural clarification point.
+sizes:
+  pot:      # dine in
+    small:  { serves: "1-2", price: 9.00 }
+    medium: { serves: "2-3", price: 14.00 }
+    large:  { serves: "3-4", price: 18.00 }
+  cup:      # on the go
+    12oz: 4.50
+    16oz: 5.50
+    20oz: 6.50
+
+sections:
+
+  yemeni_coffee_and_tea:
+    sized_by: sizes          # pot or cup, prices above
+    items:
+      - { name: "Sana'ani",            desc: "medium roast, cardamom" }
+      - { name: "Mofawar",             desc: "medium roast, cardamom, cream", marked: true }
+      - { name: "Jubani",              desc: "light blend, coffee husks, cardamom, ginger, cinnamon", marked: true }
+      - { name: "Qishr",               desc: "coffee husks, ginger, cinnamon" }
+      - { name: "Rada'ey",             desc: "light roast, ginger, cardamom" }
+      - { name: "Adeni Chai",          desc: "yemeni black tea, cardamom, nutmeg, evaporated milk", marked: true }
+      - { name: "Yemeni Tea",          desc: "yemeni black tea, cardamom, cinnamon, cloves" }
+      - { name: "Ginger Milk",         desc: "ginger, steamed milk" }
+      - { name: "Turkish Coffee",      desc: "dark roast, cardamom", surcharge: 1.00 }
+      - { name: "Blonde Arabic Coffee", desc: "light roast, saffron, cardamom", surcharge: 1.00 }
+
+  espresso:
+    # One size only: no size choice. Asking "what size?" here is over-asking.
+    modifiers:
+      iced_or_frapp: 0.50
+      latte_flavor:  { price: 0.50, options: [Caramel, Hazelnut, Vanilla, White Mocha, French Vanilla] }
+      milk:          { free: [Skim, 2%], plus_0_50: [Almond, Soy, Oat] }
+    items:
+      - { name: Espresso,         price: 4.00, desc: "double shot" }
+      - { name: Americano,        price: 4.50, desc: "double shot, water" }
+      - { name: Cappuccino,       price: 6.00, desc: "double shot, foamed steamed milk" }
+      - { name: Macchiato,        price: 5.50, desc: "double shot, hot milk foam" }
+      - { name: Caramel Macchiato, price: 6.50, desc: "double shot, caramel, vanilla, white chocolate, milk", marked: true }
+      - { name: Cortado,          price: 5.50, desc: "double shot, milk" }
+      - { name: Hot Chocolate,    price: 4.00, desc: "dark chocolate, white chocolate, steamed milk" }
+      - { name: Affogato,         price: 7.00, desc: "double shot, 2 scoops ice cream" }
+      - { name: Tima Drink,       price: 7.00, desc: "adeni tea, vanilla ice cream, caramel, vanilla" }
+      - { name: Yemeni Latte,     price: 6.50, desc: "double shot, milk, yemeni spices (ginger, cinnamon, cardamom)", marked: true }
+      - { name: Mocha Latte,      price: 6.50, desc: "double shot, mocha chocolate, milk", marked: true }
+      - { name: Matcha Latte,     price: 7.00, desc: "green tea powder, milk" }
+      - { name: Pistachio Latte,  price: 7.00, desc: "double shot, pistachio, milk" }
+      - { name: Brown Sugar Latte, price: 7.00, desc: "double shot, brown sugar, cinnamon, milk" }
+      - { name: Latte,            price: 6.00, desc: "double shot, milk" }
+
+  brewed_coffee:
+    modifiers:
+      roast: [Light, Medium, Dark, Decaf]
+    items:   # price by cup size; missing size = not offered
+      - { name: Black Coffee,           prices: { 12oz: 3.50, 16oz: 4.50, 20oz: 5.50 } }
+      - { name: Pour Over,              prices: { 12oz: 6.00, 16oz: 8.00 } }
+      - { name: Traditional Cold Brew,  prices: { 16oz: 6.00 } }
+      - { name: Nitro Brew,             prices: { 16oz: 6.00 } }
+      - { name: Iced Coffee,            prices: { 16oz: 5.00, 20oz: 6.00 } }
+
+  refreshers_iced_tea:
+    items:
+      - { name: Iced Refresher, price: 7.00, options: { flavor: [Strawberry, Mango, Dragon Fruit, Lemonade] } }
+      - { name: Iced Yemeni Tea, price: 6.00 }
+      - { name: Iced Adeni Chai, price: 6.00 }
+      - { name: Iced Qishr,      price: 6.00 }
+
+  organic_tea:
+    sized_by: sizes
+    items:
+      - { name: Ginger Tea,       desc: "ginger root, caffeine free" }
+      - { name: Peppermint Tea,   desc: "peppermint, caffeine free" }
+      - { name: Meditative Mind,  desc: "white tea, jasmine pearls, rose petals, low caffeine" }
+      - { name: Moroccan Mint Tea, desc: "green tea, spearmint, medium caffeine" }
+      - { name: Clouds & Mist,    desc: "green tea, medium caffeine" }
+      - { name: English Breakfast, desc: "black tea, high caffeine" }
+      - { name: Morning Mojo,     desc: "pu'erh tea, black tea, orange peel, vanilla, very high caffeine" }
+
+  pastries:
+    note: "Menu says: ask about our other pastry offerings"
+    items:
+      - { name: Sabaya,                    price: 5.00, desc: "layered pastry, Yemeni butter" }
+      - { name: "Khaliat Alnahl (Honeycomb)", price: 7.00, desc: "pull-apart cheese-filled rolls, honey", marked: true }
+
+# Why this menu is good for the benchmark:
+# - Unfamiliar names (Sana'ani, Rada'ey, Qishr) are hard for speech-to-text. A good test of mishearing vs not knowing.
+# - "Can I get a Jubani?" is missing pot vs cup AND size: the agent should ask.
+# - "Can I get a latte?" has NO size on this menu: asking "what size?" is over-asking (D6).
+# - "Large cold brew" = 20oz is not offered (cold brew is 16oz only): a "sorry, we don't have that" case.
+# - Milk alternatives cost +$0.50, except skim and 2%. Tests modifiers and price.

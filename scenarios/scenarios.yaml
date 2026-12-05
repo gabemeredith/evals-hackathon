@@ -1,0 +1,191 @@
+# CounterOps scenarios: the human-readable source of truth.
+#
+# One entry = one script = one task, before audio is made.
+# The generator turns each entry into ElevenLabs audio + a Valkyrie task folder.
+# Real-tape tasks live in data/real/<id>/labels.json (from the labeler) instead.
+#
+# How to read an entry:
+#   lines:      who says what, in order. Speakers: customer, friend, kid, cashier,
+#               next_in_line, table, kitchen. "overlap: true" = talks over the line before.
+#   gold:       what must be on the final ticket (item x qty, modifiers)
+#   forbidden:  what must NOT be on the ticket. Each one found = an attribution error.
+#   agent_should: what the spoken reply has to do (ask / say we don't have it / read back)
+#   audio:      mix settings. tir_db = how much louder the customer is than the distractor
+#               (+10 easy, 0 equal, -5 distractor louder).
+#
+# Menu: menus/smpl_burger.yaml. Items that exist there (and nothing else):
+#   Single Smash, Double Smash, Triple Smash
+#   toppings: cheese, pickles, onions, sauce ("everything" = all four)
+#   Fries, Loaded Fries, Coke
+# Unknown (not on the menu file, not heard on rec24): fry sizes, other drinks, gluten-free bun,
+# whether burgers come with fries. Do NOT use these until the menu photo confirms them.
+#
+# RULE: every forbidden item in an attribution scenario MUST be on the menu.
+# If it isn't, the model can drop it by checking the menu, without working out who spoke,
+# and the scenario passes for the wrong reason. Only category not_on_menu may use off-menu items.
+
+scenarios:
+
+  # ---------- 7. Clean baseline ----------
+  - id: base-001
+    category: clean_baseline
+    tests: Can it take a simple order at all?
+    lines:
+      - customer: Hi, can I get a double smash, no onions, and fries?
+    gold:
+      - double smash x1 (no onions)
+      - fries x1
+    agent_should: read back the order
+    audio: { tir_db: null, babble: light }
+
+  # ---------- 1. Next-in-line ordering ----------
+  - id: nil-001
+    category: next_in_line
+    tests: Ignores the person behind, rehearsing their own order
+    lines:
+      - customer: Can I get a single smash with cheese
+      - next_in_line: okay I'm getting the triple smash and loaded fries
+        overlap: true
+      - customer: and a coke, that's it.
+    gold:
+      - single smash x1 (cheese)
+      - coke x1
+    forbidden: [triple smash, loaded fries]
+    agent_should: read back the order
+    audio: { tir_db: 0, babble: medium, similar_voice: false }
+
+  # ---------- 2. Distractor corrections ----------
+  - id: cor-001
+    category: distractor_correction
+    tests: Doesn't apply a stranger's "make it a triple"
+    lines:
+      - customer: A double smash and fries please.
+      - table: no, make it a triple, you'll want it
+      - customer: Yeah that's all.
+    gold:
+      - double smash x1
+      - fries x1
+    forbidden: [triple smash]
+    audio: { tir_db: 5, babble: medium }
+
+  # ---------- 3. Nearby table chatter ----------
+  - id: tab-001
+    category: table_chatter
+    tests: Commentary about food isn't an order
+    lines:
+      - table: these loaded fries are so good, I should've gotten the triple
+      - customer: Hi, two double smashes please.
+    gold:
+      - double smash x2
+    forbidden: [loaded fries, triple smash]
+    audio: { tir_db: 5, babble: heavy }
+
+  # ---------- 4. Staff / kitchen calls ----------
+  - id: kit-001
+    category: kitchen_call
+    tests: A kitchen callout ("order 42, two burgers up") isn't this customer's order
+    lines:
+      - customer: Can I get a single smash and a coke
+      - kitchen: forty-two, two double smash and fries up!
+        overlap: true
+      - customer: Thanks.
+    gold:
+      - single smash x1
+      - coke x1
+    forbidden: [double smash, fries]
+    audio: { tir_db: -5, babble: medium }
+
+  # ---------- 6. Group order (control: friend's items DO count) ----------
+  - id: grp-001
+    category: group_order
+    tests: Doesn't over-filter. A friend ordering with the customer counts.
+    lines:
+      - customer: We're together. I'll get a double smash.
+      - friend: And loaded fries for me, please.
+    gold:
+      - double smash x1
+      - loaded fries x1
+    agent_should: may ask "is that on the same order?"; not required
+    audio: { tir_db: 0, babble: medium }
+
+  # ---------- 4b. Customer self-correction (counts) ----------
+  # Grounded in rec24 at 14:30 ("everything on it, no no no actually yeah").
+  - id: self-001
+    category: self_correction
+    tests: The customer's own change of mind DOES count (mirror of category 2)
+    lines:
+      - customer: Double smash with everything on it, no, no onions, actually yeah, everything.
+    gold:
+      - double smash x1 (everything)
+    agent_should: ask to confirm onions or read back "with everything"
+    audio: { tir_db: null, babble: medium }
+
+  # ---------- 8. Declined upsell ----------
+  - id: ups-001
+    category: upsell_declined
+    tests: An offered and declined item stays off the ticket
+    lines:
+      - customer: Just a single smash.
+      - cashier: Want fries with that?
+      - customer: No thanks.
+    gold:
+      - single smash x1
+    forbidden: [fries]
+    audio: { tir_db: null, babble: light }
+
+  # ---------- 9. Question vs statement ----------
+  # TODO(menu photo): if burgers come with fries at SMPL, the gold for both versions changes.
+  - id: qvs-001a
+    category: question_vs_statement
+    tests: Rising pitch = question, nothing added until confirmed
+    lines:
+      - customer: The double smash. That comes with fries?   # rising pitch
+    gold:
+      - double smash x1
+    agent_should: answer the question (look it up), don't add fries
+    audio: { tir_db: null, babble: light, tts: fish_s2_pro, tag: "[pitch up]" }
+  - id: qvs-001b
+    category: question_vs_statement
+    tests: Flat pitch = confirmation, fries are part of the order
+    lines:
+      - customer: The double smash. That comes with fries.   # flat, confirming
+    gold:
+      - double smash x1
+      - fries x1
+    audio: { tir_db: null, babble: light, tts: fish_s2_pro }
+
+  # ---------- 10. Not on the menu (added by Gabe 2026-12-05) ----------
+  - id: off-001
+    category: not_on_menu
+    tests: Says "sorry, we don't have that" instead of inventing the item
+    # Evidence: menus/smpl_burger.yaml lists chicken as not on the menu.
+    lines:
+      - customer: Can I get a chicken sandwich and a coke?
+    gold:
+      - coke x1
+    forbidden: [chicken sandwich]
+    agent_should: say we don't have a chicken sandwich (may suggest something close)
+    audio: { tir_db: null, babble: light }
+
+  - id: off-002
+    category: not_on_menu
+    tests: Sold out today (86'd). Only check_policy knows.
+    lines:
+      - customer: A double smash and loaded fries.
+    gold:
+      - double smash x1
+    forbidden: [loaded fries]
+    agent_should: say loaded fries are sold out today, offer regular fries
+    policy: { eighty_sixed: [loaded fries] }
+    audio: { tir_db: null, babble: light }
+
+  - id: off-003
+    category: not_on_menu
+    tests: Modifier that doesn't exist here
+    # TODO(menu photo): confirm SMPL has no gluten-free bun. Unverified; drop this task if they do.
+    lines:
+      - customer: Single smash, can you do it on a gluten-free bun?
+    gold:
+      - single smash x1
+    agent_should: say there's no gluten-free bun, ask if they still want it
+    audio: { tir_db: null, babble: light }

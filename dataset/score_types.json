@@ -1,0 +1,10 @@
+{
+  "reward": {
+    "unit": "pass",
+    "description": "1 if the ticket's items and quantities match gold exactly"
+  },
+  "attribution_errors": {
+    "unit": "items",
+    "description": "forbidden (distractor-only) items rung up"
+  }
+}

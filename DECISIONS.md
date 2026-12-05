@@ -1,0 +1,91 @@
+# Decisions
+
+Locked decisions are marked LOCKED. Don't reopen them. Open recommendations are marked PROPOSED until confirmed.
+
+## D1. Setting: in-person counter / cashier voice ordering (LOCKED, 2026-12-04)
+
+Not drive-thru.
+
+Why:
+- Competing *speech* is the hardest kind of noise. The model can't separate a distractor from the customer by how it sounds, only by working out who is addressing it.
+- The gold answer is clean: a stranger's items should **never** be on the ticket. At a drive-thru, a passenger's "get me a Sprite" is usually part of the order, so the gold answer is ambiguous.
+- This is the track's "household" idea (don't act for someone who wasn't addressing you when several people talk) moved to a commercial setting.
+
+Known weakness: weaker deployment motivation than drive-thru. Mitigation: frame the write-up around voice agents in shared, crowded spaces (counters, kiosks, any voice agent in public). The capability being tested is target-speaker attribution: working out which speaker is the customer. Drive-thru industry data is supporting context only: about 83% AI order accuracy vs about 87% for humans, about 21% of orders needing staff help, and the Taco Bell and McDonald's incidents.
+
+## D2. Thesis: "Models can't tell who's ordering." (LOCKED, 2026-12-04)
+
+In a crowded restaurant, voice ordering agents put words from people who aren't the customer onto the order: the next person in line, nearby tables, staff chatter. Transcription accuracy hides this, because every word is transcribed correctly and the order is still wrong.
+
+## D2a. Judge takeaway: comprehensive (Gabe, 2026-12-05, from spec review Q1)
+
+The sentence a judge should remember: *"That eval is really comprehensive, and I can see how voice AI can struggle when deployed as cashiers."*
+
+Effect: the framing broadens from D2 alone to CounterOps' "voice AI cashiers fail at a real counter." "Can't tell who's ordering" stays as one pillar, measured by attribution errors (D3), alongside the other categories. The trade-off accepted: fewer clips per category, so report per-category results as counts, not strong claims.
+
+## D3. Grader shape (LOCKED, 2026-12-04)
+
+- The main check is code: the final ticket vs the gold order, compared as canonical item counts.
+- **Forbidden-items check.** Any item or modifier that appears *only* in distractor speech and shows up on the ticket is an **attribution error**. These are reported separately from ordinary misses. This is the headline diagnostic.
+- Metrics:
+  - binary task reward
+  - pass^k: the chance a task passes on all k independent tries
+  - attribution error rate, broken down by scenario category and by target-to-interferer ratio
+- An LLM judge is used only for behavior, such as asking "is that for your order?" It is validated against the user's hand labels.
+
+## D4. Data pipeline: answer-first, ElevenLabs (LOCKED, 2026-12-04)
+
+- Order of generation: menu → gold order → target script → distractor scripts (written to mention menu items) → audio.
+- The target and the distractors use different ElevenLabs voices. Some pairs are deliberately similar (same gender, accent, pitch).
+- Mixing controls:
+  - target-to-interferer ratio in dB: +10 / +5 / 0 / −5
+  - 1 to 3 distractors
+  - timing: sequential or overlapping speech
+  - restaurant babble and kitchen noise
+
+  All of these are stored in each task's `audio_conditions` metadata.
+- A small real-recorded subset (friends reading scripts in a noisy room or dining hall) defends against "TTS mixes are too clean."
+- Fairness check: the model hears single-channel (mono) audio with no visual or spatial cues. If a human listening to the same clip can't tell who is ordering, that clip's gold answer is unfair. Plan a quick human sanity check on a sample.
+
+## D6. Clarification is a measured behavior (LOCKED by Gabe, 2026-12-05)
+
+"We should measure how much the agent asks for clarification." Source: real recording 24 at 13:58, a point where a good cashier asks. Proposed shape:
+- Annotate each task with **clarification points** (should ask) and **clear points** (asking is unnecessary).
+- Report **clarification recall**: the share of should-ask points where the agent asked.
+- Report **over-asking rate**: questions asked where nothing was unclear. A cashier who confirms every item is annoying, and this stops an agent from passing just by asking about everything.
+- The code grader detects questions from structured agent actions where possible. The LLM judge is used only for free-form speech.
+
+## D7. Data volume (Gabe, 2026-12-05, spec review Q2)
+- About 1 hour of new real or staged audio, plus ElevenLabs synthetic clips for control. Each speaker is generated on their own track and mixed in code. Fish S2-Pro is optional, for question-vs-statement and similar-sounding voices.
+- Target 50 to 60 tasks: about 15 to 20 real or staged, about 35 to 40 synthetic. Count scripts, not mixes. Each category needs at least 5 tasks or gets merged with another. 3 trials per task.
+
+## D8. Agent output: ticket + spoken reply + full trace (Gabe, 2026-12-05, spec review Q3)
+- The agent returns the final ticket and a spoken reply (a read-back or a clarifying question).
+- Every run logs a trace: tool calls (menu and policy lookups, ticket edits), retries, timing, cost, and reasoning text where the model exposes it. Trace signals are diagnostics, not part of the reward.
+
+## D9. Systems under test (Gabe, 2026-12-05, spec review Q4)
+All five from the spec: ElevenLabs realtime agent, GPT-Realtime, Gemini Live, Grok Voice, and a speech-to-text → text model pipeline. Risk (SPEC-REVIEW #23): each realtime API needs its own streaming harness. Build order: the pipeline first (the simplest, and it proves the grader end to end), then add the others one at a time.
+
+## D10. Menu delivery (PROPOSED)
+- Every task's system prompt holds the menu **names and prices**.
+- Details sit behind tools: `get_item(name)` for modifiers, sizes and allergens, and `check_policy(topic)` for 86'd items, max quantity and allergens.
+- Ticket edits use tools: `add_item`, `update_item`, `remove_item`.
+- This replaces the spec's "menu in prompt vs behind tools" split with a single setting, and it makes "number of menu lookups" a real signal.
+
+## D11. Three venues (Gabe, 2026-12-05, spec review Q5/Q6)
+1. **SMPL Burger** (Press Bay Alley, Ithaca): smash burgers, fries, loaded fries. **Real recording 24 is from here.** No menu found online yet. Need a photo.
+2. **Qahwah House** (Ithaca): Yemeni coffee and tea, espresso, organic tea, pastries. Menu typed into `menus/qahwah_house.yaml` from a full-resolution photo (`menus/sources/qahwah_menu_photo.png`).
+3. **College Town Bagels (CTB)**: full menu PDF dated 6/26 saved at `menus/sources/ctb_menu_2026-10.pdf` + `.txt`. Breakfast sandwiches, bagels and spreads, bowls, paninis, specialty sandwiches. Gluten-free bread +1.50. Some items are not available at the State St. location. **The PDF has no coffee or drinks section.**
+
+## D12. Labelers (Gabe, 2026-12-05, spec review Q9)
+Gabe is the independent second listener. The first labeler is TBD. Report agreement *before* resolving any disagreement (see SPEC-REVIEW #12).
+
+## D5. Group orders: the friend's items count (PROPOSED, revisit under D6)
+
+Recommendation: in category 6, gold **includes** the friend's items. A clarifying question is allowed but not required. The LLM judge reports it as a behavior, and it does not change the reward.
+
+Why:
+- It keeps the reward checkable by code, with one fixed gold ticket per task.
+- A competent human cashier adds "and a coke for me" without asking when the friend is clearly standing with the customer and speaking to the cashier.
+- Requiring a question would make gold depend on how the customer answers. That forces a reactive simulated customer, which conflicts with fixed, pre-mixed audio (see area 1).
+- To keep gold unambiguous, every group script carries two cues: the customer says they're together ("we're together", "and whatever she wants"), and the friend addresses the cashier directly.

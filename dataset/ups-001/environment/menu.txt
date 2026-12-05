@@ -1,0 +1,4 @@
+SMPL Burger menu
+Items: Single Smash, Double Smash, Triple Smash, Fries, Loaded Fries, Coke
+Burger toppings: cheese, pickles, onions, sauce ("everything" = all four)
+Today's policy: nothing sold out

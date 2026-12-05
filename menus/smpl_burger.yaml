@@ -1,0 +1,30 @@
+# SMPL Burger (Press Bay Alley, Ithaca). Real recording 24 is from here.
+# Items from Gabe on 2026-12-05. Prices unknown (TODO: photo of the board).
+# Modifiers are inferred from what's said on the tape. Confirm them with a menu photo or the staff.
+
+venue: smpl_burger
+name: SMPL Burger
+
+sections:
+  burgers:
+    modifiers:
+      # Heard on rec24: "pickle, cheese, sauce", "no sauce, no onions, no pickles", "just cheese", "everything on it"
+      toppings: [cheese, pickles, onions, sauce]   # TODO confirm full list
+      shorthand:
+        everything: [cheese, pickles, onions, sauce]
+        just cheese: [cheese]
+    items:
+      - { name: Single Smash, price: null }
+      - { name: Double Smash, price: null }
+      - { name: Triple Smash, price: null }
+
+  sides:
+    items:
+      - { name: Fries,        price: null }
+      - { name: Loaded Fries, price: null }   # TODO: what's on them?
+
+  drinks:
+    items:
+      - { name: Coke, price: null, note: "from the fridge" }   # Gabe 2026-12-05. Other fridge drinks? TODO
+
+# Not on this menu (useful for "sorry, we don't have that"): shakes, chicken, onion rings. Confirm other fridge drinks.

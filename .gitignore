@@ -1,0 +1,13 @@
+data/real/**/*.m4a
+data/real/**/*.wav
+
+# secrets
+.env
+.env.*
+
+# python / os junk
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+results-*.json
