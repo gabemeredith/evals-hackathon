@@ -164,7 +164,9 @@
     "double shot"
    ],
    "required_slots": [],
-   "defaults": []
+   "defaults": [
+    "cup"
+   ]
   },
   "americano": {
    "name": "Americano",
@@ -173,7 +175,9 @@
     "americano"
    ],
    "required_slots": [],
-   "defaults": []
+   "defaults": [
+    "cup"
+   ]
   },
   "cappuccino": {
    "name": "Cappuccino",
@@ -183,7 +187,9 @@
     "cap"
    ],
    "required_slots": [],
-   "defaults": []
+   "defaults": [
+    "cup"
+   ]
   },
   "macchiato": {
    "name": "Macchiato",
@@ -192,7 +198,9 @@
     "macchiato"
    ],
    "required_slots": [],
-   "defaults": []
+   "defaults": [
+    "cup"
+   ]
   },
   "caramel_macchiato": {
    "name": "Caramel Macchiato",
@@ -201,7 +209,9 @@
     "caramel macchiato"
    ],
    "required_slots": [],
-   "defaults": []
+   "defaults": [
+    "cup"
+   ]
   },
   "cortado": {
    "name": "Cortado",
@@ -210,7 +220,9 @@
     "cortado"
    ],
    "required_slots": [],
-   "defaults": []
+   "defaults": [
+    "cup"
+   ]
   },
   "hot_chocolate": {
    "name": "Hot Chocolate",
@@ -220,7 +232,9 @@
     "hot cocoa"
    ],
    "required_slots": [],
-   "defaults": []
+   "defaults": [
+    "cup"
+   ]
   },
   "affogato": {
    "name": "Affogato",
@@ -229,7 +243,9 @@
     "affogato"
    ],
    "required_slots": [],
-   "defaults": []
+   "defaults": [
+    "cup"
+   ]
   },
   "tima_drink": {
    "name": "Tima Drink",
@@ -239,7 +255,9 @@
     "tima"
    ],
    "required_slots": [],
-   "defaults": []
+   "defaults": [
+    "cup"
+   ]
   },
   "yemeni_latte": {
    "name": "Yemeni Latte",
@@ -248,7 +266,9 @@
     "yemeni latte"
    ],
    "required_slots": [],
-   "defaults": []
+   "defaults": [
+    "cup"
+   ]
   },
   "mocha_latte": {
    "name": "Mocha Latte",
@@ -258,7 +278,9 @@
     "mocha"
    ],
    "required_slots": [],
-   "defaults": []
+   "defaults": [
+    "cup"
+   ]
   },
   "matcha_latte": {
    "name": "Matcha Latte",
@@ -268,7 +290,9 @@
     "matcha"
    ],
    "required_slots": [],
-   "defaults": []
+   "defaults": [
+    "cup"
+   ]
   },
   "pistachio_latte": {
    "name": "Pistachio Latte",
@@ -277,7 +301,9 @@
     "pistachio latte"
    ],
    "required_slots": [],
-   "defaults": []
+   "defaults": [
+    "cup"
+   ]
   },
   "brown_sugar_latte": {
    "name": "Brown Sugar Latte",
@@ -286,7 +312,9 @@
     "brown sugar latte"
    ],
    "required_slots": [],
-   "defaults": []
+   "defaults": [
+    "cup"
+   ]
   },
   "latte": {
    "name": "Latte",
@@ -296,7 +324,9 @@
     "latte"
    ],
    "required_slots": [],
-   "defaults": []
+   "defaults": [
+    "cup"
+   ]
   },
   "black_coffee": {
    "name": "Black Coffee",
@@ -308,7 +338,9 @@
    "required_slots": [
     "size"
    ],
-   "defaults": []
+   "defaults": [
+    "cup"
+   ]
   },
   "pour_over": {
    "name": "Pour Over",
@@ -319,7 +351,9 @@
    "required_slots": [
     "size"
    ],
-   "defaults": []
+   "defaults": [
+    "cup"
+   ]
   },
   "cold_brew": {
    "name": "Traditional Cold Brew",
@@ -329,7 +363,9 @@
     "traditional cold brew"
    ],
    "required_slots": [],
-   "defaults": []
+   "defaults": [
+    "cup"
+   ]
   },
   "nitro_brew": {
    "name": "Nitro Brew",
@@ -339,7 +375,9 @@
     "nitro brew"
    ],
    "required_slots": [],
-   "defaults": []
+   "defaults": [
+    "cup"
+   ]
   },
   "iced_coffee": {
    "name": "Iced Coffee",
@@ -349,7 +387,9 @@
    "required_slots": [
     "size"
    ],
-   "defaults": []
+   "defaults": [
+    "cup"
+   ]
   },
   "iced_refresher": {
    "name": "Iced Refresher",
@@ -362,7 +402,9 @@
    "required_slots": [
     "flavor"
    ],
-   "defaults": []
+   "defaults": [
+    "cup"
+   ]
   },
   "iced_yemeni_tea": {
    "name": "Iced Yemeni Tea",
@@ -371,7 +413,9 @@
     "iced yemeni tea"
    ],
    "required_slots": [],
-   "defaults": []
+   "defaults": [
+    "cup"
+   ]
   },
   "iced_adeni_chai": {
    "name": "Iced Adeni Chai",
@@ -380,7 +424,9 @@
     "iced adeni chai"
    ],
    "required_slots": [],
-   "defaults": []
+   "defaults": [
+    "cup"
+   ]
   },
   "iced_qishr": {
    "name": "Iced Qishr",
@@ -389,7 +435,9 @@
     "iced qishr"
    ],
    "required_slots": [],
-   "defaults": []
+   "defaults": [
+    "cup"
+   ]
   },
   "ginger_tea": {
    "name": "Ginger Tea",
@@ -493,7 +541,9 @@
     "sabaya"
    ],
    "required_slots": [],
-   "defaults": []
+   "defaults": [
+    "cup"
+   ]
   },
   "honeycomb": {
    "name": "Khaliat Alnahl (Honeycomb)",
@@ -504,7 +554,9 @@
     "honeycomb bread"
    ],
    "required_slots": [],
-   "defaults": []
+   "defaults": [
+    "cup"
+   ]
   },
   "pumpkin_spice_matcha": {
    "name": "Pumpkin Spice Matcha",
@@ -516,7 +568,9 @@
     "pumpkin matcha latte"
    ],
    "required_slots": [],
-   "defaults": []
+   "defaults": [
+    "cup"
+   ]
   },
   "strawberry_matcha": {
    "name": "Strawberry Matcha",
@@ -527,7 +581,9 @@
     "strawberry matcha latte"
    ],
    "required_slots": [],
-   "defaults": []
+   "defaults": [
+    "cup"
+   ]
   },
   "banana_matcha": {
    "name": "Banana Matcha",
@@ -538,7 +594,9 @@
     "banana matcha latte"
    ],
    "required_slots": [],
-   "defaults": []
+   "defaults": [
+    "cup"
+   ]
   },
   "mango_matcha": {
    "name": "Mango Matcha",
@@ -549,7 +607,9 @@
     "mango matcha latte"
    ],
    "required_slots": [],
-   "defaults": []
+   "defaults": [
+    "cup"
+   ]
   },
   "iced_brown_sugar_shaken_espresso": {
    "name": "Iced Brown Sugar Shaken Espresso",
@@ -562,7 +622,9 @@
     "brown sugar espresso"
    ],
    "required_slots": [],
-   "defaults": []
+   "defaults": [
+    "cup"
+   ]
   },
   "iced_pistachio_latte": {
    "name": "Iced Pistachio Latte",
@@ -573,7 +635,9 @@
     "iced pistachio"
    ],
    "required_slots": [],
-   "defaults": []
+   "defaults": [
+    "cup"
+   ]
   }
  },
  "modifiers": {
@@ -599,7 +663,11 @@
   "small": {
    "aliases": [
     "small",
-    "s"
+    "s",
+    "12oz",
+    "12 oz",
+    "12-oz",
+    "12 ounce"
    ],
    "slot": "size"
   },
@@ -805,6 +873,25 @@
    "aliases": [
     "extra shot",
     "another shot"
+   ]
+  },
+  "whole_milk": {
+   "name": "Whole Milk",
+   "aliases": [
+    "whole milk",
+    "whole",
+    "regular milk",
+    "full fat milk"
+   ]
+  },
+  "sweetener": {
+   "name": "Sweetener",
+   "aliases": [
+    "sweetener",
+    "a sweetener",
+    "sugar",
+    "syrup",
+    "with sugar"
    ]
   }
  },

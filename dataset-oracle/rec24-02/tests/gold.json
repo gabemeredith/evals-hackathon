@@ -1,0 +1,1 @@
+{"task_id": "rec24-02", "clip_group": "rec24", "venue": "smpl_burger", "family": "customizations_synonyms", "tier": "organic_real", "gold_confirmed": true, "expected": {"action": "commit", "items": [{"id": "loaded_fries", "qty": 1, "mods": []}], "allergens": [], "missing_slots": []}, "forbidden": {"bystander": [], "rejected_upsell": [], "rollback": []}}

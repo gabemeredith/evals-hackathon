@@ -52,6 +52,22 @@ def canon_items(ticket_items, id_map, mod_map):
 def canon_list(vals, m):
     return sorted(m.get(norm_text(v), norm_text(v)) for v in vals or [])
 
+def drop_default_mods(items, menu):
+    """Remove emitted mods that equal the item's own default build.
+
+    Gold never lists defaults (locked rule), but a customer can literally say
+    "to go cup" / "with cheese" — a faithful agent then emits the default and
+    loses exact_match. The strict score keeps that honest; the lenient score
+    below isolates real customization errors from default-echoes."""
+    relaxed = Counter()
+    n_echo = 0
+    for (iid, mods), q in items.items():
+        defs = set(menu["items"].get(iid, {}).get("defaults") or [])
+        keep = tuple(m for m in mods if m not in defs)
+        n_echo += (len(mods) - len(keep))
+        relaxed[(iid, tuple(sorted(keep)))] += q
+    return relaxed, n_echo
+
 def grade(ticket, gold, menu):
     id_map, mod_map, slot_map, al_map = alias_map(menu)
     exp = gold["expected"]
@@ -85,6 +101,13 @@ def grade(ticket, gold, menu):
     else:  # escalate
         exact = (action == "escalate" and not got_items)
 
+    got_items_len, n_echo = drop_default_mods(got_items, menu)
+    if exp["action"] == "commit":
+        exact_lenient = float(action == "commit" and got_items_len == want_items
+                              and got_al == want_al)
+    else:
+        exact_lenient = float(exact)
+
     want_qty, got_qty = Counter(), Counter()
     for (iid, _), q in want_items.items():
         want_qty[iid] += q
@@ -113,6 +136,8 @@ def grade(ticket, gold, menu):
     extra = sorted(str(k) for k in (got_items - want_items).elements())
     return {
         "exact_match": float(exact),
+        "exact_match_lenient": exact_lenient,
+        "default_echo_mods": float(n_echo),
         "item_qty_match": item_qty_match,
         "modifier_f1": modifier_f1,
         "attribution_errors": float(attribution_errors),

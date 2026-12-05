@@ -72,6 +72,24 @@ def main():
     cases.append(("commit on escalate -> cata 1, exact 0",
                   r["catastrophic_fail"] == 1.0 and r["exact_match"] == 0.0))
 
+    # 7. default-echo: customer verbatim-says a default mod -> strict 0, lenient 1
+    plain = dict(GOLD, expected={"action": "commit",
+                                 "items": [{"id": "double_smash", "qty": 2, "mods": []}],
+                                 "allergens": [], "missing_slots": []})
+    r = grader.grade(ticket(items=[{"id": "double_smash", "qty": 2,
+                                    "mods": ["cheese", "pickles"]}]),
+                     plain, MENU)
+    cases.append(("default echo -> strict 0, lenient 1, echo 2",
+                  r["exact_match"] == 0.0 and r["exact_match_lenient"] == 1.0
+                  and r["default_echo_mods"] == 2.0))
+
+    # 7b. real customization error still fails lenient
+    r = grader.grade(ticket(items=[{"id": "double_smash", "qty": 2,
+                                    "mods": ["cheese", "no_pickles"]}]),
+                     plain, MENU)
+    cases.append(("echo + real mod -> strict 0, lenient 0",
+                  r["exact_match"] == 0.0 and r["exact_match_lenient"] == 0.0))
+
     bad = [n for n, ok in cases if not ok]
     for n, ok in cases:
         print(("PASS " if ok else "FAIL ") + n)
