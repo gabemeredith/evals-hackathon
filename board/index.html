@@ -152,7 +152,10 @@ const B = window.BOARD;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pct = x => (x*100).toFixed(1) + "%";
-const LV = ["quiet","medium","heavy"], LVN = {quiet:"Quiet", medium:"Medium noise", heavy:"Heavy noise"};
+const LVN = {quiet:"Quiet", medium:"Medium noise", heavy:"Heavy noise", real:"Real recording"};
+const LV = ["quiet","medium","heavy", ...[...new Set(Object.values(B.tasks).map(t => t.noise))].filter(n => !["quiet","medium","heavy"].includes(n))];
+const levelsOf = tids => LV.filter(l => tids.some(id => B.tasks[id] && B.tasks[id].noise === l));
+const repLabel = r => r.reps > 1 ? ` run ${r.rep}/${r.reps}` : "";
 const FAM = B.families, famName = f => (FAM[f]||{}).name || f;
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 // colors follow the model (fixed order of first appearance), never the run
@@ -164,13 +167,15 @@ const roleCol = r => css(ROLE[r] || "--role-other");
 const ROLEN = {customer:"customer", friend:"friend (ordering with them)", line:"stranger in line", cashier:"cashier"};
 
 // ---------- rollout list in board order ----------
+const taskId = (c, l) => Object.keys(B.tasks).find(id => B.tasks[id].card === c && B.tasks[id].noise === l);
 const cardsOf = fam => [...new Set(Object.values(B.tasks).filter(t => t.family === fam).map(t => t.card))].sort();
 const famOrder = Object.keys(FAM).filter(f => Object.values(B.tasks).some(t => t.family === f));
 const ALL = [];
 groups.forEach(g => B.runs.filter(r => r.group === g).forEach(run => famOrder.forEach(f => cardsOf(f).forEach(c => LV.forEach(l => {
-  const tid = `${c}-${l}`, ro = run.rollouts[tid];
+  const tid = taskId(c, l), ro = tid && run.rollouts[tid];
   if (ro) ALL.push({run, tid, ro, task: B.tasks[tid], i: ALL.length});
 })))));
+const SYS = []; B.runs.forEach(r => { let s = SYS.find(s => s.group === r.group && s.model === r.model); if (!s) SYS.push(s = {group: r.group, model: r.model, runs: []}); s.runs.push(r); });
 const key = x => `${x.run.short}/${x.tid}`;
 const byKey = Object.fromEntries(ALL.map(x => [key(x), x]));
 const state = ro => ro.blank ? "b" : ro.reward === 1 ? "p" : "f";
@@ -215,7 +220,7 @@ const stLabel = s => ({p:"passed", f:"wrong ticket", b:"no answer"})[s];
 function tipHtml(it) {
   const t = it.task, ro = it.ro, st = state(ro);
   const items = (ro.ticket.items||[]).map(i => `${i.qty||1}× ${esc(i.id)}`).join(", ") || "(nothing)";
-  return `<b><span class="sw" style="background:${mcol(it.run.model)}"></span> ${esc(it.run.model)}</b> <span class="faint">${esc(it.run.group)}</span><br>
+  return `<b><span class="sw" style="background:${mcol(it.run.model)}"></span> ${esc(it.run.model)}${repLabel(it.run)}</b> <span class="faint">${esc(it.run.group)}</span><br>
   ${esc(it.tid)} · ${esc(famName(t.family))} · ${LVN[t.noise]}<br><span class="pill ${st}">${stLabel(st)}</span> rang up: ${items}<br>
   <span class="faint">gold: ${esc((t.gold_text||[]).join(", "))}</span>`;
 }
@@ -228,12 +233,13 @@ function tipHtml(it) {
   const modelSec = ALL.reduce((s, x) => s + x.ro.attempts.reduce((a, b) => a + (b.secs||0), 0), 0);
   const wall = B.runs.reduce((s, r) => s + (new Date(r.finished_at) - new Date(r.started_at))/1000, 0);
   const pass = ALL.filter(x => state(x.ro) === "p").length;
-  $("caption").innerHTML = `${n.toLocaleString()} rollouts: ${B.runs.length} runs of ${new Set(B.runs.map(r => r.model)).size} audio models on ${Object.keys(B.tasks).length} tasks (${Object.keys(B.tasks).length/3} real recorded counter orders × 3 noise levels). The models made ${calls.toLocaleString()} calls, heard ${(audioSec/60).toFixed(0)} minutes of counter audio, thought and wrote ${(tok/1000).toFixed(0)}k tokens, and spent ${(modelSec/60).toFixed(0)} minutes answering, over ${(wall/60).toFixed(0)} minutes of run time. ${pass} rollouts (${pct(pass/n)}) produced a ticket that matches the gold order exactly. Click any square to see what the model heard and what it said.`
+  $("caption").innerHTML = `${n.toLocaleString()} rollouts: ${B.runs.length} runs of ${new Set(B.runs.map(r => r.model)).size} audio models on ${Object.keys(B.tasks).length} tasks (${new Set(Object.values(B.tasks).filter(t => t.noise !== "real").map(t => t.card)).size} recorded counter orders × 3 noise levels, plus ${Object.values(B.tasks).filter(t => t.noise === "real").length} real order from the SMPL holdout). The models made ${calls.toLocaleString()} calls, heard ${(audioSec/60).toFixed(0)} minutes of counter audio, thought and wrote ${(tok/1000).toFixed(0)}k tokens, and spent ${(modelSec/60).toFixed(0)} minutes answering, over ${(wall/60).toFixed(0)} minutes of run time. ${pass} rollouts (${pct(pass/n)}) produced a ticket that matches the gold order exactly. Click any square to see what the model heard and what it said.`
     + (B.skipped.length ? ` <span class="faint">Not shown yet (still running): ${esc(B.skipped.join("; "))}.</span>` : "");
-  $("runcards").innerHTML = B.runs.map(r => {
-    const ro = Object.values(r.rollouts), bl = ro.filter(x => x.blank).length;
-    return `<div class="rc"><div class="t"><span class="sw" style="background:${mcol(r.model)}"></span>${esc(r.model)}</div><div class="g">${esc(r.group)}</div>
-    <div class="s">${r.score.toFixed(1)}%</div><div class="k">${bl} blank of ${ro.length} · run ${r.short}</div></div>`;
+  $("runcards").innerHTML = SYS.map(s => {
+    const xs = ALL.filter(x => s.runs.includes(x.run)), p = xs.filter(x => state(x.ro) === "p").length, bl = xs.filter(x => x.ro.blank).length;
+    const sub = s.runs.length > 1 ? `${p} of ${xs.length} passed · ${s.runs.length} runs` : `${bl} blank of ${xs.length} · run ${s.runs[0].short}`;
+    return `<div class="rc"><div class="t"><span class="sw" style="background:${mcol(s.model)}"></span>${esc(s.model)}</div><div class="g">${esc(s.group)}</div>
+    <div class="s">${pct(p / xs.length)}</div><div class="k">${sub}</div></div>`;
   }).join("");
   $("foot").innerHTML = `Built ${esc(B.built_at)} by <code>scripts/build_board.py</code> from <code>board/runs.yaml</code>. Runs: ` + B.runs.map(r => `${esc(r.model)} (${esc(r.group)}) <code>${r.id}</code>`).join(" · ");
 })();
@@ -280,18 +286,19 @@ function box(title, n, cls = "") { const d = document.createElement("details"); 
 (function () {
   const top = box("All rollouts", ALL.length, "top"); $("board").appendChild(top);
   groups.forEach(g => {
-    const runs = B.runs.filter(r => r.group === g);
-    const gb = box(esc(g), runs.length + (runs.length === 1 ? " run" : " runs"), "grp" + (runs.length >= 3 ? " three" : "")); top.querySelector(".inner").appendChild(gb);
-    runs.forEach(run => {
-      const items = ALL.filter(x => x.run === run), p = items.filter(x => state(x.ro) === "p").length;
-      const rb = box(`<span class="sw" style="background:${mcol(run.model)}"></span> ${esc(run.model)}`, `${p}/${items.length}`, "run");
+    const sys = SYS.filter(s => s.group === g), nRuns = sys.reduce((a, s) => a + s.runs.length, 0);
+    const gb = box(esc(g), nRuns + (nRuns === 1 ? " run" : " runs"), "grp" + (sys.length >= 3 ? " three" : "")); top.querySelector(".inner").appendChild(gb);
+    sys.forEach(s => {
+      const items = ALL.filter(x => s.runs.includes(x.run)), p = items.filter(x => state(x.ro) === "p").length;
+      const rb = box(`<span class="sw" style="background:${mcol(s.model)}"></span> ${esc(s.model)}`, `${p}/${items.length}`, "run");
       gb.querySelector(".inner").appendChild(rb);
       famOrder.forEach(f => {
         const fi = items.filter(x => x.task.family === f); if (!fi.length) return;
         const fp = fi.filter(x => state(x.ro) === "p").length;
         const fb = box(esc(famName(f)), `${fp}/${fi.length}`); fb.title = (FAM[f]||{}).measures || "";
-        const grid = document.createElement("div"); grid.className = "famgrid"; grid.style.gridTemplateColumns = "repeat(3, 22px)";
-        cardsOf(f).forEach(c => LV.forEach(l => { const it = fi.find(x => x.tid === `${c}-${l}`); grid.appendChild(it ? tileCanvas(it) : document.createElement("span")); }));
+        const lv = levelsOf(fi.map(x => x.tid)), cols = lv.length * s.runs.length;
+        const grid = document.createElement("div"); grid.className = "famgrid"; grid.style.gridTemplateColumns = `repeat(${cols}, 22px)`;
+        cardsOf(f).forEach(c => lv.forEach(l => s.runs.forEach(run => { const it = fi.find(x => x.run === run && x.task.card === c && x.task.noise === l); grid.appendChild(it ? tileCanvas(it) : document.createElement("span")); })));
         fb.querySelector(".inner").appendChild(grid); rb.querySelector(".inner").appendChild(fb);
       });
     });
@@ -302,7 +309,7 @@ function box(title, n, cls = "") { const d = document.createElement("details"); 
 let G = groups[0];
 $("gfilter").innerHTML = groups.map(g => `<button data-g="${esc(g)}" aria-pressed="${g === G}">${esc(g)}</button>`).join("");
 $("gfilter").onclick = e => { const g = e.target.dataset.g; if (!g) return; G = g; $("gfilter").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.g === g)); charts(); };
-function agg(run, keyf) { const o = {}; ALL.filter(x => x.run === run).forEach(x => { const k = keyf(x); (o[k] = o[k] || {p:0, n:0, b:0}); o[k].n++; o[k].p += state(x.ro) === "p"; o[k].b += x.ro.blank; }); return o; }
+function agg(sys, keyf) { const o = {}; ALL.filter(x => sys.runs.includes(x.run)).forEach(x => { const k = keyf(x); (o[k] = o[k] || {p:0, n:0, b:0}); o[k].n++; o[k].p += state(x.ro) === "p"; o[k].b += x.ro.blank; }); return o; }
 function grouped(svg, runs, cats, label, sub, getA) {
   const W = svg.clientWidth || 1000, L = 170, Rm = 60, bh = 12, gap = 2, gp = 14, gh = runs.length*(bh+gap) - gap, H = 22 + cats.length*(gh+gp);
   svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
@@ -316,18 +323,23 @@ function grouped(svg, runs, cats, label, sub, getA) {
   svg.innerHTML = s;
 }
 function charts() {
-  const runs = B.runs.filter(r => r.group === G);
-  const lg = runs.map(r => `<span><span class="sw" style="background:${mcol(r.model)}"></span>${esc(r.model)}</span>`).join("");
+  const sys = SYS.filter(s => s.group === G), xs = ALL.filter(x => x.run.group === G);
+  const lg = sys.map(s => `<span><span class="sw" style="background:${mcol(s.model)}"></span>${esc(s.model)}</span>`).join("");
   $("lg1").innerHTML = lg; $("lg2").innerHTML = lg;
-  $("noisenote").textContent = "Quiet = the clean recording; medium = restaurant noise about 10 to 12 dB under the voice; heavy = noise about as loud as the voice.";
-  const nA = Object.fromEntries(runs.map(r => [r.id, agg(r, x => x.task.noise)])), fA = Object.fromEntries(runs.map(r => [r.id, agg(r, x => x.task.family)]));
-  grouped($("cnoise"), runs, LV, l => LVN[l], l => `${Object.values(B.tasks).filter(t => t.noise === l).length} tasks`, (r, c) => nA[r.id][c]);
-  grouped($("cfam"), runs, famOrder, famName, f => `${Object.values(B.tasks).filter(t => t.family === f).length} tasks`, (r, c) => fA[r.id][c]);
-  const MET = [["reward","Exact match (the score)",1],["item_qty_match","Right items and quantities",1],["modifier_f1","Toppings and changes (F1, 0 to 1)",1],["attribution_errors","Rang up a stranger's item",0],["bystander_errors","Bystander item added",0],["ghost_rollback_errors","Cancelled item kept",0],["catastrophic_fail","Catastrophic failure",0]];
-  $("mtable").innerHTML = `<table class="t"><tr><th></th>${runs.map(r => `<th><span class="sw" style="background:${mcol(r.model)}"></span> ${esc(r.model)}</th>`).join("")}</tr>` +
-    `<tr><td>Gave an answer</td>${runs.map(r => { const ro = Object.values(r.rollouts); return `<td>${ro.filter(x => !x.blank).length} of ${ro.length}</td>`; }).join("")}</tr>` +
-    MET.map(([k, l, hi]) => { const vs = runs.map(r => r.metrics[k]); const best = hi ? Math.max(...vs) : Math.min(...vs);
-      return `<tr><td>${l}</td>${vs.map(v => `<td style="${v === best ? "font-weight:650" : ""}">${v == null ? "n/a" : k === "modifier_f1" ? v.toFixed(2) : pct(v)}</td>`).join("")}</tr>`; }).join("") + "</table>";
+  const lv = levelsOf([...new Set(xs.map(x => x.tid))]), fams = famOrder.filter(f => xs.some(x => x.task.family === f));
+  $("noisenote").textContent = lv.includes("real") ? "Real recording = an organic order recorded at the counter, with its real background noise." : "Quiet = the clean recording; medium = restaurant noise about 10 to 12 dB under the voice; heavy = noise about as loud as the voice.";
+  const nA = sys.map(s => agg(s, x => x.task.noise)), fA = sys.map(s => agg(s, x => x.task.family));
+  const nTasks = (k, v) => new Set(xs.filter(x => x.task[k] === v).map(x => x.tid)).size;
+  const reps = Math.max(...sys.map(s => s.runs.length));
+  const sub = n => `${n} task${n === 1 ? "" : "s"}` + (reps > 1 ? ` × ${reps} runs` : "");
+  grouped($("cnoise"), sys, lv, l => LVN[l] || l, l => sub(nTasks("noise", l)), (s, c) => nA[sys.indexOf(s)][c]);
+  grouped($("cfam"), sys, fams, famName, f => sub(nTasks("family", f)), (s, c) => fA[sys.indexOf(s)][c]);
+  const MET = [["reward","Exact match (the score)",1],["partial","Partial credit (off-menu split 50/50)",1],["item_qty_match","Right items and quantities",1],["modifier_f1","Toppings and changes (F1, 0 to 1)",1],["attribution_errors","Rang up a stranger's item",0],["bystander_errors","Bystander item added",0],["ghost_rollback_errors","Cancelled item kept",0],["catastrophic_fail","Catastrophic failure",0]];
+  const mean = (s, k) => { const v = ALL.filter(x => s.runs.includes(x.run)).map(x => x.ro.scores[k]).filter(v => v != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  $("mtable").innerHTML = `<table class="t"><tr><th></th>${sys.map(s => `<th><span class="sw" style="background:${mcol(s.model)}"></span> ${esc(s.model)}</th>`).join("")}</tr>` +
+    `<tr><td>Gave an answer</td>${sys.map(s => { const ro = ALL.filter(x => s.runs.includes(x.run)); return `<td>${ro.filter(x => !x.ro.blank).length} of ${ro.length}</td>`; }).join("")}</tr>` +
+    MET.map(([k, l, hi]) => { const vs = sys.map(s => mean(s, k)); const ok = vs.filter(v => v != null); if (!ok.length) return ""; const best = hi ? Math.max(...ok) : Math.min(...ok);
+      return `<tr><td>${l}</td>${vs.map(v => `<td style="${v === best ? "font-weight:650" : ""}">${v == null ? '<span class="faint">not graded</span>' : k === "modifier_f1" ? v.toFixed(2) : pct(v)}</td>`).join("")}</tr>`; }).join("") + "</table>";
 }
 
 // ---------- inspector ----------
@@ -339,7 +351,7 @@ function openInsp(i) {
   history.replaceState(null, "", "#" + key(it));
   const t = it.task, run = it.run, ro = it.ro, st = state(ro);
   const cardTasks = ALL.filter(x => x.run === run && x.task.card === t.card);
-  $("crumbs").innerHTML = [crumb("All rollouts", "close"), crumb(run.group), crumb(run.model), crumb(famName(t.family)), crumb(LVN[t.noise]), crumb(`Recording ${t.card}`)].join('<span class="sep">›</span>')
+  $("crumbs").innerHTML = [crumb("All rollouts", "close"), crumb(run.group), crumb(run.model + repLabel(run)), crumb(famName(t.family)), crumb(LVN[t.noise] || t.noise), crumb(`Recording ${t.card}`)].join('<span class="sep">›</span>')
     + ` <span class="sep">|</span> <span class="mono">${esc(it.tid)}</span>`;
   $("crumbs").querySelectorAll("a[data-fn=close]").forEach(a => a.onclick = closeInsp);
   $("ipos").textContent = `${(i+1).toLocaleString()} of ${ALL.length.toLocaleString()}`;
@@ -348,23 +360,23 @@ function openInsp(i) {
   const fam = FAM[t.family] || {};
   const rolesHere = [...new Set(t.lines.map(l => l.role))];
   $("left").innerHTML = `
-  <div class="card"><h3>What the model heard <span class="faint" style="font-weight:400">· ${LVN[t.noise]}${t.snr_db != null ? `, voice ${t.snr_db} dB over the noise` : ""}</span></h3>
+  <div class="card"><h3>What the model heard <span class="faint" style="font-weight:400">· ${LVN[t.noise] || t.noise}${t.snr_db != null ? `, voice ${t.snr_db} dB over the noise` : ""}</span></h3>
     <canvas id="wave"></canvas>
     <div class="ctrls"><button class="btn" id="arew" title="Restart">↺</button><button class="btn" id="aplay" title="Play / pause (space)">▶ Play</button>
       <div class="legend" style="margin:0">${rolesHere.map(r => `<span><span class="lg" style="background:${roleCol(r)}"></span>${esc(ROLEN[r]||r)}</span>`).join("")}</div>
       <span class="time" id="atime">0:00 / ${fmtT(t.wave.secs)}</span></div>
     <div class="script" id="script">${t.lines.map((l, k) => `<div class="ln" data-k="${k}"><span class="tm">${l.start != null ? fmtT(l.start) + "–" + fmtT(l.end) : ""}</span><span class="role" style="background:${roleCol(l.role)}">${esc(l.role)}</span><span>${esc(l.text)}</span></div>`).join("")}</div>
-    <div class="note">The script is what each person was asked to say, word for word. Colored bands on the waveform show when each line plays.</div>
+    <div class="note">${t.lines.some(l => l.start != null) ? "The script is what each person was asked to say, word for word. Colored bands on the waveform show when each line plays." : "A real order: this is the labeled transcript of what was said (no per-line timing)."}</div>
   </div>
   <div class="card"><h3>Ticket vs gold</h3>${ticketTable(it)}</div>
   <table class="kv">
     <tr><td>Model</td><td><span class="sw" style="background:${mcol(run.model)}"></span> ${esc(run.model)} <span class="faint">${esc(run.org)}</span></td></tr>
     <tr><td>Agent</td><td>${esc(run.agent)} · ${esc(run.group)}</td></tr>
     <tr><td>Family</td><td>${esc(fam.name || t.family)}: <span class="muted">${esc(fam.measures || "")}</span></td></tr>
-    <tr><td>Noise</td><td>${LVN[t.noise]}${t.snr_db != null ? ` (voice ${t.snr_db} dB over noise)` : " (clean recording)"}</td></tr>
+    <tr><td>Noise</td><td>${LVN[t.noise] || t.noise}${t.snr_db != null ? ` (voice ${t.snr_db} dB over noise)` : t.noise === "real" ? " (the counter's own background)" : " (clean recording)"}</td></tr>${t.tests ? `<tr><td>Tests</td><td>${esc(t.tests)}</td></tr>` : ""}
     <tr><td>Venue</td><td>${esc(t.venue)}</td></tr>
-    <tr><td>Result</td><td><span class="pill ${st}">${stLabel(st)}</span> · ${tokOut.toLocaleString()} tokens generated · ${secs.toFixed(1)} s</td></tr>
-    <tr><td>Tries</td><td>${ro.attempts.length}</td></tr>
+    <tr><td>Result</td><td><span class="pill ${st}">${stLabel(st)}</span>${ro.attempts.length ? ` · ${tokOut.toLocaleString()} tokens generated · ${secs.toFixed(1)} s` : ""}</td></tr>
+    ${ro.attempts.length ? `<tr><td>Tries</td><td>${ro.attempts.length}</td></tr>` : ""}
     <tr><td>Task id</td><td class="mono">${esc(it.tid)}</td></tr>
   </table>
   <h3 style="font-size:14px;margin:18px 0 6px">This recording across the board</h3>
@@ -375,10 +387,11 @@ function openInsp(i) {
     The recording is card <code>${esc(t.card)}</code> in <code>scenarios/cards.yaml</code>, spoken by real people; the noisy versions are mixed in <code>data/clips/${esc(t.card)}/</code>. The task folder is built by <code>scenarios/build_recorded.py</code> and graded by <code>scenarios/grader.py</code>.
     <div class="note mono">${esc(run.run_cmd || "")}</div></div>`;
   // strip: runs × noise for this card
-  const strip = $("strip"); strip.style.gridTemplateColumns = `auto repeat(3, 26px)`;
-  strip.innerHTML = `<span></span>` + LV.map(l => `<span class="faint" style="font-size:11px;text-align:center">${l}</span>`).join("");
-  B.runs.forEach(r => { const lab = document.createElement("span"); lab.innerHTML = `<span class="sw" style="background:${mcol(r.model)}"></span> ${esc(r.model)} <span class="faint">${esc(r.group.split(":")[0])}</span>`; strip.appendChild(lab);
-    LV.forEach(l => { const x = byKey[`${r.short}/${t.card}-${l}`]; strip.appendChild(x ? tileCanvas(x, 22, "tile" + (x.i === i ? " cur" : "")) : document.createElement("span")); }); });
+  const cardIds = Object.keys(B.tasks).filter(id => B.tasks[id].card === t.card), clv = levelsOf(cardIds);
+  const strip = $("strip"); strip.style.gridTemplateColumns = `auto repeat(${clv.length}, 26px)`;
+  strip.innerHTML = `<span></span>` + clv.map(l => `<span class="faint" style="font-size:11px;text-align:center">${l}</span>`).join("");
+  B.runs.filter(r => cardIds.some(id => r.rollouts[id])).forEach(r => { const lab = document.createElement("span"); lab.innerHTML = `<span class="sw" style="background:${mcol(r.model)}"></span> ${esc(r.model)}${repLabel(r)} <span class="faint">${esc(r.group.split(":")[0])}</span>`; strip.appendChild(lab);
+    clv.forEach(l => { const x = byKey[`${r.short}/${taskId(t.card, l)}`]; strip.appendChild(x ? tileCanvas(x, 22, "tile" + (x.i === i ? " cur" : "")) : document.createElement("span")); }); });
   // ----- right -----
   const instr = B.instructions[t.instruction] || "", menu = B.menus[t.menu] || "";
   const v2 = ro.attempts.length > 1 || /3 tries/.test(run.group);
@@ -394,7 +407,7 @@ function openInsp(i) {
       ${capHit && !a.output ? `<div class="note bad">It used its whole ${a.out_tokens.toLocaleString()}-token budget thinking and never wrote the answer.</div>` : ""}
       ${a.output && a.output.length >= 590 ? `<div class="note">The agent's log keeps only the first 600 characters of each reply; the full ticket it wrote is below.</div>` : ""}</div>`;
   });
-  if (!ro.attempts.length) right += `<div class="msg"><pre class="empty">(no model output found in this task's log)</pre></div>`;
+  if (!ro.attempts.length) right += `<div class="msg"><div class="who" style="color:${mcol(run.model)}">${esc(run.model)} <span class="chip">via ${esc(run.agent)}</span></div><pre class="empty">This agent doesn't log the model's raw reply (it talks to the model over a live voice session and records only the tool call that writes the ticket). The ticket below is what that tool call produced.</pre></div>`;
   right += `<div class="msg"><div class="who">Ticket written <span class="chip">/logs/artifacts/ticket.json, as the grader read it</span></div><pre>${esc(JSON.stringify(ro.ticket, null, 1))}</pre></div>`;
   right += `<div class="msg"><div class="who">Grader <span class="chip">scenarios/grader.py</span></div><pre>${esc(graderText(it))}</pre></div>`;
   $("right").innerHTML = right; $("right").scrollTop = 0; $("left").scrollTop = 0;
@@ -453,7 +466,7 @@ function graderText(it) {
 }
 function acrossNote(card) {
   const xs = ALL.filter(x => x.task.card === card), c = {p:0, f:0, b:0}; xs.forEach(x => c[state(x.ro)]++);
-  return `${xs.length} rollouts of recording ${esc(card)} (${B.runs.length} runs × 3 noise levels): ${c.p} passed, ${c.f} wrong, ${c.b} blank.`;
+  return `${xs.length} rollouts of recording ${esc(card)}: ${c.p} passed, ${c.f} wrong, ${c.b} blank.`;
 }
 function closeInsp() { aud.pause(); $("insp").classList.remove("on"); document.body.style.overflow = ""; history.replaceState(null, "", location.pathname); CUR = -1; }
 $("iback").onclick = closeInsp; $("iclose").onclick = closeInsp;

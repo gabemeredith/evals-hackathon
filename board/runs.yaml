@@ -49,3 +49,29 @@ runs:
     model: GPT-Realtime-2.1
     org: OpenAI
     group: "Archdiner's sweep: voice agents"
+  # SMPL holdout: rec24-b, a real order recorded at SMPL Burger. 3 runs per system (pass^3).
+  - ids: [188f7566-3083-4a59-afaf-47b2acdd0923, 4920be97-f290-47d1-ae9b-da86669c0fb1, b8756ff1-fe92-46b8-b210-8400f56499da]
+    model: GPT-Realtime-2.1
+    org: OpenAI
+    group: "SMPL holdout: real recording, 3 runs each"
+    dataset_dir: dataset
+  - ids: [366c5e04-b0d0-479e-96b0-c21f37db9d73, f76a333a-e384-43a4-b74d-16527ffe9186, ff89fee3-8864-4045-86f8-ac2d6ec51ebb]
+    model: GPT-Realtime-mini
+    org: OpenAI
+    group: "SMPL holdout: real recording, 3 runs each"
+    dataset_dir: dataset
+  - ids: [33f9af25-2d6e-47fb-9e4c-6ab9042943a1, 54af10cf-256d-49c1-bc71-858be29a21aa, a7f2e6f1-2c8e-4278-a3fd-680e8b5ae211]
+    model: Gemini Live
+    org: Google
+    group: "SMPL holdout: real recording, 3 runs each"
+    dataset_dir: dataset
+  - ids: [7b19b6d8-9ab7-441e-86cc-467831bd33d3, 8d612235-3b48-438c-9dbf-17981f390eb9, fdbf1030-77b1-4e5d-af05-a46cf1f38998]
+    model: ElevenLabs agent
+    org: ElevenLabs
+    group: "SMPL holdout: real recording, 3 runs each"
+    dataset_dir: dataset
+  - ids: [184a24fd-4103-4cb1-b179-13a4361c8498, 9e511e17-0968-4946-9230-3375f95049cc, e489936b-5359-416e-8bb4-95aaab1b3c17]
+    model: Scribe v3 + DeepSeek pipeline
+    org: ElevenLabs + DeepSeek
+    group: "SMPL holdout: real recording, 3 runs each"
+    dataset_dir: dataset

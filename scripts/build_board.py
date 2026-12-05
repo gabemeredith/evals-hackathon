@@ -22,7 +22,7 @@ CACHE = BOARD / "cache"
 VALK = str(pathlib.Path.home() / ".local/bin/valk")
 REFRESH = "--refresh" in sys.argv
 PEAKS = 240
-METRICS = ["reward", "exact_match", "item_qty_match", "modifier_f1", "attribution_errors", "bystander_errors",
+METRICS = ["reward", "exact_match", "partial", "item_qty_match", "modifier_f1", "attribution_errors", "bystander_errors",
            "upsell_errors", "ghost_rollback_errors", "catastrophic_fail"]
 LINE = re.compile(r"^(\S+Z) \[[^\]]+\] ?(.*)$")
 ATTEMPT = re.compile(r"^(?:attempt (\d+)|model) \(([\d.]+)s, usage ")
@@ -126,12 +126,17 @@ def peaks(mp3):
 
 def main():
     cfg = yaml.safe_load((BOARD / "runs.yaml").read_text())
-    ds = ROOT / cfg.get("dataset_dir", "dataset-recorded")
     cards = yaml.safe_load((ROOT / "scenarios/cards.yaml").read_text())
     card_by_id = {c["id"]: c for c in cards["cards"]}
 
+    specs = []
+    for s in cfg["runs"]:                       # `ids: [...]` = repeat runs of one system (pass^k); rep = 1..k
+        ids = s.get("ids") or [s["id"]]
+        for k, rid in enumerate(ids, 1):
+            specs.append({**{x: v for x, v in s.items() if x != "ids"}, "id": rid, "rep": k, "reps": len(ids),
+                          "dataset_dir": s.get("dataset_dir", cfg.get("dataset_dir", "dataset-recorded"))})
     runs, skipped = [], []
-    for spec in cfg["runs"]:
+    for spec in specs:
         rid = spec["id"]
         st = run_status(rid)
         if st not in ("finished",):
@@ -149,7 +154,12 @@ def main():
             md = (e.get("verifier_result") or {}).get("details", {}).get("metadata", {})
             tk = md.get("ticket", {})
             lg = logs[tid]
-            blank = not tk.get("items") and not str(md.get("reply") or "").strip()
+            # blank = the model gave no usable answer (unparseable, agent error, or an empty default ticket).
+            # A deliberate "escalate" with no items is an answer (a wrong one when commit was expected).
+            failed = tk.get("answered") is False or "parse_error" in tk or "error" in tk or tk.get("action") not in ("commit", "clarify", "escalate")
+            blank = failed or (not tk.get("items") and not tk.get("missing_slots") and not str(md.get("reply") or "").strip()
+                               and tk.get("action") != "escalate")
+            blank = blank and e["rewards"].get("reward") != 1      # a passing ticket is never "no answer"
             rollouts[tid] = {
                 "reward": e["rewards"].get("reward"),
                 "scores": {k: e["rewards"].get(k) for k in METRICS},
@@ -169,10 +179,15 @@ def main():
                      "rollouts": rollouts})
         print(f"  {spec['model']:<14} {rid[:8]}  {runs[-1]['score']:.1f}%  {len(rollouts)} rollouts")
 
-    task_ids = sorted({t for r in runs for t in r["rollouts"]})
+    real_tasks = {}                              # organic recordings: data/real/*/tasks.yaml (transcript, what it tests)
+    for f in sorted((ROOT / "data/real").glob("*/tasks.yaml")):
+        for rt in (yaml.safe_load(f.read_text()) or {}).get("tasks", []):
+            real_tasks[rt["id"]] = rt
+    families = dict(cards["families"])
+    task_ds = {t: r["dataset_dir"] for r in runs for t in r["rollouts"]}
     tasks, instructions, menus = {}, {}, {}
-    for tid in task_ids:
-        d = ds / tid
+    for tid in sorted(task_ds):
+        d = ROOT / task_ds[tid] / tid
         gold = json.loads((d / "tests/gold.json").read_text())
         cid = gold.get("clip_group") or tid.rsplit("-", 1)[0]
         instr = (d / "instruction.md").read_text()
@@ -188,16 +203,26 @@ def main():
         for i, ln in enumerate(card.get("lines", [])):
             t = (meta.get("lines") or [])[i] if i < len(meta.get("lines") or []) else {}
             lines.append({"role": ln.get("role"), "text": ln.get("text"), "start": t.get("start"), "end": t.get("end")})
-        noise = gold.get("noise") or tid.rsplit("-", 1)[1]
+        rt = real_tasks.get(tid)
+        if rt and not lines:                     # real recording: show the labeled transcript (no per-line timing)
+            for seg in re.split(r"(?=Cashier:)", (rt.get("transcript") or "").strip()):
+                seg = seg.strip()
+                if seg:
+                    role = "cashier" if seg.startswith("Cashier:") else "customer"
+                    lines.append({"role": role, "text": seg.replace("Cashier:", "").strip(), "start": None, "end": None})
+        fam = gold.get("family")
+        if fam not in families:
+            families[fam] = {"name": fam.replace("_", " ").capitalize(), "measures": (rt or {}).get("tests", "")}
+        noise = gold.get("noise") or ("real" if gold.get("tier") == "organic_real" else tid.rsplit("-", 1)[1])
         tasks[tid] = {"card": cid, "family": gold.get("family"), "noise": noise, "venue": mkey,
                       "snr_db": (meta.get("snr_db") or {}).get(noise), "expected": gold.get("expected"),
                       "forbidden": gold.get("forbidden"), "unavailable": gold.get("unavailable", []),
                       "gold_text": card.get("gold"), "lines": lines, "instruction": ikey, "menu": mkey,
-                      "audio": f"../{ds.name}/{tid}/environment/clip.mp3",
+                      "audio": f"../{task_ds[tid]}/{tid}/environment/clip.mp3", "tests": (rt or {}).get("tests"),
                       "wave": peaks(d / "environment/clip.mp3")}
 
     data = {"built_at": __import__("datetime").datetime.now().isoformat(timespec="seconds"),
-            "families": cards["families"], "models": list(dict.fromkeys(s["model"] for s in cfg["runs"])), "runs": runs, "tasks": tasks,
+            "families": families, "models": list(dict.fromkeys(s["model"] for s in cfg["runs"])), "runs": runs, "tasks": tasks,
             "instructions": instructions, "menus": menus, "skipped": skipped}
     (BOARD / "data.js").write_text("window.BOARD = " + json.dumps(data, separators=(",", ":")) + ";\n")
     n = sum(len(r["rollouts"]) for r in runs)
