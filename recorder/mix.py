@@ -59,30 +59,34 @@ def mix(card_id, medium_snr=12.0, heavy_snr=3.0):
     card = cards[card_id]
     rec = ROOT / "data/recorded" / card_id
     takes = json.loads((rec / "takes.json").read_text())
+    levels = json.loads((rec / "levels.json").read_text()) if (rec / "levels.json").exists() else {}
     placed, t_prev_start, t_prev_end = [], 0.0, EDGE - GAP
     for i, line in enumerate(card["lines"]):
         x = trim(load(rec / f"line{i}.wav"))
-        x = x * (0.1 / active_rms(x))                       # every speaker at the same level
+        gain_db = float(levels.get(str(i), 0))
+        x = x * (0.1 / active_rms(x)) * 10 ** (gain_db / 20)  # same level, then this line's volume
         at = line.get("at", "after")
         start = t_prev_end + GAP if at == "after" else t_prev_start + float(at)
-        placed.append((start, x, line["role"], takes[str(i)]["speaker"]))
+        placed.append((start, x, line["role"], takes[str(i)]["speaker"], gain_db))
         t_prev_start, t_prev_end = start, max(t_prev_end, start + len(x) / SR)
     total = int((t_prev_end + EDGE) * SR)
-    speech = np.zeros(total, np.float32)
-    for start, x, _, _ in placed:
+    speech = np.zeros(total, np.float32); customer = np.zeros(total, np.float32)
+    for start, x, role, _, _ in placed:
         s = int(start * SR); speech[s: s + len(x)] += x
+        if role == "customer":
+            customer[s: s + len(x)] += x
     out = ROOT / "data/clips" / card_id
     out.mkdir(parents=True, exist_ok=True)
     noise, beds, approved = noise_bed(total, seed=card_id)
-    s_rms, n_rms = active_rms(speech), active_rms(noise)
+    s_rms, n_rms = active_rms(customer if customer.any() else speech), active_rms(noise)  # noise vs the CUSTOMER's voice
     levels = {"quiet": None, "medium": medium_snr, "heavy": heavy_snr}
     for name, snr in levels.items():
         y = speech if snr is None else speech + noise * (s_rms / n_rms) / (10 ** (snr / 20))
         save(out / f"{name}.wav", y / max(1.0, np.abs(y).max() / 0.95))
     meta = {"card": card_id, "family": card["family"], "venue": card["venue"],
             "snr_db": levels, "noise_beds": beds, "noise_approved": approved,
-            "lines": [{"role": r, "speaker": spk, "start": round(st, 2), "end": round(st + len(x) / SR, 2)}
-                      for st, x, r, spk in placed],
+            "lines": [{"role": r, "speaker": spk, "volume_db": g, "start": round(st, 2), "end": round(st + len(x) / SR, 2)}
+                      for st, x, r, spk, g in placed],
             "gold": card["gold"], "forbidden": card.get("forbidden", [])}
     (out / "meta.json").write_text(json.dumps(meta, indent=1))
     return meta

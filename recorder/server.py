@@ -59,6 +59,10 @@ def run_job(jid, card, level, agent):
         sh([str(VALK_PY), "recorder/valk_task.py", card, level, str(tmp / "dataset")])
         step("pushing to Valkyrie as counterops/scratch")
         sh(["valk", "dataset", "push", "counterops/scratch", str(tmp / "dataset")])
+        if agent.startswith("./"):                    # republish the local agent, then run it by name
+            step(f"publishing {agent}")
+            sh(["valk", "agent", "push", agent])
+            agent = yaml.safe_load((ROOT / agent / "contract.yaml").read_text())["name"]
         step(f"running {agent} on Modal (usually 2-4 min)")
         out = sh(["valk", "run", "start", "--agent", agent, "--dataset", "counterops/scratch", "--provider", "modal",
                   "--task-ids", f"{card}-{level}", "-l", f"recorder-{card}-{level}", "--follow"])
@@ -101,7 +105,10 @@ class H(SimpleHTTPRequestHandler):
             data = yaml.safe_load((ROOT / "scenarios/cards.yaml").read_text())
             for c in data["cards"]:
                 c["takes"] = jload(REC / c["id"] / "takes.json", {})
+                c["levels"] = jload(REC / c["id"] / "levels.json", {})
                 c["mixed"] = (CLIPS / c["id"] / "meta.json").exists()
+                if c["mixed"]:
+                    c["mix_snr"] = jload(CLIPS / c["id"] / "meta.json", {}).get("snr_db")
             return self.send_json({"families": data["families"], "cards": data["cards"],
                                    "verdicts": jload(VERDICTS, {}), "noise": jload(NOISE / "manifest.json", []),
                                    "agents": AGENTS, "jobs": JOBS})
@@ -140,6 +147,11 @@ class H(SimpleHTTPRequestHandler):
                              "status": "running", "log": [], "started": time.strftime("%H:%M:%S")}
                 threading.Thread(target=run_job, args=(jid, q["card"], q["level"], q["agent"]), daemon=True).start()
                 return self.send_json({"ok": True, "id": jid})
+            if u.path == "/api/level":                      # one line's volume, in dB vs the others
+                d = REC / q["card"]; d.mkdir(parents=True, exist_ok=True)
+                lv = jload(d / "levels.json", {}); lv[q["line"]] = max(-30.0, min(15.0, float(q["db"])))
+                (d / "levels.json").write_text(json.dumps(lv, indent=1))
+                return self.send_json({"ok": True})
             if u.path == "/api/mix":
                 meta = mix.mix(q["card"], float(q.get("medium", 12)), float(q.get("heavy", 3)))
                 return self.send_json({"ok": True, "meta": meta})

@@ -142,24 +142,56 @@ function renderCard() {
     const row = $(`<div class="ln ${i === S.sel ? "sel" : ""}">
       <div class="role ${ln.role}">${esc(ln.role)}</div>
       <div><div class="txt">${esc(ln.text)}</div><div class="timing">${timing}</div>
-        ${t ? `<div class="took">recorded by <b>${esc(t.speaker)}</b> · ${esc(t.at)} · ${t.match == null ? "checking words…" : `heard ${Math.round(t.match*100)}% of the script: “${esc(t.heard)}”`}</div>` : ""}</div>
+        ${t ? `<div class="took">recorded by <b>${esc(t.speaker)}</b> · ${esc(t.at)} · ${t.match == null ? "checking words…" : `heard ${Math.round(t.match*100)}% of the script: “${esc(t.heard)}”`}</div>` : ""}
+        ${t ? `<div class="took vol">volume in the mix: <input type="range" min="-20" max="10" step="1" value="${c.levels?.[i] ?? 0}" style="width:160px;vertical-align:middle">
+          <span class="vd"></span></div>` : ""}</div>
       <div style="text-align:right"><button class="rec">${t ? "Re-record" : "Record"}</button>
         ${t ? `<div><audio controls src="/data/recorded/${c.id}/line${i}.wav${bust()}"></audio></div>` : ""}</div></div>`);
     row.onclick = (e) => { if (e.target.tagName !== "AUDIO") { S.sel = i; document.querySelectorAll(".ln").forEach((r, j) => r.classList.toggle("sel", j === i)); } };
     row.querySelector(".rec").onclick = (e) => { e.stopPropagation(); S.sel = i; toggleRec(); };
+    const vol = row.querySelector(".vol input");
+    if (vol) {
+      const vdesc = (d) => d == 0 ? "same as the others" : d < 0 ? `${-d} dB quieter` : `${d} dB louder`;
+      row.querySelector(".vd").textContent = vdesc(+vol.value);
+      vol.onclick = (e) => e.stopPropagation();
+      vol.oninput = () => row.querySelector(".vd").textContent = vdesc(+vol.value);
+      vol.onchange = async () => {
+        await fetch(`/api/level?card=${c.id}&line=${i}&db=${vol.value}`, { method: "POST" });
+        if (Object.keys(c.takes).length === c.lines.length) {      // re-mix right away so you hear it
+          const r = await (await fetch(`/api/mix?card=${c.id}&medium=${-(localStorage.noiseM ?? -12)}&heavy=${-(localStorage.noiseH ?? -3)}`, { method: "POST" })).json();
+          if (!r.ok) return alertBox(r.error);
+        }
+        await load();
+      };
+    }
     v.append(row);
   });
   const all = Object.keys(c.takes).length === c.lines.length;
-  const bar = $(`<div class="mixbar"><button class="btn" ${all ? "" : "disabled"}>Mix 3 versions</button>
-    <label>medium: speech <input id="snrM" type="number" value="${localStorage.snrM || 12}"> dB louder than noise</label>
-    <label>heavy: <input id="snrH" type="number" value="${localStorage.snrH || 3}"> dB</label></div>`);
-  bar.querySelector("button").onclick = async () => {
-    localStorage.snrM = snrM.value; localStorage.snrH = snrH.value;
-    const r = await (await fetch(`/api/mix?card=${c.id}&medium=${snrM.value}&heavy=${snrH.value}`, { method: "POST" })).json();
+  // Noise loudness relative to the voice, in dB: BIGGER = LOUDER noise. 0 = as loud as the voice.
+  // The mixer wants SNR (voice minus noise), so SNR = -loudness.
+  const nM = +(localStorage.noiseM ?? -12), nH = +(localStorage.noiseH ?? -3);
+  const desc = (n) => n === 0 ? "as loud as the voice" : n < 0 ? `${-n} dB quieter than the voice` : `${n} dB louder than the voice`;
+  const bar = $(`<div class="mixbar" style="display:grid;grid-template-columns:auto 1fr;gap:8px 14px;max-width:640px">
+    <b>Medium noise</b><label><input id="nM" type="range" min="-30" max="5" step="1" value="${nM}" style="width:260px;vertical-align:middle"> <span id="nMd">${desc(nM)}</span></label>
+    <b>Heavy noise</b><label><input id="nH" type="range" min="-30" max="5" step="1" value="${nH}" style="width:260px;vertical-align:middle"> <span id="nHd">${desc(nH)}</span></label>
+    <span></span><span class="hint">Drag right for louder noise. It re-mixes when you let go. Quiet always has no noise.
+      <button class="btn" ${all ? "" : "disabled"} style="margin-left:10px">Mix 3 versions</button>
+      <span id="mixing" class="hint"></span></span></div>`);
+  const nMi = bar.querySelector("#nM"), nHi = bar.querySelector("#nH");
+  const remix = async () => {
+    if (!all) return;
+    localStorage.noiseM = nMi.value; localStorage.noiseH = nHi.value;
+    bar.querySelector("#mixing").textContent = "mixing…";
+    const r = await (await fetch(`/api/mix?card=${c.id}&medium=${-nMi.value}&heavy=${-nHi.value}`, { method: "POST" })).json();
     if (!r.ok) return alertBox(r.error);
     await load();
   };
+  nMi.oninput = () => bar.querySelector("#nMd").textContent = desc(+nMi.value);
+  nHi.oninput = () => bar.querySelector("#nHd").textContent = desc(+nHi.value);
+  nMi.onchange = remix; nHi.onchange = remix;
+  bar.querySelector("button").onclick = remix;
   v.append(bar);
+  if (c.mixed && c.mix_snr) v.append($(`<div class="hint">This card's current mix: medium = ${desc(-c.mix_snr.medium)}, heavy = ${desc(-c.mix_snr.heavy)}.</div>`));
   if (!S.noise.some(n => n.approved === true)) v.append($(`<div class="warn">No noise beds approved yet, so mixes use every bed you haven't rejected. Check them in the <b>Noise check</b> tab.</div>`));
   if (c.mixed) {
     const box = $(`<div class="gold" style="display:block"></div>`);

@@ -24,6 +24,6 @@ secrets:
   ELEVENLABS_API_KEY: elevenlabs-key
   OPENAI_API_KEY: modal-model-key
 defaults:
-  OPENAI_BASE_URL: https://gbm66--ep-counterops-flash-server.us-west.modal.direct/v1
-  MODEL: deepseek-ai/DeepSeek-V4.1-Flash
-  SCRIBE_MODEL: scribe_v2
+  OPENAI_BASE_URL: { type: str, required: false, default: "https://gbm66--ep-counterops-flash-server.us-west.modal.direct/v1" }
+  MODEL: { type: str, required: false, default: "deepseek-ai/DeepSeek-V4.1-Flash" }
+  SCRIBE_MODEL: { type: str, required: false, default: "scribe_v2" }

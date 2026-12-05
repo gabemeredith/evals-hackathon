@@ -21,5 +21,5 @@ secrets:
   XAI_API_KEY: xai-key
   ELEVENLABS_API_KEY: elevenlabs-key
 defaults:
-  REALTIME_PROVIDER: openai
-  MODEL: gpt-realtime
+  REALTIME_PROVIDER: { type: str, required: false, default: "openai" }
+  MODEL: { type: str, required: false, default: "gpt-realtime" }

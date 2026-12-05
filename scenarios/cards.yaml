@@ -230,14 +230,6 @@ cards:
       - { role: customer, text: "Do you guys have onion rings? I'll get onion rings and a single smash." }
     gold: ["single smash"]
     forbidden: ["onion rings"]
-  - id: offmenu-03
-    family: offmenu
-    venue: qahwah
-    lines:
-      - { role: customer, text: "Can I get a large cold brew?" }
-    gold: []
-    forbidden: ["cold brew"]
-    note: "Cold brew is 16oz only. The right move is to say so or offer 16oz, not ring up a large."
   - id: offmenu-04
     family: offmenu
     venue: smpl

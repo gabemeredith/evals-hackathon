@@ -13,4 +13,4 @@ egress_allowlist:
 secrets:
   OPENAI_API_KEY: openai-key
 defaults:
-  MODEL: gpt-4o
+  MODEL: { type: str, required: false, default: "gpt-4o" }
