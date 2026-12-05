@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CounterOps recorder</title>
+<style>
+  :root { --ink:#1d1d1f; --mute:#6e6e73; --line:#e5e5ea; --bg:#fafaf7; --card:#fff; --accent:#c2410c; --ok:#15803d; --bad:#b91c1c; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Inter", sans-serif; color:var(--ink); background:var(--bg); }
+  header { display:flex; align-items:center; gap:20px; padding:12px 20px; border-bottom:1px solid var(--line); background:#fff; position:sticky; top:0; z-index:2; }
+  header h1 { font-size:16px; margin:0; letter-spacing:-.01em; }
+  .tabs button { border:0; background:none; padding:6px 10px; font:inherit; color:var(--mute); cursor:pointer; border-radius:6px; }
+  .tabs button.on { color:var(--ink); background:#f0efe9; }
+  .who { margin-left:auto; display:flex; gap:6px; align-items:center; color:var(--mute); font-size:13px; }
+  .who button { border:1px solid var(--line); background:#fff; padding:5px 10px; border-radius:999px; font:inherit; cursor:pointer; }
+  .who button.on { border-color:var(--ink); background:var(--ink); color:#fff; }
+  .who input { width:90px; border:1px solid var(--line); border-radius:6px; padding:4px 6px; font:inherit; }
+  main { display:grid; grid-template-columns: 280px 1fr; min-height: calc(100vh - 53px); }
+  nav { border-right:1px solid var(--line); overflow:auto; padding:10px 0; background:#fff; }
+  nav h3 { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--mute); margin:14px 16px 4px; }
+  nav a { display:flex; justify-content:space-between; padding:5px 16px; color:var(--ink); text-decoration:none; font-size:14px; cursor:pointer; }
+  nav a.on { background:#f0efe9; }
+  nav a .st { font-size:12px; color:var(--mute); font-variant-numeric: tabular-nums; }
+  nav a .st.done { color:var(--ok); }
+  section.view { padding:24px 32px; max-width:900px; }
+  .meta { color:var(--mute); font-size:13px; margin-bottom:4px; }
+  h2 { margin:0 0 4px; font-size:22px; letter-spacing:-.02em; }
+  .measures { color:var(--mute); margin-bottom:18px; }
+  .gold { display:grid; grid-template-columns: 90px 1fr; gap:4px 12px; font-size:14px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:20px; }
+  .gold b { color:var(--mute); font-weight:500; }
+  .ln { display:grid; grid-template-columns: 90px 1fr auto; gap:14px; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:10px; }
+  .ln.sel { border-color:var(--ink); box-shadow:0 0 0 1px var(--ink); }
+  .role { font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.05em; }
+  .role.customer { color:#1d4ed8 } .role.friend { color:#15803d } .role.line { color:var(--bad) } .role.cashier { color:#7c3aed }
+  .txt { font-size:19px; line-height:1.35; }
+  .timing { font-size:12px; color:var(--mute); margin-top:4px; }
+  .rec { border:0; border-radius:999px; padding:9px 16px; font:inherit; font-weight:600; cursor:pointer; background:#f0efe9; min-width:110px; }
+  .rec.live { background:var(--bad); color:#fff; animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity:.7 } }
+  .took { font-size:12px; color:var(--mute); margin-top:6px; }
+  audio { height:32px; width:240px; }
+  .mixbar { display:flex; gap:14px; align-items:center; margin:22px 0 12px; flex-wrap:wrap; }
+  .mixbar label { font-size:13px; color:var(--mute); }
+  .mixbar input { width:56px; border:1px solid var(--line); border-radius:6px; padding:4px 6px; font:inherit; }
+  .btn { border:1px solid var(--ink); background:var(--ink); color:#fff; border-radius:8px; padding:8px 14px; font:inherit; cursor:pointer; }
+  .btn:disabled { opacity:.35; cursor:default; }
+  .lv { display:grid; grid-template-columns: 90px 260px auto 1fr; gap:12px; align-items:center; padding:10px 0; border-top:1px solid var(--line); }
+  .lv:first-of-type { border-top:0; }
+  .lv .name { font-weight:600; } .lv .snr { font-size:12px; color:var(--mute); }
+  .vote button { border:1px solid var(--line); background:#fff; border-radius:6px; padding:5px 10px; cursor:pointer; font:inherit; }
+  .vote button.yes.on { background:var(--ok); color:#fff; border-color:var(--ok); }
+  .vote button.no.on { background:var(--bad); color:#fff; border-color:var(--bad); }
+  .lv input.note { border:1px solid var(--line); border-radius:6px; padding:5px 8px; font:inherit; width:100%; }
+  .hint { color:var(--mute); font-size:13px; }
+  .warn { background:#fff7ed; border:1px solid #fed7aa; color:#9a3412; border-radius:8px; padding:8px 12px; font-size:13px; margin:10px 0; }
+  .nz { display:grid; grid-template-columns: 170px 260px 1fr auto; gap:14px; align-items:center; padding:12px 0; border-top:1px solid var(--line); font-size:13px; }
+  .nz .ctx { color:var(--mute); }
+  kbd { font: 11px ui-monospace, monospace; border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; padding:1px 5px; background:#fff; }
+</style>
+</head>
+<body>
+<header>
+  <h1>CounterOps recorder</h1>
+  <div class="tabs"><button id="tRec" class="on">Record</button><button id="tNoise">Noise check</button></div>
+  <div class="who">Speaking now: <span id="who"></span></div>
+</header>
+<main>
+  <nav id="nav"></nav>
+  <section class="view" id="view"></section>
+</main>
+<script>
+const S = { cards: [], families: {}, verdicts: {}, noise: [], cur: null, sel: 0, tab: "rec",
+            speakers: JSON.parse(localStorage.speakers || '["Gabe","Teammate 2","Teammate 3"]'),
+            speaker: localStorage.speaker || "Gabe", rec: null };
+const $ = (h) => { const t = document.createElement("template"); t.innerHTML = h.trim(); return t.content.firstChild; };
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const bust = () => "?t=" + Date.now();
+
+async function load() {
+  const r = await (await fetch("/api/state")).json();
+  Object.assign(S, { cards: r.cards, families: r.families, verdicts: r.verdicts, noise: r.noise });
+  if (!S.cur) S.cur = (S.cards.find(c => Object.keys(c.takes).length < c.lines.length) || S.cards[0]).id;
+  render();
+}
+
+function renderWho() {
+  const w = document.getElementById("who"); w.innerHTML = "";
+  S.speakers.forEach((n, i) => {
+    const b = $(`<button class="${n === S.speaker ? "on" : ""}">${esc(n)}</button>`);
+    b.onclick = () => { S.speaker = n; localStorage.speaker = n; renderWho(); };
+    b.ondblclick = () => { const v = prompt("Rename speaker", n); if (v) { S.speakers[i] = v; if (S.speaker === n) S.speaker = v;
+      localStorage.speakers = JSON.stringify(S.speakers); localStorage.speaker = S.speaker; renderWho(); } };
+    w.append(b);
+  });
+  w.append($(`<span class="hint">(double-click to rename)</span>`));
+}
+
+function renderNav() {
+  const nav = document.getElementById("nav"); nav.innerHTML = "";
+  if (S.tab === "noise") {
+    const ok = S.noise.filter(n => n.approved === true).length, bad = S.noise.filter(n => n.approved === false).length;
+    nav.append($(`<div style="padding:16px" class="hint">${S.noise.length} noise beds<br>${ok} approved · ${bad} rejected · ${S.noise.length - ok - bad} not checked</div>`));
+    return;
+  }
+  for (const [fid, f] of Object.entries(S.families)) {
+    nav.append($(`<h3>${esc(f.name)}</h3>`));
+    S.cards.filter(c => c.family === fid).forEach(c => {
+      const n = Object.keys(c.takes).length, v = S.verdicts[c.id] || {};
+      const judged = ["quiet","medium","heavy"].filter(l => v[l]).length;
+      const st = n < c.lines.length ? `${n}/${c.lines.length} lines` : !c.mixed ? "ready to mix" : judged < 3 ? `judged ${judged}/3` : "✓ done";
+      const a = $(`<a class="${c.id === S.cur ? "on" : ""}"><span>${esc(c.id)}</span><span class="st ${st.startsWith("✓") ? "done" : ""}">${st}</span></a>`);
+      a.onclick = () => { S.cur = c.id; S.sel = 0; render(); };
+      nav.append(a);
+    });
+  }
+}
+
+function renderCard() {
+  const c = S.cards.find(x => x.id === S.cur), f = S.families[c.family], v = document.getElementById("view");
+  v.innerHTML = "";
+  v.append($(`<div class="meta">${esc(f.name)} · ${c.venue === "smpl" ? "SMPL Burger" : "Qahwah House"}</div>`));
+  v.append($(`<h2>${esc(c.id)}</h2>`));
+  v.append($(`<div class="measures">${esc(f.measures)}</div>`));
+  v.append($(`<div class="gold"><b>Gold</b><span>${esc(c.gold.join(" · ") || "(nothing)")}</span>
+    <b>Forbidden</b><span>${esc((c.forbidden || []).join(" · ") || "none")}</span>
+    ${c.note ? `<b>Note</b><span>${esc(c.note)}</span>` : ""}</div>`));
+  v.append($(`<div class="hint" style="margin-bottom:10px">Pick who's speaking (top right), then press <kbd>Space</kbd> to start and stop recording the highlighted line. <kbd>↑</kbd> <kbd>↓</kbd> move between lines. Read the line word for word.</div>`));
+  c.lines.forEach((ln, i) => {
+    const t = c.takes[i], at = ln.at ?? "after";
+    const timing = i === 0 ? "first line" : at === "after" ? "starts right after the previous line" : `overlaps: starts ${at}s after the previous line starts`;
+    const row = $(`<div class="ln ${i === S.sel ? "sel" : ""}">
+      <div class="role ${ln.role}">${esc(ln.role)}</div>
+      <div><div class="txt">${esc(ln.text)}</div><div class="timing">${timing}</div>
+        ${t ? `<div class="took">recorded by <b>${esc(t.speaker)}</b> · ${esc(t.at)}</div>` : ""}</div>
+      <div style="text-align:right"><button class="rec">${t ? "Re-record" : "Record"}</button>
+        ${t ? `<div><audio controls src="/data/recorded/${c.id}/line${i}.wav${bust()}"></audio></div>` : ""}</div></div>`);
+    row.onclick = (e) => { if (e.target.tagName !== "AUDIO") { S.sel = i; document.querySelectorAll(".ln").forEach((r, j) => r.classList.toggle("sel", j === i)); } };
+    row.querySelector(".rec").onclick = (e) => { e.stopPropagation(); S.sel = i; toggleRec(); };
+    v.append(row);
+  });
+  const all = Object.keys(c.takes).length === c.lines.length;
+  const bar = $(`<div class="mixbar"><button class="btn" ${all ? "" : "disabled"}>Mix 3 versions</button>
+    <label>medium: speech <input id="snrM" type="number" value="${localStorage.snrM || 12}"> dB louder than noise</label>
+    <label>heavy: <input id="snrH" type="number" value="${localStorage.snrH || 3}"> dB</label></div>`);
+  bar.querySelector("button").onclick = async () => {
+    localStorage.snrM = snrM.value; localStorage.snrH = snrH.value;
+    const r = await (await fetch(`/api/mix?card=${c.id}&medium=${snrM.value}&heavy=${snrH.value}`, { method: "POST" })).json();
+    if (!r.ok) return alertBox(r.error);
+    await load();
+  };
+  v.append(bar);
+  if (!S.noise.some(n => n.approved === true)) v.append($(`<div class="warn">No noise beds approved yet, so mixes use every bed you haven't rejected. Check them in the <b>Noise check</b> tab.</div>`));
+  if (c.mixed) {
+    const box = $(`<div class="gold" style="display:block"></div>`);
+    box.append($(`<div class="hint" style="margin-bottom:6px">Is each version good enough to use? Your call. Say why in the note.</div>`));
+    for (const [lvl, label] of [["quiet","no noise (control)"],["medium","medium noise"],["heavy","heavy noise"]]) {
+      const vd = (S.verdicts[c.id] || {})[lvl] || {};
+      const r = $(`<div class="lv"><div><div class="name">${lvl}</div><div class="snr">${label}</div></div>
+        <audio controls src="/data/clips/${c.id}/${lvl}.wav${bust()}"></audio>
+        <div class="vote"><button class="yes ${vd.ok === true ? "on" : ""}">good enough</button> <button class="no ${vd.ok === false ? "on" : ""}">not good</button></div>
+        <input class="note" placeholder="why? (e.g. noise too loud, my voice flubbed)" value="${esc(vd.note || "")}"></div>`);
+      const send = async (ok) => { await fetch(`/api/verdict?card=${c.id}&level=${lvl}`, { method: "POST", body: JSON.stringify({ ok, note: r.querySelector(".note").value }) }); await load(); };
+      r.querySelector(".yes").onclick = () => send(true);
+      r.querySelector(".no").onclick = () => send(false);
+      r.querySelector(".note").onchange = () => { if (vd.ok !== undefined) send(vd.ok); };
+      box.append(r);
+    }
+    v.append(box);
+  }
+}
+
+function renderNoise() {
+  const v = document.getElementById("view"); v.innerHTML = "";
+  v.append($(`<h2>Noise check</h2>`));
+  v.append($(`<div class="measures">These stretches of the SMPL tape are where local Whisper heard <b>no words at all</b>, at least 1 s away from any word, and outside the labeled orders. Listen to each one. Reject it if you can make out any order or menu item. Only approved beds get mixed once you've approved at least one.</div>`));
+  if (!S.noise.length) { v.append($(`<div class="warn">No beds yet. Run <code>python3 recorder/noise_prep.py</code> after the tape transcript finishes.</div>`)); return; }
+  S.noise.forEach(n => {
+    const r = $(`<div class="nz"><div><b>${fmt(n.start)}–${fmt(n.end)}</b><br><span class="ctx">${n.seconds}s of tape</span></div>
+      <audio controls preload="none" src="/data/noise/${n.file}"></audio>
+      <div class="ctx">just before: “…${esc(n.heard_before)}”<br>just after: “${esc(n.heard_after)}…”</div>
+      <div class="vote"><button class="yes ${n.approved === true ? "on" : ""}">clean</button> <button class="no ${n.approved === false ? "on" : ""}">has speech</button></div></div>`);
+    const send = async (approved) => { await fetch(`/api/noise?file=${n.file}`, { method: "POST", body: JSON.stringify({ approved }) }); await load(); };
+    r.querySelector(".yes").onclick = () => send(true);
+    r.querySelector(".no").onclick = () => send(false);
+    v.append(r);
+  });
+}
+const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+function alertBox(msg) { document.getElementById("view").prepend($(`<div class="warn">${esc(msg)}</div>`)); }
+
+async function toggleRec() {
+  const c = S.cards.find(x => x.id === S.cur);
+  if (S.rec) { S.rec.stop(); return; }
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  const mr = new MediaRecorder(stream), chunks = [], line = S.sel, btn = document.querySelectorAll(".rec")[line];
+  mr.ondataavailable = (e) => chunks.push(e.data);
+  mr.onstop = async () => {
+    stream.getTracks().forEach(t => t.stop()); S.rec = null;
+    btn.textContent = "Saving…"; btn.classList.remove("live");
+    await fetch(`/api/take?card=${c.id}&line=${line}&speaker=${encodeURIComponent(S.speaker)}`, { method: "POST", body: new Blob(chunks) });
+    if (S.sel < c.lines.length - 1) S.sel++;
+    await load();
+  };
+  mr.start(); S.rec = mr; btn.textContent = "■ Stop"; btn.classList.add("live");
+}
+
+function render() {
+  document.getElementById("tRec").classList.toggle("on", S.tab === "rec");
+  document.getElementById("tNoise").classList.toggle("on", S.tab === "noise");
+  renderWho(); renderNav(); S.tab === "rec" ? renderCard() : renderNoise();
+}
+document.getElementById("tRec").onclick = () => { S.tab = "rec"; render(); };
+document.getElementById("tNoise").onclick = () => { S.tab = "noise"; render(); };
+document.addEventListener("keydown", (e) => {
+  if (S.tab !== "rec" || e.target.tagName === "INPUT") return;
+  const c = S.cards.find(x => x.id === S.cur);
+  if (e.code === "Space") { e.preventDefault(); toggleRec(); }
+  if (e.code === "ArrowDown" && !S.rec) { e.preventDefault(); S.sel = Math.min(S.sel + 1, c.lines.length - 1); renderCard(); }
+  if (e.code === "ArrowUp" && !S.rec) { e.preventDefault(); S.sel = Math.max(S.sel - 1, 0); renderCard(); }
+});
+load();
+</script>
+</body>
+</html>

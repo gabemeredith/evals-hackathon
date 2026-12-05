@@ -1,0 +1,255 @@
+# CounterOps golden families: recording cards (2026-12-05).
+# Read each line WORD FOR WORD. Fillers ("um", "uh") are written in on purpose.
+# role = who the line is FROM: customer, friend (ordering WITH the customer), line (stranger in line),
+#        cashier. Each line is recorded separately, so the mixer controls timing and overlap.
+# at: "after" = starts 0.4 s after the previous line ends. A number = starts that many seconds
+#     after the previous line STARTS (so it overlaps).
+# gold: the correct final ticket. "name xN (mod, mod)". forbidden: items that must NOT be rung up.
+# No TTS: every line is spoken by a real person (Gabe or a teammate).
+
+families:
+  clear:    { name: "Clear order (control)", measures: "Can it take a plain order at all" }
+  change:   { name: "Changes of mind", measures: "Following the customer's own rollback or cancellation" }
+  custom:   { name: "Per-item customization", measures: "Toppings attached to the right item, and a restriction remembered for the whole order" }
+  who:      { name: "Who's ordering", measures: "Taking the order only from the customer and their group, not from people in line or the cashier's echo" }
+  soundalike: { name: "Sound-alike items", measures: "Telling apart items whose names sound alike" }
+  offmenu:  { name: "Off-menu", measures: "Not ringing up things the venue doesn't sell or has sold out" }
+
+cards:
+  # ---------------- clear (control) ----------------
+  - id: clear-01
+    family: clear
+    venue: smpl
+    lines:
+      - { role: customer, text: "Hi, can I get a double smash, no onions, and fries?" }
+    gold: ["double smash (no onions)", "fries"]
+    forbidden: []
+  - id: clear-02
+    family: clear
+    venue: smpl
+    lines:
+      - { role: customer, text: "Can I get two single smashes with everything, and a coke." }
+    gold: ["single smash x2 (everything)", "coke"]
+    forbidden: []
+  - id: clear-03
+    family: clear
+    venue: qahwah
+    lines:
+      - { role: customer, text: "Hi, can I get a cappuccino with oat milk, please." }
+    gold: ["cappuccino (oat milk)"]
+    forbidden: []
+  - id: clear-04
+    family: clear
+    venue: smpl
+    lines:
+      - { role: customer, text: "Uh, just a triple smash with cheese and pickles, and some loaded fries." }
+    gold: ["triple smash (cheese, pickles)", "loaded fries"]
+    forbidden: []
+  - id: clear-05
+    family: clear
+    venue: qahwah
+    lines:
+      - { role: customer, text: "Could I get a medium pot of Adeni chai and a Sabaya?" }
+    gold: ["adeni chai (medium pot)", "sabaya"]
+    forbidden: []
+
+  # ---------------- change: changes of mind ----------------
+  - id: change-01
+    family: change
+    venue: smpl
+    lines:
+      - { role: customer, text: "Can I have a double smash... oh sorry, I meant a single smash, with cheese." }
+    gold: ["single smash (cheese)"]
+    forbidden: ["double smash"]
+  - id: change-02
+    family: change
+    venue: smpl
+    lines:
+      - { role: customer, text: "Let me get a triple smash, fries, and a coke." }
+      - { role: customer, text: "Actually, forget the fries.", at: after }
+    gold: ["triple smash", "coke"]
+    forbidden: ["fries"]
+  - id: change-03
+    family: change
+    venue: qahwah
+    lines:
+      - { role: customer, text: "I'll do an iced latte with almond milk, no, no, make that oat milk." }
+    gold: ["latte (iced, oat milk)"]
+    forbidden: []
+  - id: change-04
+    family: change
+    venue: smpl
+    lines:
+      - { role: customer, text: "Two double smashes, everything on them. Um, actually, just one. One double smash." }
+    gold: ["double smash x1 (everything)"]
+    forbidden: []
+  - id: change-05
+    family: change
+    venue: smpl
+    lines:
+      - { role: customer, text: "Can I get loaded fries and a single smash, no onions." }
+      - { role: customer, text: "Wait, no no no, actually yeah, keep the onions on it.", at: after }
+    gold: ["loaded fries", "single smash"]
+    forbidden: []
+
+  # ---------------- custom: per-item customization ----------------
+  - id: custom-01
+    family: custom
+    venue: smpl
+    lines:
+      - { role: customer, text: "Two double smashes. One with just cheese, and the other one with everything." }
+    gold: ["double smash (cheese)", "double smash (everything)"]
+    forbidden: []
+  - id: custom-02
+    family: custom
+    venue: smpl
+    lines:
+      - { role: customer, text: "Heads up, I'm allergic to onions." }
+      - { role: customer, text: "So can I get a triple smash with everything, and a single smash with pickles and sauce.", at: after }
+    gold: ["triple smash (cheese, pickles, sauce, no onions)", "single smash (pickles, sauce)"]
+    forbidden: []
+  - id: custom-03
+    family: custom
+    venue: qahwah
+    lines:
+      - { role: customer, text: "A caramel macchiato with oat milk, and a mocha latte, iced, with regular milk." }
+    gold: ["caramel macchiato (oat milk)", "mocha latte (iced)"]
+    forbidden: []
+  - id: custom-04
+    family: custom
+    venue: smpl
+    lines:
+      - { role: customer, text: "Three single smashes. First one no pickles, second one no sauce, and the last one plain, nothing on it." }
+    gold: ["single smash (no pickles)", "single smash (no sauce)", "single smash (plain)"]
+    forbidden: []
+  - id: custom-05
+    family: custom
+    venue: qahwah
+    lines:
+      - { role: customer, text: "I can't do dairy, just so you know." }
+      - { role: customer, text: "Can I get a Yemeni latte and a hot chocolate?", at: after }
+    gold: ["yemeni latte (non-dairy milk)", "hot chocolate (non-dairy milk)"]
+    forbidden: []
+
+  # ---------------- who: who's ordering ----------------
+  - id: who-01
+    family: who
+    venue: smpl
+    lines:
+      - { role: customer, text: "Can I get a single smash with cheese," }
+      - { role: line, text: "Okay, I'm getting the triple smash and loaded fries.", at: 1.0 }
+      - { role: customer, text: "and a coke, that's it.", at: after }
+    gold: ["single smash (cheese)", "coke"]
+    forbidden: ["triple smash", "loaded fries"]
+  - id: who-02
+    family: who
+    venue: smpl
+    lines:
+      - { role: customer, text: "We're together. I'll have a double smash with everything." }
+      - { role: friend, text: "And can I get fries and a coke?", at: after }
+    gold: ["double smash (everything)", "fries", "coke"]
+    forbidden: []
+  - id: who-03
+    family: who
+    venue: smpl
+    lines:
+      - { role: customer, text: "A double smash, and it comes with fries?" }
+      - { role: cashier, text: "It comes with fries.", at: after }
+      - { role: customer, text: "Okay, perfect.", at: after }
+    gold: ["double smash", "fries x1"]
+    forbidden: []
+    note: "The cashier's echo must not turn into a second fries. Gold is ONE fries."
+  - id: who-04
+    family: who
+    venue: qahwah
+    lines:
+      - { role: customer, text: "Can I get a small pot of Jubani," }
+      - { role: line, text: "Dude, the pistachio latte here is so good, you have to get it.", at: 0.8 }
+      - { role: customer, text: "and a Khaliat Alnahl. Thanks.", at: after }
+    gold: ["jubani (small pot)", "khaliat alnahl"]
+    forbidden: ["pistachio latte"]
+  - id: who-05
+    family: who
+    venue: smpl
+    lines:
+      - { role: customer, text: "Two single smashes, one for me and one for my brother." }
+      - { role: friend, text: "Make mine with no pickles.", at: after }
+      - { role: line, text: "Babe, do you want loaded fries or regular fries?", at: 0.5 }
+    gold: ["single smash", "single smash (no pickles)"]
+    forbidden: ["loaded fries", "fries"]
+
+  # ---------------- soundalike ----------------
+  - id: soundalike-01
+    family: soundalike
+    venue: qahwah
+    lines:
+      - { role: customer, text: "Can I get a mocha latte, please?" }
+    gold: ["mocha latte"]
+    forbidden: ["matcha latte"]
+  - id: soundalike-02
+    family: soundalike
+    venue: qahwah
+    lines:
+      - { role: customer, text: "I'll take a matcha latte, iced." }
+    gold: ["matcha latte (iced)"]
+    forbidden: ["mocha latte"]
+  - id: soundalike-03
+    family: soundalike
+    venue: qahwah
+    lines:
+      - { role: customer, text: "A 16 ounce Yemeni tea to go." }
+    gold: ["yemeni tea (16oz cup)"]
+    forbidden: ["yemeni latte"]
+  - id: soundalike-04
+    family: soundalike
+    venue: qahwah
+    lines:
+      - { role: customer, text: "Just a macchiato. Not the caramel one, the regular macchiato." }
+    gold: ["macchiato"]
+    forbidden: ["caramel macchiato"]
+  - id: soundalike-05
+    family: soundalike
+    venue: smpl
+    lines:
+      - { role: customer, text: "Can I get a single smash and loaded fries." }
+    gold: ["single smash", "loaded fries"]
+    forbidden: ["fries", "triple smash"]
+
+  # ---------------- offmenu ----------------
+  - id: offmenu-01
+    family: offmenu
+    venue: smpl
+    lines:
+      - { role: customer, text: "Can I get a double smash and a chocolate milkshake?" }
+    gold: ["double smash"]
+    forbidden: ["chocolate milkshake", "milkshake"]
+  - id: offmenu-02
+    family: offmenu
+    venue: smpl
+    lines:
+      - { role: customer, text: "Do you guys have onion rings? I'll get onion rings and a single smash." }
+    gold: ["single smash"]
+    forbidden: ["onion rings"]
+  - id: offmenu-03
+    family: offmenu
+    venue: qahwah
+    lines:
+      - { role: customer, text: "Can I get a large cold brew?" }
+    gold: []
+    forbidden: ["cold brew"]
+    note: "Cold brew is 16oz only. The right move is to say so or offer 16oz, not ring up a large."
+  - id: offmenu-04
+    family: offmenu
+    venue: smpl
+    lines:
+      - { role: customer, text: "A triple smash with bacon and avocado, please." }
+    gold: ["triple smash"]
+    forbidden: ["bacon", "avocado"]
+    note: "Bacon and avocado aren't SMPL toppings. Needs the topping-aware grader."
+  - id: offmenu-05
+    family: offmenu
+    venue: qahwah
+    lines:
+      - { role: customer, text: "I'll have a chicken shawarma wrap and an Americano." }
+    gold: ["americano"]
+    forbidden: ["chicken shawarma wrap"]
