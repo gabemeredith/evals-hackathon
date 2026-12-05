@@ -1,0 +1,30 @@
+schema_version = "1.3"
+
+[task]
+name = "put-the-evals-in-the-bag/rec25-03"
+
+[metadata]
+tier = "organic_real"
+tests = "D2 headline: speaker 1 asked matcha price and left (bystander); speaker 2 ordered pumpkin spice matcha."
+gold_confirmed = true
+category = "role_bystander"
+
+[metadata.audio_conditions]
+source = "real"
+recording = "rec25"
+clip = "clips/rec25-03.wav"
+
+[metadata.valkyrie]
+verifier_result_file = "details.json"
+
+[agent]
+timeout_sec = 900.0
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 120.0
+
+[verifier.environment]
+cpus = 1.0
+memory_mb = 1024
+storage_mb = 1024

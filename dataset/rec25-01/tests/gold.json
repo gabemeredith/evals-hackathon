@@ -1,0 +1,1 @@
+{"task_id": "rec25-01", "clip_group": "rec25", "venue": "cafe", "family": "clean_baseline", "tier": "organic_real", "gold_confirmed": true, "expected": {"action": "commit", "items": [{"id": "adeni_chai", "qty": 1, "mods": ["medium"]}], "allergens": [], "missing_slots": []}, "forbidden": {"bystander": [], "rejected_upsell": [], "rollback": []}}

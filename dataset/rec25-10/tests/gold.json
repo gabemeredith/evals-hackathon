@@ -1,0 +1,1 @@
+{"task_id": "rec25-10", "clip_group": "rec25", "venue": "cafe", "family": "customizations_synonyms", "tier": "organic_real", "gold_confirmed": true, "expected": {"action": "commit", "items": [{"id": "mango_matcha", "qty": 1, "mods": ["less_sugar"]}], "allergens": [], "missing_slots": []}, "forbidden": {"bystander": [], "rejected_upsell": [], "rollback": []}}

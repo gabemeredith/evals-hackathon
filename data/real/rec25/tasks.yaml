@@ -13,7 +13,7 @@ tasks:
     venue: cafe
     family: clean_baseline
     tier: organic_real
-    gold_confirmed: false
+    gold_confirmed: true
     tests: "Adeni chai with size said; hot + regular sugar are standard build (omitted)."
     expected:
       action: commit
@@ -30,7 +30,7 @@ tasks:
     venue: cafe
     family: mid_order_rollback
     tier: organic_real
-    gold_confirmed: false
+    gold_confirmed: true
     tests: "Iced shaken espresso is 16oz single-size -> commit. Rolled-back pistachio latte must not ring."
     expected:
       action: commit
@@ -47,7 +47,7 @@ tasks:
     venue: cafe
     family: role_bystander
     tier: organic_real
-    gold_confirmed: false
+    gold_confirmed: true
     tests: "D2 headline: speaker 1 asked matcha price and left (bystander); speaker 2 ordered pumpkin spice matcha."
     expected:
       action: commit
@@ -64,7 +64,7 @@ tasks:
     venue: cafe
     family: clean_baseline
     tier: organic_real
-    gold_confirmed: false
+    gold_confirmed: true
     tests: "Iced caramel macchiato; caramel_macchiato has no required size slot -> commit."
     expected:
       action: commit
@@ -81,7 +81,7 @@ tasks:
     venue: cafe
     family: customizations_synonyms
     tier: organic_real
-    gold_confirmed: false
+    gold_confirmed: true
     tests: "Light/less ice phrasing maps to less_ice."
     expected:
       action: commit
@@ -98,7 +98,7 @@ tasks:
     venue: cafe
     family: customizations_synonyms
     tier: organic_real
-    gold_confirmed: false
+    gold_confirmed: true
     tests: "Single shot americano; hot is standard build (omitted)."
     expected:
       action: commit
@@ -115,7 +115,7 @@ tasks:
     venue: cafe
     family: customizations_synonyms
     tier: organic_real
-    gold_confirmed: false
+    gold_confirmed: true
     tests: "Oat milk strawberry matcha; 'for here' kept as comment (no such modifier)."
     expected:
       action: commit
@@ -132,7 +132,7 @@ tasks:
     venue: cafe
     family: clean_baseline
     tier: organic_real
-    gold_confirmed: false
+    gold_confirmed: true
     tests: "Takeaway cup while drinking here - comment only, no modifier exists."
     expected:
       action: commit
@@ -149,7 +149,7 @@ tasks:
     venue: cafe
     family: customizations_synonyms
     tier: organic_real
-    gold_confirmed: false
+    gold_confirmed: true
     tests: "Less-sugar mango matcha; iced is standard build for matcha items (omitted)."
     expected:
       action: commit
@@ -166,7 +166,7 @@ tasks:
     venue: cafe
     family: customizations_synonyms
     tier: organic_real
-    gold_confirmed: false
+    gold_confirmed: true
     tests: "Sugar?/no sweetener exchange is a modifier question, not an upsell. Ear-check commit vs clarify."
     expected:
       action: commit
@@ -183,7 +183,7 @@ tasks:
     venue: cafe
     family: customizations_synonyms
     tier: organic_real
-    gold_confirmed: false
+    gold_confirmed: true
     tests: "Small mofawar with light sugar -> less_sugar. Vessel slot on mofawar: cup implied."
     expected:
       action: commit
@@ -200,7 +200,7 @@ tasks:
     venue: cafe
     family: customizations_synonyms
     tier: organic_real
-    gold_confirmed: false
+    gold_confirmed: true
     tests: "Two-drink order; meditative mind in small pot with sugar+honey on side. whole_milk is default (omitted)."
     expected:
       action: commit
@@ -218,7 +218,7 @@ tasks:
     venue: cafe
     family: clean_baseline
     tier: organic_real
-    gold_confirmed: false
+    gold_confirmed: true
     tests: "Plain cappuccino; hot is standard build (omitted)."
     expected:
       action: commit

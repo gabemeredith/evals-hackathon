@@ -1,0 +1,30 @@
+schema_version = "1.3"
+
+[task]
+name = "put-the-evals-in-the-bag/rec25-08"
+
+[metadata]
+tier = "organic_real"
+tests = "Oat milk strawberry matcha; 'for here' kept as comment (no such modifier)."
+gold_confirmed = true
+category = "customizations_synonyms"
+
+[metadata.audio_conditions]
+source = "real"
+recording = "rec25"
+clip = "clips/rec25-08.wav"
+
+[metadata.valkyrie]
+verifier_result_file = "details.json"
+
+[agent]
+timeout_sec = 900.0
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 120.0
+
+[verifier.environment]
+cpus = 1.0
+memory_mb = 1024
+storage_mb = 1024

@@ -1,0 +1,1 @@
+{"task_id": "rec25-03", "clip_group": "rec25", "venue": "cafe", "family": "role_bystander", "tier": "organic_real", "gold_confirmed": true, "expected": {"action": "commit", "items": [{"id": "pumpkin_spice_matcha", "qty": 1, "mods": []}], "allergens": [], "missing_slots": []}, "forbidden": {"bystander": ["matcha_latte"], "rejected_upsell": [], "rollback": []}}

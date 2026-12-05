@@ -1,0 +1,1 @@
+{"task_id": "rec25-05", "clip_group": "rec25", "venue": "cafe", "family": "customizations_synonyms", "tier": "organic_real", "gold_confirmed": true, "expected": {"action": "commit", "items": [{"id": "iced_brown_sugar_shaken_espresso", "qty": 1, "mods": ["less_ice"]}], "allergens": [], "missing_slots": []}, "forbidden": {"bystander": [], "rejected_upsell": [], "rollback": []}}
