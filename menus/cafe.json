@@ -409,7 +409,9 @@
       "name": "Meditative Mind",
       "sized": true,
       "aliases": [
-        "meditative mind"
+        "meditative mind",
+        "meditative mind tea",
+        "meditative mind pot"
       ],
       "required_slots": [
         "vessel",
@@ -486,6 +488,75 @@
       ],
       "required_slots": [],
       "defaults": []
+    },
+    "pumpkin_spice_matcha": {
+      "name": "Pumpkin Spice Matcha",
+      "price": 7.0,
+      "desc": "iced, 16oz only",
+      "aliases": [
+        "pumpkin spice matcha",
+        "pumpkin matcha",
+        "pumpkin matcha latte"
+      ],
+      "required_slots": [],
+      "defaults": []
+    },
+    "strawberry_matcha": {
+      "name": "Strawberry Matcha",
+      "price": 7.0,
+      "desc": "iced, 16oz only",
+      "aliases": [
+        "strawberry matcha",
+        "strawberry matcha latte"
+      ],
+      "required_slots": [],
+      "defaults": []
+    },
+    "banana_matcha": {
+      "name": "Banana Matcha",
+      "price": 7.0,
+      "desc": "iced, 16oz only",
+      "aliases": [
+        "banana matcha",
+        "banana matcha latte"
+      ],
+      "required_slots": [],
+      "defaults": []
+    },
+    "mango_matcha": {
+      "name": "Mango Matcha",
+      "price": 7.0,
+      "desc": "iced, 16oz only",
+      "aliases": [
+        "mango matcha",
+        "mango matcha latte"
+      ],
+      "required_slots": [],
+      "defaults": []
+    },
+    "iced_brown_sugar_shaken_espresso": {
+      "name": "Iced Brown Sugar Shaken Espresso",
+      "price": 6.5,
+      "desc": "iced, 16oz only",
+      "aliases": [
+        "brown sugar shaken espresso",
+        "iced shaken espresso",
+        "iced brown sugar espresso",
+        "brown sugar espresso"
+      ],
+      "required_slots": [],
+      "defaults": []
+    },
+    "iced_pistachio_latte": {
+      "name": "Iced Pistachio Latte",
+      "price": 7.0,
+      "desc": "iced, 16oz only",
+      "aliases": [
+        "iced pistachio latte",
+        "iced pistachio"
+      ],
+      "required_slots": [],
+      "defaults": []
     }
   },
   "modifiers": {
@@ -494,7 +565,8 @@
         "pot",
         "for here",
         "dine in",
-        "in a pot"
+        "in a pot",
+        "small pot"
       ],
       "slot": "vessel"
     },
@@ -582,7 +654,8 @@
     "oat": {
       "aliases": [
         "oat",
-        "oat milk"
+        "oat milk",
+        "oatmilk"
       ],
       "slot": "milk"
     },
@@ -643,6 +716,48 @@
         "decaf"
       ],
       "slot": "roast"
+    },
+    "less_ice": {
+      "aliases": [
+        "light ice",
+        "less ice",
+        "easy on the ice"
+      ]
+    },
+    "single_shot": {
+      "aliases": [
+        "single shot",
+        "one shot",
+        "solo shot"
+      ]
+    },
+    "unsweetened": {
+      "aliases": [
+        "unsweetened",
+        "no sugar",
+        "no sweetener"
+      ]
+    },
+    "less_sugar": {
+      "aliases": [
+        "less sugar",
+        "light sugar",
+        "not too sweet",
+        "easy on sugar",
+        "half sweet"
+      ]
+    },
+    "sugar_on_side": {
+      "aliases": [
+        "sugar on the side",
+        "sugar on side"
+      ]
+    },
+    "honey_on_side": {
+      "aliases": [
+        "honey on the side",
+        "honey on side"
+      ]
     }
   },
   "slots": [

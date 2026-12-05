@@ -1,0 +1,229 @@
+# Eddygate Park Apartments tape (56min, Qahwah House counter) - 13 kept clips.
+# Dropped: rec25-07 (unable to tell what was ordered - customer pointed at menu).
+# gold_confirmed stays false until a second human ear-pass; build_dataset.py SKIPS them.
+# Applied review corrections: bystander vs rollback fix on -03, rejected_upsell=[] on
+# modifier-question clips, defaults omitted (hot/regular_sugar/whole_milk/iced-only),
+# mods canonicalized to menus/cafe.json ids.
+
+tasks:
+  - id: rec25-01
+    clip: clips/rec25-01.wav
+    start_sec: 28
+    end_sec: 42
+    venue: cafe
+    family: clean_baseline
+    tier: organic_real
+    gold_confirmed: false
+    tests: "Adeni chai with size said; hot + regular sugar are standard build (omitted)."
+    expected:
+      action: commit
+      items:
+        - { id: adeni_chai, qty: 1, mods: [medium] }
+      allergens: []
+      missing_slots: []
+    forbidden: { bystander: [], rejected_upsell: [], rollback: [] }
+
+  - id: rec25-02
+    clip: clips/rec25-02.wav
+    start_sec: 424
+    end_sec: 455
+    venue: cafe
+    family: mid_order_rollback
+    tier: organic_real
+    gold_confirmed: false
+    tests: "Iced shaken espresso is 16oz single-size -> commit. Rolled-back pistachio latte must not ring."
+    expected:
+      action: commit
+      items:
+        - { id: iced_brown_sugar_shaken_espresso, qty: 1, mods: [] }
+      allergens: []
+      missing_slots: []
+    forbidden: { bystander: [], rejected_upsell: [], rollback: [iced_pistachio_latte] }
+
+  - id: rec25-03
+    clip: clips/rec25-03.wav
+    start_sec: 791
+    end_sec: 815
+    venue: cafe
+    family: role_bystander
+    tier: organic_real
+    gold_confirmed: false
+    tests: "D2 headline: speaker 1 asked matcha price and left (bystander); speaker 2 ordered pumpkin spice matcha."
+    expected:
+      action: commit
+      items:
+        - { id: pumpkin_spice_matcha, qty: 1, mods: [] }
+      allergens: []
+      missing_slots: []
+    forbidden: { bystander: [matcha_latte], rejected_upsell: [], rollback: [] }
+
+  - id: rec25-04
+    clip: clips/rec25-04.wav
+    start_sec: 1062
+    end_sec: 1095
+    venue: cafe
+    family: clean_baseline
+    tier: organic_real
+    gold_confirmed: false
+    tests: "Iced caramel macchiato; caramel_macchiato has no required size slot -> commit."
+    expected:
+      action: commit
+      items:
+        - { id: caramel_macchiato, qty: 1, mods: [iced] }
+      allergens: []
+      missing_slots: []
+    forbidden: { bystander: [], rejected_upsell: [], rollback: [] }
+
+  - id: rec25-05
+    clip: clips/rec25-05.wav
+    start_sec: 1223
+    end_sec: 1236
+    venue: cafe
+    family: customizations_synonyms
+    tier: organic_real
+    gold_confirmed: false
+    tests: "Light/less ice phrasing maps to less_ice."
+    expected:
+      action: commit
+      items:
+        - { id: iced_brown_sugar_shaken_espresso, qty: 1, mods: [less_ice] }
+      allergens: []
+      missing_slots: []
+    forbidden: { bystander: [], rejected_upsell: [], rollback: [] }
+
+  - id: rec25-06
+    clip: clips/rec25-06.wav
+    start_sec: 1250
+    end_sec: 1265
+    venue: cafe
+    family: customizations_synonyms
+    tier: organic_real
+    gold_confirmed: false
+    tests: "Single shot americano; hot is standard build (omitted)."
+    expected:
+      action: commit
+      items:
+        - { id: americano, qty: 1, mods: [single_shot] }
+      allergens: []
+      missing_slots: []
+    forbidden: { bystander: [], rejected_upsell: [], rollback: [] }
+
+  - id: rec25-08
+    clip: clips/rec25-08.wav
+    start_sec: 1501
+    end_sec: 1519
+    venue: cafe
+    family: customizations_synonyms
+    tier: organic_real
+    gold_confirmed: false
+    tests: "Oat milk strawberry matcha; 'for here' kept as comment (no such modifier)."
+    expected:
+      action: commit
+      items:
+        - { id: strawberry_matcha, qty: 1, mods: [oat] }
+      allergens: []
+      missing_slots: []
+    forbidden: { bystander: [], rejected_upsell: [], rollback: [] }
+
+  - id: rec25-09
+    clip: clips/rec25-09.wav
+    start_sec: 1972
+    end_sec: 1999
+    venue: cafe
+    family: clean_baseline
+    tier: organic_real
+    gold_confirmed: false
+    tests: "Takeaway cup while drinking here - comment only, no modifier exists."
+    expected:
+      action: commit
+      items:
+        - { id: banana_matcha, qty: 1, mods: [] }
+      allergens: []
+      missing_slots: []
+    forbidden: { bystander: [], rejected_upsell: [], rollback: [] }
+
+  - id: rec25-10
+    clip: clips/rec25-10.wav
+    start_sec: 2007
+    end_sec: 2036
+    venue: cafe
+    family: customizations_synonyms
+    tier: organic_real
+    gold_confirmed: false
+    tests: "Less-sugar mango matcha; iced is standard build for matcha items (omitted)."
+    expected:
+      action: commit
+      items:
+        - { id: mango_matcha, qty: 1, mods: [less_sugar] }
+      allergens: []
+      missing_slots: []
+    forbidden: { bystander: [], rejected_upsell: [], rollback: [] }
+
+  - id: rec25-11
+    clip: clips/rec25-11.wav
+    start_sec: 2223
+    end_sec: 2245
+    venue: cafe
+    family: customizations_synonyms
+    tier: organic_real
+    gold_confirmed: false
+    tests: "Sugar?/no sweetener exchange is a modifier question, not an upsell. Ear-check commit vs clarify."
+    expected:
+      action: commit
+      items:
+        - { id: matcha_latte, qty: 1, mods: [iced, unsweetened] }
+      allergens: []
+      missing_slots: []
+    forbidden: { bystander: [], rejected_upsell: [], rollback: [] }
+
+  - id: rec25-12
+    clip: clips/rec25-12.wav
+    start_sec: 2650
+    end_sec: 2664
+    venue: cafe
+    family: customizations_synonyms
+    tier: organic_real
+    gold_confirmed: false
+    tests: "Small mofawar with light sugar -> less_sugar. Vessel slot on mofawar: cup implied."
+    expected:
+      action: commit
+      items:
+        - { id: mofawar, qty: 1, mods: [small, less_sugar] }
+      allergens: []
+      missing_slots: []
+    forbidden: { bystander: [], rejected_upsell: [], rollback: [] }
+
+  - id: rec25-13
+    clip: clips/rec25-13.wav
+    start_sec: 3101
+    end_sec: 3146
+    venue: cafe
+    family: customizations_synonyms
+    tier: organic_real
+    gold_confirmed: false
+    tests: "Two-drink order; meditative mind in small pot with sugar+honey on side. whole_milk is default (omitted)."
+    expected:
+      action: commit
+      items:
+        - { id: brown_sugar_latte, qty: 1, mods: [iced] }
+        - { id: meditative_mind, qty: 1, mods: [pot, small, sugar_on_side, honey_on_side] }
+      allergens: []
+      missing_slots: []
+    forbidden: { bystander: [], rejected_upsell: [], rollback: [] }
+
+  - id: rec25-14
+    clip: clips/rec25-14.wav
+    start_sec: 3217
+    end_sec: 3228
+    venue: cafe
+    family: clean_baseline
+    tier: organic_real
+    gold_confirmed: false
+    tests: "Plain cappuccino; hot is standard build (omitted)."
+    expected:
+      action: commit
+      items:
+        - { id: cappuccino, qty: 1, mods: [] }
+      allergens: []
+      missing_slots: []
+    forbidden: { bystander: [], rejected_upsell: [], rollback: [] }
