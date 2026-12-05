@@ -1,5 +1,7 @@
 data/real/**/*.m4a
 data/real/**/*.wav
+/data/real/*/labels.json
+/dataset-holdout/
 
 # secrets
 .env

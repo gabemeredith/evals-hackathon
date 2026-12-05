@@ -82,9 +82,9 @@ footer code{overflow-wrap:anywhere}
 <body>
 <header class="band">
   <h1>The eval: task families</h1>
-  <p class="lede">A draft of section 1.2.5 for CounterOps. Each row is one skill a voice cashier needs. Click a task count to list its scripts, or click an example to see who talks when and what belongs on the ticket. Counts come straight from <code>scenarios.yaml</code>: written scripts out of the planned number.</p>
+  <p class="lede">Each row is one skill a voice cashier needs. Click a task count to list its scripts, or click an example to see who talks when and what belongs on the ticket. Counts include authored and generated scripts, whether or not audio exists. Clarification and running state are graded only from the final ticket.</p>
   <div class="key"><span><i style="background:var(--cust)"></i>Customer (counts)</span><span><i style="background:var(--friend)"></i>Friend in the group (counts)</span><span><i style="background:var(--dis)"></i>Distractor (never counts)</span><span><i style="background:var(--staff)"></i>Cashier or staff</span></div>
-  <div class="scroll"><table class="eval stack" id="eval"><thead><tr><th>Family</th><th>What it measures</th><th>The task</th><th class="num">Tasks</th><th>Noise and mix used</th><th>Example</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+  <div class="scroll"><table class="eval stack" id="eval"><thead><tr><th>Family</th><th>What it measures</th><th>The task</th><th class="num">Tasks (count)</th><th>Dial values</th><th>Example</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
 </header>
 <section class="band" id="detail" aria-live="polite"></section>
 <section class="band">
@@ -105,11 +105,9 @@ const lanes=t=>ORDER.filter(s=>t.lines.some(l=>parts(l).spk===s));
 const col=s=>`var(${(SPK[s]||['','--staff'])[1]})`;
 const thumb=t=>{const L=timed(t),ln=lanes(t),T=Math.max(...L.map(x=>x.st+x.d)),h=56/ln.length;return `<svg viewBox="0 0 120 64" preserveAspectRatio="none" width="120" height="64" aria-hidden="true">${L.map(x=>`<rect x="${4+x.st/T*112}" y="${4+ln.indexOf(x.spk)*h+h*.22}" width="${Math.max(3,x.d/T*112)}" height="${h*.56}" rx="1.5" fill="${col(x.spk)}"/>`).join('')}</svg>`};
 const audioTxt=a=>{if(!a)return'';const o=[];if(a.tir_db!=null)o.push(`TIR ${a.tir_db>0?'+':''}${a.tir_db} dB`);if(a.babble)o.push(`${a.babble} babble`);if(a.similar_voice)o.push('similar voice');if(a.tts)o.push(`TTS ${a.tts}`);return o};
-const rangeOf=f=>{if(!f.tasks.length)return'<span class="note">nothing yet</span>';const tir=[...new Set(f.tasks.map(t=>t.audio?.tir_db).filter(v=>v!=null))].sort((a,b)=>b-a),bab=[...new Set(f.tasks.map(t=>t.audio?.babble).filter(Boolean))];return `<span>TIR ${tir.length?tir.map(v=>(v>0?'+':v<0?'−':'')+Math.abs(v)).join(', ')+' dB':'none'}</span><br><span>${esc(bab.join(', '))} babble</span>`};
 const tb=document.querySelector('#eval tbody');
-tb.innerHTML=D.families.map(f=>`<tr id="row-${esc(f.id)}"><td><div class="name">${esc(f.name)}</div>${f.status==='proposed'?'<span class="tag prop">proposed</span>':''}</td><td>${esc(f.measures)}</td><td>${esc(f.task)}</td><td class="num"><button class="cnt" data-f="${esc(f.id)}" aria-label="List ${esc(f.name)} tasks">${f.tasks.length} <small>/ ${f.target??'TBD'}</small></button></td><td class="range">${rangeOf(f)}</td><td>${f.tasks.length?`<button class="thumb" data-t="${esc(f.tasks[0].id)}" aria-label="Open example ${esc(f.tasks[0].id)}">${thumb(f.tasks[0])}</button>`:'<span class="thumb none">none yet</span>'}</td></tr>`).join('');
-const written=D.families.reduce((a,f)=>a+f.tasks.length,0),target=D.families.reduce((a,f)=>a+(f.target||0),0),tbd=D.families.some(f=>f.target==null);
-document.querySelector('#eval tfoot').innerHTML=`<tr><td>Total</td><td></td><td>Plus the noise dials below, applied to every distractor task.</td><td class="num">${written} <small>/ ${target}${tbd?' + TBD':''}</small></td><td></td><td></td></tr>`;
+tb.innerHTML=D.families.map(f=>`<tr id="row-${esc(f.id)}"><td><div class="name">${esc(f.name)}</div>${f.status==='proposed'?'<span class="tag prop">proposed</span>':''}</td><td>${esc(f.measures)}</td><td>${esc(f.task)}</td><td class="num"><button class="cnt" data-f="${esc(f.id)}" aria-label="List ${esc(f.name)} tasks">${f.tasks.length}</button></td><td class="range">${esc(f.dial_values)}</td><td>${f.tasks.length?`<button class="thumb" data-t="${esc(f.tasks[0].id)}" aria-label="Open example ${esc(f.tasks[0].id)}">${thumb(f.tasks[0])}</button>`:'<span class="thumb none">none yet</span>'}</td></tr>`).join('');
+document.querySelector('#eval tfoot').innerHTML=`<tr><td>Total</td><td></td><td></td><td class="num">${D.n_scripts}</td><td></td><td></td></tr>`;
 const fById=Object.fromEntries(D.families.map(f=>[f.id,f]));
 const tById={};D.families.forEach(f=>f.tasks.forEach(t=>tById[t.id]={t,f}));
 const det=document.getElementById('detail');
@@ -122,7 +120,7 @@ t=t||f.tasks[0];
 const gold=(t.gold||[]).map(g=>`<li>${esc(g)}</li>`).join('');const no=(t.forbidden||[]).map(g=>`<li>${esc(g)}</li>`).join('');const pol=t.policy?Object.entries(t.policy).map(([k,v])=>`<li>${esc(k.replace(/_/g,' '))}: ${esc([].concat(v).join(', '))}</li>`).join(''):'';
 det.innerHTML=`<h2>${esc(f.name)}</h2><p class="lede">${esc(f.measures)}. ${esc(f.task)}${f.target_note?' Target '+esc(f.target)+': '+esc(f.target_note)+'.':''}</p>
 <div class="chips" role="group" aria-label="Tasks in ${esc(f.name)}">${f.tasks.map(x=>`<button class="chip" data-t="${esc(x.id)}" aria-pressed="${x.id===t.id}">${esc(x.id)}</button>`).join('')}</div>
-<div class="split"><div><h3>${esc(t.id)}: ${esc(t.tests)}</h3><div class="fig" style="margin-top:12px;height:${70+lanes(t).length*46}px"><svg role="img" aria-label="Speaker timeline"></svg></div><p class="note">Timing is estimated from word count. No audio has been generated yet.</p>
+<div class="split"><div><h3>${esc(t.id)}: ${esc(t.tests)}</h3><div class="fig" style="margin-top:12px;height:${70+lanes(t).length*46}px"><svg role="img" aria-label="Speaker timeline"></svg></div><p class="note">Timing is estimated from word count.</p>
 <ol class="lines">${t.lines.map(l=>{const p=parts(l);return `<li><span class="who" style="color:${col(p.spk)}">${esc((SPK[p.spk]||[p.spk])[0])}${p.ov?'<span class="ov">talks over the line before</span>':''}</span><span>${esc(p.text)}</span></li>`}).join('')}</ol></div>
 <aside class="ticket"><h3>Gold ticket</h3><ul>${gold||'<li>nothing</li>'}</ul>${no?`<div class="lab">Must not be on the ticket (each one is an attribution error)</div><ul class="no">${no}</ul>`:''}${pol?`<div class="lab">Store policy for this task</div><ul>${pol}</ul>`:''}${t.agent_should?`<div class="lab">The spoken reply should</div><p style="margin:0 0 12px">${esc(t.agent_should)}</p>`:''}<div class="lab">Audio</div><div class="audio">${audioTxt(t.audio).map(x=>`<span>${esc(x)}</span>`).join('')||'<span>clean</span>'}</div></aside></div>`;
 drawTimeline(det.querySelector('.fig'),t)};
@@ -130,7 +128,7 @@ const route=()=>{const h=location.hash.slice(1);if(h.startsWith('t-')&&tById[h.s
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-t],button[data-f]');if(!b)return;const fromTable=!!b.closest('#eval');location.hash=b.dataset.t?'t-'+b.dataset.t:'f-'+b.dataset.f;if(fromTable)det.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 addEventListener('hashchange',route);route();
 document.querySelector('#dials tbody').innerHTML=Object.entries(D.dials).map(([k,d])=>{const used=D.coverage[k]||{};const lv=d.planned.map(v=>{const n=used[String(v).toLowerCase()]||0;return n?`${esc(v)} (${n})`:`<span class="gap">${esc(v)} (0)</span>`}).join(', ');const extra=Object.entries(used).filter(([v])=>!d.planned.map(x=>String(x).toLowerCase()).includes(v)).map(([v,n])=>`${esc(v)} (${n})`).join(', ');return `<tr><td><strong>${esc(k.replace(/_/g,' '))}</strong></td><td>${esc(d.meaning)}</td><td>${d.planned.map(esc).join(', ')}</td><td>${lv}${extra?`<br><span class="note">not in plan: ${extra}</span>`:''}</td></tr>`}).join('');
-document.getElementById('foot').innerHTML=`Draft, still being decided in the interview. Built ${esc(D.built)} from <code>scenarios/scenarios.yaml</code> (${D.n_scripts} scripts) and <code>scenarios/families.yaml</code> by <code>scenarios/build_families.py</code>. Dial counts only include scripts that have a distractor.`;
+document.getElementById('foot').innerHTML=`Built ${esc(D.built)} from <code>scenarios/scenarios.yaml</code>, <code>scenarios/generated.yaml</code>, and <code>scenarios/families.yaml</code> by <code>scenarios/build_families.py</code>. Dial coverage below the family table only counts scripts with a distractor.`;
 }
 </script>
 </body>

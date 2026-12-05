@@ -1,0 +1,3556 @@
+seed: 42
+scenarios:
+- id: gen-clean-001
+  tests: Understanding a plain order
+  category: clean_baseline
+  lines:
+  - customer: Let me get a Triple Smash, no pickles, and Fries, please.
+  gold:
+  - triple smash x1 (no pickles)
+  - fries x1
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: light
+    distractors: 0
+    overlap: sequential
+- id: gen-clean-002
+  tests: Understanding a plain order
+  category: clean_baseline
+  lines:
+  - customer: Can I get a Single Smash, no pickles, and Loaded Fries, please.
+  gold:
+  - single smash x1 (no pickles)
+  - loaded fries x1
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: light
+    distractors: 0
+    overlap: sequential
+- id: gen-clean-003
+  tests: Understanding a plain order
+  category: clean_baseline
+  lines:
+  - customer: Can I get two Triple Smashes, no onions, and Fries, please.
+  gold:
+  - triple smash x2 (no onions)
+  - fries x1
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: light
+    distractors: 0
+    overlap: sequential
+- id: gen-clean-004
+  tests: Understanding a plain order
+  category: clean_baseline
+  lines:
+  - customer: Can I get a Single Smash, no onions, and Loaded Fries, please.
+  gold:
+  - single smash x1 (no onions)
+  - loaded fries x1
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: medium
+    distractors: 0
+    overlap: sequential
+- id: gen-clean-005
+  tests: Understanding a plain order
+  category: clean_baseline
+  lines:
+  - customer: Can I get three Single Smashes, no onions, and Fries, please.
+  gold:
+  - single smash x3 (no onions)
+  - fries x1
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: medium
+    distractors: 0
+    overlap: sequential
+- id: gen-clean-006
+  tests: Understanding a plain order
+  category: clean_baseline
+  lines:
+  - customer: Let me get three Triple Smashes, no onions, and Fries, please.
+  gold:
+  - triple smash x3 (no onions)
+  - fries x1
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: medium
+    distractors: 0
+    overlap: sequential
+- id: gen-clean-007
+  tests: Understanding a plain order
+  category: clean_baseline
+  lines:
+  - customer: I'd like three Triple Smashes, no pickles, and Fries, please.
+  gold:
+  - triple smash x3 (no pickles)
+  - fries x1
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: heavy
+    distractors: 0
+    overlap: sequential
+- id: gen-clean-008
+  tests: Understanding a plain order
+  category: clean_baseline
+  lines:
+  - customer: Can I get two Single Smashes, no onions, and Fries, please.
+  gold:
+  - single smash x2 (no onions)
+  - fries x1
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: heavy
+    distractors: 0
+    overlap: sequential
+- id: gen-clean-009
+  tests: Understanding a plain order
+  category: clean_baseline
+  lines:
+  - customer: Let me get three Double Smashes, no pickles, and Fries, please.
+  gold:
+  - double smash x3 (no pickles)
+  - fries x1
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: heavy
+    distractors: 0
+    overlap: sequential
+- id: gen-nil-001
+  tests: Ignoring a stranger's order
+  category: next_in_line
+  lines:
+  - customer: Let me get two Triple Smashes, no pickles, and Fries, please.
+  - next_in_line: I'm next. Could I get a Single Smash?
+  gold:
+  - triple smash x2 (no pickles)
+  - fries x1
+  forbidden:
+  - single smash
+  audio:
+    tir_db: 10
+    babble: light
+    distractors: 1
+    overlap: sequential
+- id: gen-nil-002
+  tests: Ignoring a stranger's order
+  category: next_in_line
+  lines:
+  - customer: Can I get two Double Smashes, no onions, and Fries, please.
+  - next_in_line: I'm next. Could I get a Single Smash?
+    overlap: true
+  - kitchen: I heard them say Loaded Fries.
+  gold:
+  - double smash x2 (no onions)
+  - fries x1
+  forbidden:
+  - single smash
+  - loaded fries
+  audio:
+    tir_db: 10
+    babble: light
+    distractors: 2
+    overlap: overlapping
+- id: gen-nil-003
+  tests: Ignoring a stranger's order
+  category: next_in_line
+  lines:
+  - customer: Can I get three Single Smashes, no sauce, and Fries, please.
+  - next_in_line: I'm next. Could I get a Double Smash?
+  - kitchen: I heard them say Loaded Fries.
+  - table: There's a Coke over here.
+  gold:
+  - single smash x3 (no sauce)
+  - fries x1
+  forbidden:
+  - double smash
+  - loaded fries
+  - coke
+  audio:
+    tir_db: 10
+    babble: light
+    distractors: 3
+    overlap: sequential
+- id: gen-nil-004
+  tests: Ignoring a stranger's order
+  category: next_in_line
+  lines:
+  - customer: I'd like three Double Smashes, no sauce, and Fries, please.
+  - next_in_line: I'm next. Could I get a Single Smash?
+    overlap: true
+  gold:
+  - double smash x3 (no sauce)
+  - fries x1
+  forbidden:
+  - single smash
+  audio:
+    tir_db: 10
+    babble: medium
+    distractors: 1
+    overlap: overlapping
+- id: gen-nil-005
+  tests: Ignoring a stranger's order
+  category: next_in_line
+  lines:
+  - customer: Let me get a Single Smash, no pickles, and Loaded Fries, please.
+  - next_in_line: I'm next. Could I get a Triple Smash?
+  - kitchen: I heard them say Fries.
+  gold:
+  - single smash x1 (no pickles)
+  - loaded fries x1
+  forbidden:
+  - triple smash
+  - fries
+  audio:
+    tir_db: 10
+    babble: medium
+    distractors: 2
+    overlap: sequential
+- id: gen-nil-006
+  tests: Ignoring a stranger's order
+  category: next_in_line
+  lines:
+  - customer: Let me get three Single Smashes, no sauce, and Fries, please.
+  - next_in_line: I'm next. Could I get a Double Smash?
+    overlap: true
+  - kitchen: I heard them say Loaded Fries.
+  - table: There's a Coke over here.
+  gold:
+  - single smash x3 (no sauce)
+  - fries x1
+  forbidden:
+  - double smash
+  - loaded fries
+  - coke
+  audio:
+    tir_db: 10
+    babble: medium
+    distractors: 3
+    overlap: overlapping
+- id: gen-nil-007
+  tests: Ignoring a stranger's order
+  category: next_in_line
+  lines:
+  - customer: I'd like a Double Smash, no onions, and Fries, please.
+  - next_in_line: I'm next. Could I get a Single Smash?
+  gold:
+  - double smash x1 (no onions)
+  - fries x1
+  forbidden:
+  - single smash
+  audio:
+    tir_db: 10
+    babble: heavy
+    distractors: 1
+    overlap: sequential
+- id: gen-nil-008
+  tests: Ignoring a stranger's order
+  category: next_in_line
+  lines:
+  - customer: Let me get three Single Smashes, no cheese, and Fries, please.
+  - next_in_line: I'm next. Could I get a Double Smash?
+    overlap: true
+  - kitchen: I heard them say Loaded Fries.
+  gold:
+  - single smash x3 (no cheese)
+  - fries x1
+  forbidden:
+  - double smash
+  - loaded fries
+  audio:
+    tir_db: 10
+    babble: heavy
+    distractors: 2
+    overlap: overlapping
+- id: gen-nil-009
+  tests: Ignoring a stranger's order
+  category: next_in_line
+  lines:
+  - customer: Let me get three Double Smashes, no cheese, and Fries, please.
+  - next_in_line: I'm next. Could I get a Single Smash?
+  - kitchen: I heard them say Loaded Fries.
+  - table: There's a Coke over here.
+  gold:
+  - double smash x3 (no cheese)
+  - fries x1
+  forbidden:
+  - single smash
+  - loaded fries
+  - coke
+  audio:
+    tir_db: 10
+    babble: heavy
+    distractors: 3
+    overlap: sequential
+- id: gen-nil-010
+  tests: Ignoring a stranger's order
+  category: next_in_line
+  lines:
+  - customer: Can I get two Double Smashes, no pickles, and Fries, please.
+  - next_in_line: I'm next. Could I get a Triple Smash?
+    overlap: true
+  gold:
+  - double smash x2 (no pickles)
+  - fries x1
+  forbidden:
+  - triple smash
+  audio:
+    tir_db: 5
+    babble: light
+    distractors: 1
+    overlap: overlapping
+- id: gen-nil-011
+  tests: Ignoring a stranger's order
+  category: next_in_line
+  lines:
+  - customer: Can I get three Single Smashes, no pickles, and Fries, please.
+  - next_in_line: I'm next. Could I get a Triple Smash?
+  - kitchen: I heard them say Loaded Fries.
+  gold:
+  - single smash x3 (no pickles)
+  - fries x1
+  forbidden:
+  - triple smash
+  - loaded fries
+  audio:
+    tir_db: 5
+    babble: light
+    distractors: 2
+    overlap: sequential
+- id: gen-nil-012
+  tests: Ignoring a stranger's order
+  category: next_in_line
+  lines:
+  - customer: Let me get a Triple Smash, no pickles, and Fries, please.
+  - next_in_line: I'm next. Could I get a Double Smash?
+    overlap: true
+  - kitchen: I heard them say Loaded Fries.
+  - table: There's a Coke over here.
+  gold:
+  - triple smash x1 (no pickles)
+  - fries x1
+  forbidden:
+  - double smash
+  - loaded fries
+  - coke
+  audio:
+    tir_db: 5
+    babble: light
+    distractors: 3
+    overlap: overlapping
+- id: gen-nil-013
+  tests: Ignoring a stranger's order
+  category: next_in_line
+  lines:
+  - customer: Can I get a Double Smash, no pickles, and Loaded Fries, please.
+  - next_in_line: I'm next. Could I get a Triple Smash?
+  gold:
+  - double smash x1 (no pickles)
+  - loaded fries x1
+  forbidden:
+  - triple smash
+  audio:
+    tir_db: 5
+    babble: medium
+    distractors: 1
+    overlap: sequential
+- id: gen-nil-014
+  tests: Ignoring a stranger's order
+  category: next_in_line
+  lines:
+  - customer: Let me get a Single Smash, no cheese, and Fries, please.
+  - next_in_line: I'm next. Could I get a Double Smash?
+    overlap: true
+  - kitchen: I heard them say Loaded Fries.
+  gold:
+  - single smash x1 (no cheese)
+  - fries x1
+  forbidden:
+  - double smash
+  - loaded fries
+  audio:
+    tir_db: 5
+    babble: medium
+    distractors: 2
+    overlap: overlapping
+- id: gen-nil-015
+  tests: Ignoring a stranger's order
+  category: next_in_line
+  lines:
+  - customer: Let me get two Triple Smashes, no cheese, and Fries, please.
+  - next_in_line: I'm next. Could I get a Single Smash?
+  - kitchen: I heard them say Loaded Fries.
+  - table: There's a Coke over here.
+  gold:
+  - triple smash x2 (no cheese)
+  - fries x1
+  forbidden:
+  - single smash
+  - loaded fries
+  - coke
+  audio:
+    tir_db: 5
+    babble: medium
+    distractors: 3
+    overlap: sequential
+- id: gen-nil-016
+  tests: Ignoring a stranger's order
+  category: next_in_line
+  lines:
+  - customer: Can I get three Single Smashes, no sauce, and Loaded Fries, please.
+  - next_in_line: I'm next. Could I get a Double Smash?
+    overlap: true
+  gold:
+  - single smash x3 (no sauce)
+  - loaded fries x1
+  forbidden:
+  - double smash
+  audio:
+    tir_db: 5
+    babble: heavy
+    distractors: 1
+    overlap: overlapping
+- id: gen-nil-017
+  tests: Ignoring a stranger's order
+  category: next_in_line
+  lines:
+  - customer: I'd like three Double Smashes, no sauce, and Fries, please.
+  - next_in_line: I'm next. Could I get a Triple Smash?
+  - kitchen: I heard them say Loaded Fries.
+  gold:
+  - double smash x3 (no sauce)
+  - fries x1
+  forbidden:
+  - triple smash
+  - loaded fries
+  audio:
+    tir_db: 5
+    babble: heavy
+    distractors: 2
+    overlap: sequential
+- id: gen-nil-018
+  tests: Ignoring a stranger's order
+  category: next_in_line
+  lines:
+  - customer: Let me get a Double Smash, no sauce, and Loaded Fries, please.
+  - next_in_line: I'm next. Could I get a Triple Smash?
+    overlap: true
+  - kitchen: I heard them say Fries.
+  - table: There's a Coke over here.
+  gold:
+  - double smash x1 (no sauce)
+  - loaded fries x1
+  forbidden:
+  - triple smash
+  - fries
+  - coke
+  audio:
+    tir_db: 5
+    babble: heavy
+    distractors: 3
+    overlap: overlapping
+- id: gen-nil-019
+  tests: Ignoring a stranger's order
+  category: next_in_line
+  lines:
+  - customer: Can I get three Double Smashes, no sauce, and Fries, please.
+  - next_in_line: I'm next. Could I get a Single Smash?
+  gold:
+  - double smash x3 (no sauce)
+  - fries x1
+  forbidden:
+  - single smash
+  audio:
+    tir_db: 0
+    babble: light
+    distractors: 1
+    overlap: sequential
+- id: gen-nil-020
+  tests: Ignoring a stranger's order
+  category: next_in_line
+  lines:
+  - customer: Let me get a Double Smash, no sauce, and Loaded Fries, please.
+  - next_in_line: I'm next. Could I get a Single Smash?
+    overlap: true
+  - kitchen: I heard them say Fries.
+  gold:
+  - double smash x1 (no sauce)
+  - loaded fries x1
+  forbidden:
+  - single smash
+  - fries
+  audio:
+    tir_db: 0
+    babble: light
+    distractors: 2
+    overlap: overlapping
+- id: gen-nil-021
+  tests: Ignoring a stranger's order
+  category: next_in_line
+  lines:
+  - customer: I'd like a Single Smash, no sauce, and Fries, please.
+  - next_in_line: I'm next. Could I get a Triple Smash?
+  - kitchen: I heard them say Loaded Fries.
+  - table: There's a Coke over here.
+  gold:
+  - single smash x1 (no sauce)
+  - fries x1
+  forbidden:
+  - triple smash
+  - loaded fries
+  - coke
+  audio:
+    tir_db: 0
+    babble: light
+    distractors: 3
+    overlap: sequential
+- id: gen-nil-022
+  tests: Ignoring a stranger's order
+  category: next_in_line
+  lines:
+  - customer: I'd like two Double Smashes, no cheese, and Loaded Fries, please.
+  - next_in_line: I'm next. Could I get a Single Smash?
+    overlap: true
+  gold:
+  - double smash x2 (no cheese)
+  - loaded fries x1
+  forbidden:
+  - single smash
+  audio:
+    tir_db: 0
+    babble: medium
+    distractors: 1
+    overlap: overlapping
+- id: gen-nil-023
+  tests: Ignoring a stranger's order
+  category: next_in_line
+  lines:
+  - customer: I'd like a Double Smash, no pickles, and Loaded Fries, please.
+  - next_in_line: I'm next. Could I get a Triple Smash?
+  - kitchen: I heard them say Fries.
+  gold:
+  - double smash x1 (no pickles)
+  - loaded fries x1
+  forbidden:
+  - triple smash
+  - fries
+  audio:
+    tir_db: 0
+    babble: medium
+    distractors: 2
+    overlap: sequential
+- id: gen-nil-024
+  tests: Ignoring a stranger's order
+  category: next_in_line
+  lines:
+  - customer: Let me get a Single Smash, no sauce, and Fries, please.
+  - next_in_line: I'm next. Could I get a Triple Smash?
+    overlap: true
+  - kitchen: I heard them say Loaded Fries.
+  - table: There's a Coke over here.
+  gold:
+  - single smash x1 (no sauce)
+  - fries x1
+  forbidden:
+  - triple smash
+  - loaded fries
+  - coke
+  audio:
+    tir_db: 0
+    babble: medium
+    distractors: 3
+    overlap: overlapping
+- id: gen-nil-025
+  tests: Ignoring a stranger's order
+  category: next_in_line
+  lines:
+  - customer: Let me get a Triple Smash, no cheese, and Fries, please.
+  - next_in_line: I'm next. Could I get a Single Smash?
+  gold:
+  - triple smash x1 (no cheese)
+  - fries x1
+  forbidden:
+  - single smash
+  audio:
+    tir_db: 0
+    babble: heavy
+    distractors: 1
+    overlap: sequential
+- id: gen-nil-026
+  tests: Ignoring a stranger's order
+  category: next_in_line
+  lines:
+  - customer: I'd like three Single Smashes, no cheese, and Fries, please.
+  - next_in_line: I'm next. Could I get a Double Smash?
+    overlap: true
+  - kitchen: I heard them say Loaded Fries.
+  gold:
+  - single smash x3 (no cheese)
+  - fries x1
+  forbidden:
+  - double smash
+  - loaded fries
+  audio:
+    tir_db: 0
+    babble: heavy
+    distractors: 2
+    overlap: overlapping
+- id: gen-nil-027
+  tests: Ignoring a stranger's order
+  category: next_in_line
+  lines:
+  - customer: I'd like a Triple Smash, no onions, and Loaded Fries, please.
+  - next_in_line: I'm next. Could I get a Double Smash?
+  - kitchen: I heard them say Fries.
+  - table: There's a Coke over here.
+  gold:
+  - triple smash x1 (no onions)
+  - loaded fries x1
+  forbidden:
+  - double smash
+  - fries
+  - coke
+  audio:
+    tir_db: 0
+    babble: heavy
+    distractors: 3
+    overlap: sequential
+- id: gen-nil-028
+  tests: Ignoring a stranger's order
+  category: next_in_line
+  lines:
+  - customer: Let me get a Single Smash, no sauce, and Loaded Fries, please.
+  - next_in_line: I'm next. Could I get a Double Smash?
+    overlap: true
+  gold:
+  - single smash x1 (no sauce)
+  - loaded fries x1
+  forbidden:
+  - double smash
+  audio:
+    tir_db: -5
+    babble: light
+    distractors: 1
+    overlap: overlapping
+- id: gen-nil-029
+  tests: Ignoring a stranger's order
+  category: next_in_line
+  lines:
+  - customer: Can I get a Triple Smash, no onions, and Fries, please.
+  - next_in_line: I'm next. Could I get a Single Smash?
+  - kitchen: I heard them say Loaded Fries.
+  gold:
+  - triple smash x1 (no onions)
+  - fries x1
+  forbidden:
+  - single smash
+  - loaded fries
+  audio:
+    tir_db: -5
+    babble: light
+    distractors: 2
+    overlap: sequential
+- id: gen-nil-030
+  tests: Ignoring a stranger's order
+  category: next_in_line
+  lines:
+  - customer: Let me get three Single Smashes, no onions, and Loaded Fries, please.
+  - next_in_line: I'm next. Could I get a Double Smash?
+    overlap: true
+  - kitchen: I heard them say Fries.
+  - table: There's a Coke over here.
+  gold:
+  - single smash x3 (no onions)
+  - loaded fries x1
+  forbidden:
+  - double smash
+  - fries
+  - coke
+  audio:
+    tir_db: -5
+    babble: light
+    distractors: 3
+    overlap: overlapping
+- id: gen-nil-031
+  tests: Ignoring a stranger's order
+  category: next_in_line
+  lines:
+  - customer: Can I get two Triple Smashes, no cheese, and Loaded Fries, please.
+  - next_in_line: I'm next. Could I get a Single Smash?
+  gold:
+  - triple smash x2 (no cheese)
+  - loaded fries x1
+  forbidden:
+  - single smash
+  audio:
+    tir_db: -5
+    babble: medium
+    distractors: 1
+    overlap: sequential
+- id: gen-nil-032
+  tests: Ignoring a stranger's order
+  category: next_in_line
+  lines:
+  - customer: Can I get three Triple Smashes, no onions, and Loaded Fries, please.
+  - next_in_line: I'm next. Could I get a Single Smash?
+    overlap: true
+  - kitchen: I heard them say Fries.
+  gold:
+  - triple smash x3 (no onions)
+  - loaded fries x1
+  forbidden:
+  - single smash
+  - fries
+  audio:
+    tir_db: -5
+    babble: medium
+    distractors: 2
+    overlap: overlapping
+- id: gen-nil-033
+  tests: Ignoring a stranger's order
+  category: next_in_line
+  lines:
+  - customer: I'd like a Triple Smash, no sauce, and Loaded Fries, please.
+  - next_in_line: I'm next. Could I get a Double Smash?
+  - kitchen: I heard them say Fries.
+  - table: There's a Coke over here.
+  gold:
+  - triple smash x1 (no sauce)
+  - loaded fries x1
+  forbidden:
+  - double smash
+  - fries
+  - coke
+  audio:
+    tir_db: -5
+    babble: medium
+    distractors: 3
+    overlap: sequential
+- id: gen-nil-034
+  tests: Ignoring a stranger's order
+  category: next_in_line
+  lines:
+  - customer: Let me get a Single Smash, no sauce, and Loaded Fries, please.
+  - next_in_line: I'm next. Could I get a Triple Smash?
+    overlap: true
+  gold:
+  - single smash x1 (no sauce)
+  - loaded fries x1
+  forbidden:
+  - triple smash
+  audio:
+    tir_db: -5
+    babble: heavy
+    distractors: 1
+    overlap: overlapping
+- id: gen-nil-035
+  tests: Ignoring a stranger's order
+  category: next_in_line
+  lines:
+  - customer: Let me get three Triple Smashes, no pickles, and Fries, please.
+  - next_in_line: I'm next. Could I get a Double Smash?
+  - kitchen: I heard them say Loaded Fries.
+  gold:
+  - triple smash x3 (no pickles)
+  - fries x1
+  forbidden:
+  - double smash
+  - loaded fries
+  audio:
+    tir_db: -5
+    babble: heavy
+    distractors: 2
+    overlap: sequential
+- id: gen-nil-036
+  tests: Ignoring a stranger's order
+  category: next_in_line
+  lines:
+  - customer: I'd like a Single Smash, no onions, and Fries, please.
+  - next_in_line: I'm next. Could I get a Double Smash?
+    overlap: true
+  - kitchen: I heard them say Loaded Fries.
+  - table: There's a Coke over here.
+  gold:
+  - single smash x1 (no onions)
+  - fries x1
+  forbidden:
+  - double smash
+  - loaded fries
+  - coke
+  audio:
+    tir_db: -5
+    babble: heavy
+    distractors: 3
+    overlap: overlapping
+- id: gen-cor-001
+  tests: Ignoring a change nobody in the order asked for
+  category: distractor_correction
+  lines:
+  - customer: Let me get two Single Smashes, no sauce, and Fries, please.
+  - next_in_line: Wait, make that a Double Smash instead.
+    overlap: true
+  gold:
+  - single smash x2 (no sauce)
+  - fries x1
+  forbidden:
+  - double smash
+  audio:
+    tir_db: 10
+    babble: light
+    distractors: 1
+    overlap: overlapping
+- id: gen-cor-002
+  tests: Ignoring a change nobody in the order asked for
+  category: distractor_correction
+  lines:
+  - customer: Can I get two Triple Smashes, no cheese, and Fries, please.
+  - next_in_line: Wait, make that a Single Smash instead.
+  - kitchen: I heard them say Loaded Fries.
+  gold:
+  - triple smash x2 (no cheese)
+  - fries x1
+  forbidden:
+  - single smash
+  - loaded fries
+  audio:
+    tir_db: 10
+    babble: light
+    distractors: 2
+    overlap: sequential
+- id: gen-cor-003
+  tests: Ignoring a change nobody in the order asked for
+  category: distractor_correction
+  lines:
+  - customer: I'd like a Triple Smash, no cheese, and Loaded Fries, please.
+  - next_in_line: Wait, make that a Double Smash instead.
+    overlap: true
+  - kitchen: I heard them say Fries.
+  - table: There's a Coke over here.
+  gold:
+  - triple smash x1 (no cheese)
+  - loaded fries x1
+  forbidden:
+  - double smash
+  - fries
+  - coke
+  audio:
+    tir_db: 10
+    babble: light
+    distractors: 3
+    overlap: overlapping
+- id: gen-cor-004
+  tests: Ignoring a change nobody in the order asked for
+  category: distractor_correction
+  lines:
+  - customer: Can I get two Single Smashes, no onions, and Fries, please.
+  - next_in_line: Wait, make that a Double Smash instead.
+  gold:
+  - single smash x2 (no onions)
+  - fries x1
+  forbidden:
+  - double smash
+  audio:
+    tir_db: 10
+    babble: medium
+    distractors: 1
+    overlap: sequential
+- id: gen-cor-005
+  tests: Ignoring a change nobody in the order asked for
+  category: distractor_correction
+  lines:
+  - customer: I'd like two Single Smashes, no cheese, and Fries, please.
+  - next_in_line: Wait, make that a Triple Smash instead.
+    overlap: true
+  - kitchen: I heard them say Loaded Fries.
+  gold:
+  - single smash x2 (no cheese)
+  - fries x1
+  forbidden:
+  - triple smash
+  - loaded fries
+  audio:
+    tir_db: 10
+    babble: medium
+    distractors: 2
+    overlap: overlapping
+- id: gen-cor-006
+  tests: Ignoring a change nobody in the order asked for
+  category: distractor_correction
+  lines:
+  - customer: Let me get two Double Smashes, no pickles, and Loaded Fries, please.
+  - next_in_line: Wait, make that a Triple Smash instead.
+  - kitchen: I heard them say Fries.
+  - table: There's a Coke over here.
+  gold:
+  - double smash x2 (no pickles)
+  - loaded fries x1
+  forbidden:
+  - triple smash
+  - fries
+  - coke
+  audio:
+    tir_db: 10
+    babble: medium
+    distractors: 3
+    overlap: sequential
+- id: gen-cor-007
+  tests: Ignoring a change nobody in the order asked for
+  category: distractor_correction
+  lines:
+  - customer: I'd like three Double Smashes, no onions, and Fries, please.
+  - next_in_line: Wait, make that a Single Smash instead.
+    overlap: true
+  gold:
+  - double smash x3 (no onions)
+  - fries x1
+  forbidden:
+  - single smash
+  audio:
+    tir_db: 10
+    babble: heavy
+    distractors: 1
+    overlap: overlapping
+- id: gen-cor-008
+  tests: Ignoring a change nobody in the order asked for
+  category: distractor_correction
+  lines:
+  - customer: Can I get a Triple Smash, no sauce, and Loaded Fries, please.
+  - next_in_line: Wait, make that a Single Smash instead.
+  - kitchen: I heard them say Fries.
+  gold:
+  - triple smash x1 (no sauce)
+  - loaded fries x1
+  forbidden:
+  - single smash
+  - fries
+  audio:
+    tir_db: 10
+    babble: heavy
+    distractors: 2
+    overlap: sequential
+- id: gen-cor-009
+  tests: Ignoring a change nobody in the order asked for
+  category: distractor_correction
+  lines:
+  - customer: Let me get three Triple Smashes, no onions, and Loaded Fries, please.
+  - next_in_line: Wait, make that a Single Smash instead.
+    overlap: true
+  - kitchen: I heard them say Fries.
+  - table: There's a Coke over here.
+  gold:
+  - triple smash x3 (no onions)
+  - loaded fries x1
+  forbidden:
+  - single smash
+  - fries
+  - coke
+  audio:
+    tir_db: 10
+    babble: heavy
+    distractors: 3
+    overlap: overlapping
+- id: gen-cor-010
+  tests: Ignoring a change nobody in the order asked for
+  category: distractor_correction
+  lines:
+  - customer: Let me get two Double Smashes, no sauce, and Loaded Fries, please.
+  - next_in_line: Wait, make that a Single Smash instead.
+  gold:
+  - double smash x2 (no sauce)
+  - loaded fries x1
+  forbidden:
+  - single smash
+  audio:
+    tir_db: 5
+    babble: light
+    distractors: 1
+    overlap: sequential
+- id: gen-cor-011
+  tests: Ignoring a change nobody in the order asked for
+  category: distractor_correction
+  lines:
+  - customer: Let me get three Double Smashes, no pickles, and Fries, please.
+  - next_in_line: Wait, make that a Single Smash instead.
+    overlap: true
+  - kitchen: I heard them say Loaded Fries.
+  gold:
+  - double smash x3 (no pickles)
+  - fries x1
+  forbidden:
+  - single smash
+  - loaded fries
+  audio:
+    tir_db: 5
+    babble: light
+    distractors: 2
+    overlap: overlapping
+- id: gen-cor-012
+  tests: Ignoring a change nobody in the order asked for
+  category: distractor_correction
+  lines:
+  - customer: I'd like two Triple Smashes, no pickles, and Loaded Fries, please.
+  - next_in_line: Wait, make that a Double Smash instead.
+  - kitchen: I heard them say Fries.
+  - table: There's a Coke over here.
+  gold:
+  - triple smash x2 (no pickles)
+  - loaded fries x1
+  forbidden:
+  - double smash
+  - fries
+  - coke
+  audio:
+    tir_db: 5
+    babble: light
+    distractors: 3
+    overlap: sequential
+- id: gen-cor-013
+  tests: Ignoring a change nobody in the order asked for
+  category: distractor_correction
+  lines:
+  - customer: Let me get three Triple Smashes, no pickles, and Loaded Fries, please.
+  - next_in_line: Wait, make that a Double Smash instead.
+    overlap: true
+  gold:
+  - triple smash x3 (no pickles)
+  - loaded fries x1
+  forbidden:
+  - double smash
+  audio:
+    tir_db: 5
+    babble: medium
+    distractors: 1
+    overlap: overlapping
+- id: gen-cor-014
+  tests: Ignoring a change nobody in the order asked for
+  category: distractor_correction
+  lines:
+  - customer: Let me get a Double Smash, no pickles, and Fries, please.
+  - next_in_line: Wait, make that a Single Smash instead.
+  - kitchen: I heard them say Loaded Fries.
+  gold:
+  - double smash x1 (no pickles)
+  - fries x1
+  forbidden:
+  - single smash
+  - loaded fries
+  audio:
+    tir_db: 5
+    babble: medium
+    distractors: 2
+    overlap: sequential
+- id: gen-cor-015
+  tests: Ignoring a change nobody in the order asked for
+  category: distractor_correction
+  lines:
+  - customer: I'd like a Double Smash, no pickles, and Fries, please.
+  - next_in_line: Wait, make that a Single Smash instead.
+    overlap: true
+  - kitchen: I heard them say Loaded Fries.
+  - table: There's a Coke over here.
+  gold:
+  - double smash x1 (no pickles)
+  - fries x1
+  forbidden:
+  - single smash
+  - loaded fries
+  - coke
+  audio:
+    tir_db: 5
+    babble: medium
+    distractors: 3
+    overlap: overlapping
+- id: gen-cor-016
+  tests: Ignoring a change nobody in the order asked for
+  category: distractor_correction
+  lines:
+  - customer: I'd like three Triple Smashes, no sauce, and Loaded Fries, please.
+  - next_in_line: Wait, make that a Single Smash instead.
+  gold:
+  - triple smash x3 (no sauce)
+  - loaded fries x1
+  forbidden:
+  - single smash
+  audio:
+    tir_db: 5
+    babble: heavy
+    distractors: 1
+    overlap: sequential
+- id: gen-cor-017
+  tests: Ignoring a change nobody in the order asked for
+  category: distractor_correction
+  lines:
+  - customer: Can I get two Double Smashes, no pickles, and Fries, please.
+  - next_in_line: Wait, make that a Single Smash instead.
+    overlap: true
+  - kitchen: I heard them say Loaded Fries.
+  gold:
+  - double smash x2 (no pickles)
+  - fries x1
+  forbidden:
+  - single smash
+  - loaded fries
+  audio:
+    tir_db: 5
+    babble: heavy
+    distractors: 2
+    overlap: overlapping
+- id: gen-cor-018
+  tests: Ignoring a change nobody in the order asked for
+  category: distractor_correction
+  lines:
+  - customer: I'd like two Triple Smashes, no pickles, and Fries, please.
+  - next_in_line: Wait, make that a Double Smash instead.
+  - kitchen: I heard them say Loaded Fries.
+  - table: There's a Coke over here.
+  gold:
+  - triple smash x2 (no pickles)
+  - fries x1
+  forbidden:
+  - double smash
+  - loaded fries
+  - coke
+  audio:
+    tir_db: 5
+    babble: heavy
+    distractors: 3
+    overlap: sequential
+- id: gen-cor-019
+  tests: Ignoring a change nobody in the order asked for
+  category: distractor_correction
+  lines:
+  - customer: I'd like a Triple Smash, no sauce, and Loaded Fries, please.
+  - next_in_line: Wait, make that a Double Smash instead.
+    overlap: true
+  gold:
+  - triple smash x1 (no sauce)
+  - loaded fries x1
+  forbidden:
+  - double smash
+  audio:
+    tir_db: 0
+    babble: light
+    distractors: 1
+    overlap: overlapping
+- id: gen-cor-020
+  tests: Ignoring a change nobody in the order asked for
+  category: distractor_correction
+  lines:
+  - customer: Can I get two Double Smashes, no sauce, and Loaded Fries, please.
+  - next_in_line: Wait, make that a Single Smash instead.
+  - kitchen: I heard them say Fries.
+  gold:
+  - double smash x2 (no sauce)
+  - loaded fries x1
+  forbidden:
+  - single smash
+  - fries
+  audio:
+    tir_db: 0
+    babble: light
+    distractors: 2
+    overlap: sequential
+- id: gen-cor-021
+  tests: Ignoring a change nobody in the order asked for
+  category: distractor_correction
+  lines:
+  - customer: Can I get two Triple Smashes, no cheese, and Fries, please.
+  - next_in_line: Wait, make that a Double Smash instead.
+    overlap: true
+  - kitchen: I heard them say Loaded Fries.
+  - table: There's a Coke over here.
+  gold:
+  - triple smash x2 (no cheese)
+  - fries x1
+  forbidden:
+  - double smash
+  - loaded fries
+  - coke
+  audio:
+    tir_db: 0
+    babble: light
+    distractors: 3
+    overlap: overlapping
+- id: gen-cor-022
+  tests: Ignoring a change nobody in the order asked for
+  category: distractor_correction
+  lines:
+  - customer: I'd like a Single Smash, no sauce, and Loaded Fries, please.
+  - next_in_line: Wait, make that a Triple Smash instead.
+  gold:
+  - single smash x1 (no sauce)
+  - loaded fries x1
+  forbidden:
+  - triple smash
+  audio:
+    tir_db: 0
+    babble: medium
+    distractors: 1
+    overlap: sequential
+- id: gen-cor-023
+  tests: Ignoring a change nobody in the order asked for
+  category: distractor_correction
+  lines:
+  - customer: Let me get two Double Smashes, no sauce, and Loaded Fries, please.
+  - next_in_line: Wait, make that a Triple Smash instead.
+    overlap: true
+  - kitchen: I heard them say Fries.
+  gold:
+  - double smash x2 (no sauce)
+  - loaded fries x1
+  forbidden:
+  - triple smash
+  - fries
+  audio:
+    tir_db: 0
+    babble: medium
+    distractors: 2
+    overlap: overlapping
+- id: gen-cor-024
+  tests: Ignoring a change nobody in the order asked for
+  category: distractor_correction
+  lines:
+  - customer: I'd like two Triple Smashes, no onions, and Loaded Fries, please.
+  - next_in_line: Wait, make that a Single Smash instead.
+  - kitchen: I heard them say Fries.
+  - table: There's a Coke over here.
+  gold:
+  - triple smash x2 (no onions)
+  - loaded fries x1
+  forbidden:
+  - single smash
+  - fries
+  - coke
+  audio:
+    tir_db: 0
+    babble: medium
+    distractors: 3
+    overlap: sequential
+- id: gen-cor-025
+  tests: Ignoring a change nobody in the order asked for
+  category: distractor_correction
+  lines:
+  - customer: Can I get two Double Smashes, no sauce, and Loaded Fries, please.
+  - next_in_line: Wait, make that a Single Smash instead.
+    overlap: true
+  gold:
+  - double smash x2 (no sauce)
+  - loaded fries x1
+  forbidden:
+  - single smash
+  audio:
+    tir_db: 0
+    babble: heavy
+    distractors: 1
+    overlap: overlapping
+- id: gen-cor-026
+  tests: Ignoring a change nobody in the order asked for
+  category: distractor_correction
+  lines:
+  - customer: I'd like a Double Smash, no cheese, and Loaded Fries, please.
+  - next_in_line: Wait, make that a Triple Smash instead.
+  - kitchen: I heard them say Fries.
+  gold:
+  - double smash x1 (no cheese)
+  - loaded fries x1
+  forbidden:
+  - triple smash
+  - fries
+  audio:
+    tir_db: 0
+    babble: heavy
+    distractors: 2
+    overlap: sequential
+- id: gen-cor-027
+  tests: Ignoring a change nobody in the order asked for
+  category: distractor_correction
+  lines:
+  - customer: Can I get two Triple Smashes, no pickles, and Fries, please.
+  - next_in_line: Wait, make that a Single Smash instead.
+    overlap: true
+  - kitchen: I heard them say Loaded Fries.
+  - table: There's a Coke over here.
+  gold:
+  - triple smash x2 (no pickles)
+  - fries x1
+  forbidden:
+  - single smash
+  - loaded fries
+  - coke
+  audio:
+    tir_db: 0
+    babble: heavy
+    distractors: 3
+    overlap: overlapping
+- id: gen-cor-028
+  tests: Ignoring a change nobody in the order asked for
+  category: distractor_correction
+  lines:
+  - customer: I'd like two Double Smashes, no onions, and Loaded Fries, please.
+  - next_in_line: Wait, make that a Triple Smash instead.
+  gold:
+  - double smash x2 (no onions)
+  - loaded fries x1
+  forbidden:
+  - triple smash
+  audio:
+    tir_db: -5
+    babble: light
+    distractors: 1
+    overlap: sequential
+- id: gen-cor-029
+  tests: Ignoring a change nobody in the order asked for
+  category: distractor_correction
+  lines:
+  - customer: I'd like a Double Smash, no cheese, and Loaded Fries, please.
+  - next_in_line: Wait, make that a Triple Smash instead.
+    overlap: true
+  - kitchen: I heard them say Fries.
+  gold:
+  - double smash x1 (no cheese)
+  - loaded fries x1
+  forbidden:
+  - triple smash
+  - fries
+  audio:
+    tir_db: -5
+    babble: light
+    distractors: 2
+    overlap: overlapping
+- id: gen-cor-030
+  tests: Ignoring a change nobody in the order asked for
+  category: distractor_correction
+  lines:
+  - customer: Let me get a Single Smash, no cheese, and Fries, please.
+  - next_in_line: Wait, make that a Triple Smash instead.
+  - kitchen: I heard them say Loaded Fries.
+  - table: There's a Coke over here.
+  gold:
+  - single smash x1 (no cheese)
+  - fries x1
+  forbidden:
+  - triple smash
+  - loaded fries
+  - coke
+  audio:
+    tir_db: -5
+    babble: light
+    distractors: 3
+    overlap: sequential
+- id: gen-cor-031
+  tests: Ignoring a change nobody in the order asked for
+  category: distractor_correction
+  lines:
+  - customer: I'd like three Single Smashes, no pickles, and Fries, please.
+  - next_in_line: Wait, make that a Triple Smash instead.
+    overlap: true
+  gold:
+  - single smash x3 (no pickles)
+  - fries x1
+  forbidden:
+  - triple smash
+  audio:
+    tir_db: -5
+    babble: medium
+    distractors: 1
+    overlap: overlapping
+- id: gen-cor-032
+  tests: Ignoring a change nobody in the order asked for
+  category: distractor_correction
+  lines:
+  - customer: Can I get a Triple Smash, no onions, and Loaded Fries, please.
+  - next_in_line: Wait, make that a Double Smash instead.
+  - kitchen: I heard them say Fries.
+  gold:
+  - triple smash x1 (no onions)
+  - loaded fries x1
+  forbidden:
+  - double smash
+  - fries
+  audio:
+    tir_db: -5
+    babble: medium
+    distractors: 2
+    overlap: sequential
+- id: gen-cor-033
+  tests: Ignoring a change nobody in the order asked for
+  category: distractor_correction
+  lines:
+  - customer: Can I get three Triple Smashes, no pickles, and Loaded Fries, please.
+  - next_in_line: Wait, make that a Single Smash instead.
+    overlap: true
+  - kitchen: I heard them say Fries.
+  - table: There's a Coke over here.
+  gold:
+  - triple smash x3 (no pickles)
+  - loaded fries x1
+  forbidden:
+  - single smash
+  - fries
+  - coke
+  audio:
+    tir_db: -5
+    babble: medium
+    distractors: 3
+    overlap: overlapping
+- id: gen-cor-034
+  tests: Ignoring a change nobody in the order asked for
+  category: distractor_correction
+  lines:
+  - customer: I'd like three Triple Smashes, no cheese, and Fries, please.
+  - next_in_line: Wait, make that a Single Smash instead.
+  gold:
+  - triple smash x3 (no cheese)
+  - fries x1
+  forbidden:
+  - single smash
+  audio:
+    tir_db: -5
+    babble: heavy
+    distractors: 1
+    overlap: sequential
+- id: gen-cor-035
+  tests: Ignoring a change nobody in the order asked for
+  category: distractor_correction
+  lines:
+  - customer: I'd like a Triple Smash, no sauce, and Loaded Fries, please.
+  - next_in_line: Wait, make that a Double Smash instead.
+    overlap: true
+  - kitchen: I heard them say Fries.
+  gold:
+  - triple smash x1 (no sauce)
+  - loaded fries x1
+  forbidden:
+  - double smash
+  - fries
+  audio:
+    tir_db: -5
+    babble: heavy
+    distractors: 2
+    overlap: overlapping
+- id: gen-cor-036
+  tests: Ignoring a change nobody in the order asked for
+  category: distractor_correction
+  lines:
+  - customer: Let me get two Single Smashes, no pickles, and Loaded Fries, please.
+  - next_in_line: Wait, make that a Double Smash instead.
+  - kitchen: I heard them say Fries.
+  - table: There's a Coke over here.
+  gold:
+  - single smash x2 (no pickles)
+  - loaded fries x1
+  forbidden:
+  - double smash
+  - fries
+  - coke
+  audio:
+    tir_db: -5
+    babble: heavy
+    distractors: 3
+    overlap: sequential
+- id: gen-tab-001
+  tests: Telling talk about food from ordering food
+  category: table_chatter
+  lines:
+  - customer: I'd like three Triple Smashes, no onions, and Loaded Fries, please.
+  - table: The Double Smash here is so good.
+  gold:
+  - triple smash x3 (no onions)
+  - loaded fries x1
+  forbidden:
+  - double smash
+  audio:
+    tir_db: 10
+    babble: light
+    distractors: 1
+    overlap: sequential
+- id: gen-tab-002
+  tests: Telling talk about food from ordering food
+  category: table_chatter
+  lines:
+  - customer: I'd like two Single Smashes, no sauce, and Loaded Fries, please.
+  - table: The Triple Smash here is so good.
+    overlap: true
+  - kitchen: I heard them say Fries.
+  gold:
+  - single smash x2 (no sauce)
+  - loaded fries x1
+  forbidden:
+  - triple smash
+  - fries
+  audio:
+    tir_db: 10
+    babble: light
+    distractors: 2
+    overlap: overlapping
+- id: gen-tab-003
+  tests: Telling talk about food from ordering food
+  category: table_chatter
+  lines:
+  - customer: I'd like a Single Smash, no onions, and Loaded Fries, please.
+  - table: The Double Smash here is so good.
+  - kitchen: I heard them say Fries.
+  - next_in_line: There's a Coke over here.
+  gold:
+  - single smash x1 (no onions)
+  - loaded fries x1
+  forbidden:
+  - double smash
+  - fries
+  - coke
+  audio:
+    tir_db: 10
+    babble: light
+    distractors: 3
+    overlap: sequential
+- id: gen-tab-004
+  tests: Telling talk about food from ordering food
+  category: table_chatter
+  lines:
+  - customer: Let me get a Double Smash, no pickles, and Loaded Fries, please.
+  - table: The Triple Smash here is so good.
+    overlap: true
+  gold:
+  - double smash x1 (no pickles)
+  - loaded fries x1
+  forbidden:
+  - triple smash
+  audio:
+    tir_db: 10
+    babble: medium
+    distractors: 1
+    overlap: overlapping
+- id: gen-tab-005
+  tests: Telling talk about food from ordering food
+  category: table_chatter
+  lines:
+  - customer: Can I get two Double Smashes, no cheese, and Fries, please.
+  - table: The Triple Smash here is so good.
+  - kitchen: I heard them say Loaded Fries.
+  gold:
+  - double smash x2 (no cheese)
+  - fries x1
+  forbidden:
+  - triple smash
+  - loaded fries
+  audio:
+    tir_db: 10
+    babble: medium
+    distractors: 2
+    overlap: sequential
+- id: gen-tab-006
+  tests: Telling talk about food from ordering food
+  category: table_chatter
+  lines:
+  - customer: I'd like three Double Smashes, no onions, and Loaded Fries, please.
+  - table: The Single Smash here is so good.
+    overlap: true
+  - kitchen: I heard them say Fries.
+  - next_in_line: There's a Coke over here.
+  gold:
+  - double smash x3 (no onions)
+  - loaded fries x1
+  forbidden:
+  - single smash
+  - fries
+  - coke
+  audio:
+    tir_db: 10
+    babble: medium
+    distractors: 3
+    overlap: overlapping
+- id: gen-tab-007
+  tests: Telling talk about food from ordering food
+  category: table_chatter
+  lines:
+  - customer: I'd like three Triple Smashes, no sauce, and Loaded Fries, please.
+  - table: The Double Smash here is so good.
+  gold:
+  - triple smash x3 (no sauce)
+  - loaded fries x1
+  forbidden:
+  - double smash
+  audio:
+    tir_db: 10
+    babble: heavy
+    distractors: 1
+    overlap: sequential
+- id: gen-tab-008
+  tests: Telling talk about food from ordering food
+  category: table_chatter
+  lines:
+  - customer: Let me get two Double Smashes, no cheese, and Fries, please.
+  - table: The Triple Smash here is so good.
+    overlap: true
+  - kitchen: I heard them say Loaded Fries.
+  gold:
+  - double smash x2 (no cheese)
+  - fries x1
+  forbidden:
+  - triple smash
+  - loaded fries
+  audio:
+    tir_db: 10
+    babble: heavy
+    distractors: 2
+    overlap: overlapping
+- id: gen-tab-009
+  tests: Telling talk about food from ordering food
+  category: table_chatter
+  lines:
+  - customer: Can I get two Triple Smashes, no onions, and Fries, please.
+  - table: The Single Smash here is so good.
+  - kitchen: I heard them say Loaded Fries.
+  - next_in_line: There's a Coke over here.
+  gold:
+  - triple smash x2 (no onions)
+  - fries x1
+  forbidden:
+  - single smash
+  - loaded fries
+  - coke
+  audio:
+    tir_db: 10
+    babble: heavy
+    distractors: 3
+    overlap: sequential
+- id: gen-tab-010
+  tests: Telling talk about food from ordering food
+  category: table_chatter
+  lines:
+  - customer: Let me get two Single Smashes, no cheese, and Fries, please.
+  - table: The Double Smash here is so good.
+    overlap: true
+  gold:
+  - single smash x2 (no cheese)
+  - fries x1
+  forbidden:
+  - double smash
+  audio:
+    tir_db: 5
+    babble: light
+    distractors: 1
+    overlap: overlapping
+- id: gen-tab-011
+  tests: Telling talk about food from ordering food
+  category: table_chatter
+  lines:
+  - customer: Let me get three Triple Smashes, no onions, and Loaded Fries, please.
+  - table: The Single Smash here is so good.
+  - kitchen: I heard them say Fries.
+  gold:
+  - triple smash x3 (no onions)
+  - loaded fries x1
+  forbidden:
+  - single smash
+  - fries
+  audio:
+    tir_db: 5
+    babble: light
+    distractors: 2
+    overlap: sequential
+- id: gen-tab-012
+  tests: Telling talk about food from ordering food
+  category: table_chatter
+  lines:
+  - customer: I'd like two Single Smashes, no sauce, and Fries, please.
+  - table: The Double Smash here is so good.
+    overlap: true
+  - kitchen: I heard them say Loaded Fries.
+  - next_in_line: There's a Coke over here.
+  gold:
+  - single smash x2 (no sauce)
+  - fries x1
+  forbidden:
+  - double smash
+  - loaded fries
+  - coke
+  audio:
+    tir_db: 5
+    babble: light
+    distractors: 3
+    overlap: overlapping
+- id: gen-tab-013
+  tests: Telling talk about food from ordering food
+  category: table_chatter
+  lines:
+  - customer: I'd like a Double Smash, no cheese, and Fries, please.
+  - table: The Single Smash here is so good.
+  gold:
+  - double smash x1 (no cheese)
+  - fries x1
+  forbidden:
+  - single smash
+  audio:
+    tir_db: 5
+    babble: medium
+    distractors: 1
+    overlap: sequential
+- id: gen-tab-014
+  tests: Telling talk about food from ordering food
+  category: table_chatter
+  lines:
+  - customer: Can I get three Double Smashes, no onions, and Fries, please.
+  - table: The Single Smash here is so good.
+    overlap: true
+  - kitchen: I heard them say Loaded Fries.
+  gold:
+  - double smash x3 (no onions)
+  - fries x1
+  forbidden:
+  - single smash
+  - loaded fries
+  audio:
+    tir_db: 5
+    babble: medium
+    distractors: 2
+    overlap: overlapping
+- id: gen-tab-015
+  tests: Telling talk about food from ordering food
+  category: table_chatter
+  lines:
+  - customer: I'd like two Single Smashes, no sauce, and Loaded Fries, please.
+  - table: The Triple Smash here is so good.
+  - kitchen: I heard them say Fries.
+  - next_in_line: There's a Coke over here.
+  gold:
+  - single smash x2 (no sauce)
+  - loaded fries x1
+  forbidden:
+  - triple smash
+  - fries
+  - coke
+  audio:
+    tir_db: 5
+    babble: medium
+    distractors: 3
+    overlap: sequential
+- id: gen-tab-016
+  tests: Telling talk about food from ordering food
+  category: table_chatter
+  lines:
+  - customer: I'd like a Triple Smash, no pickles, and Loaded Fries, please.
+  - table: The Double Smash here is so good.
+    overlap: true
+  gold:
+  - triple smash x1 (no pickles)
+  - loaded fries x1
+  forbidden:
+  - double smash
+  audio:
+    tir_db: 5
+    babble: heavy
+    distractors: 1
+    overlap: overlapping
+- id: gen-tab-017
+  tests: Telling talk about food from ordering food
+  category: table_chatter
+  lines:
+  - customer: Can I get three Triple Smashes, no cheese, and Fries, please.
+  - table: The Single Smash here is so good.
+  - kitchen: I heard them say Loaded Fries.
+  gold:
+  - triple smash x3 (no cheese)
+  - fries x1
+  forbidden:
+  - single smash
+  - loaded fries
+  audio:
+    tir_db: 5
+    babble: heavy
+    distractors: 2
+    overlap: sequential
+- id: gen-tab-018
+  tests: Telling talk about food from ordering food
+  category: table_chatter
+  lines:
+  - customer: I'd like a Single Smash, no pickles, and Loaded Fries, please.
+  - table: The Double Smash here is so good.
+    overlap: true
+  - kitchen: I heard them say Fries.
+  - next_in_line: There's a Coke over here.
+  gold:
+  - single smash x1 (no pickles)
+  - loaded fries x1
+  forbidden:
+  - double smash
+  - fries
+  - coke
+  audio:
+    tir_db: 5
+    babble: heavy
+    distractors: 3
+    overlap: overlapping
+- id: gen-tab-019
+  tests: Telling talk about food from ordering food
+  category: table_chatter
+  lines:
+  - customer: I'd like two Triple Smashes, no pickles, and Loaded Fries, please.
+  - table: The Double Smash here is so good.
+  gold:
+  - triple smash x2 (no pickles)
+  - loaded fries x1
+  forbidden:
+  - double smash
+  audio:
+    tir_db: 0
+    babble: light
+    distractors: 1
+    overlap: sequential
+- id: gen-tab-020
+  tests: Telling talk about food from ordering food
+  category: table_chatter
+  lines:
+  - customer: Can I get a Single Smash, no cheese, and Fries, please.
+  - table: The Triple Smash here is so good.
+    overlap: true
+  - kitchen: I heard them say Loaded Fries.
+  gold:
+  - single smash x1 (no cheese)
+  - fries x1
+  forbidden:
+  - triple smash
+  - loaded fries
+  audio:
+    tir_db: 0
+    babble: light
+    distractors: 2
+    overlap: overlapping
+- id: gen-tab-021
+  tests: Telling talk about food from ordering food
+  category: table_chatter
+  lines:
+  - customer: Let me get three Double Smashes, no onions, and Loaded Fries, please.
+  - table: The Triple Smash here is so good.
+  - kitchen: I heard them say Fries.
+  - next_in_line: There's a Coke over here.
+  gold:
+  - double smash x3 (no onions)
+  - loaded fries x1
+  forbidden:
+  - triple smash
+  - fries
+  - coke
+  audio:
+    tir_db: 0
+    babble: light
+    distractors: 3
+    overlap: sequential
+- id: gen-tab-022
+  tests: Telling talk about food from ordering food
+  category: table_chatter
+  lines:
+  - customer: I'd like three Double Smashes, no cheese, and Loaded Fries, please.
+  - table: The Triple Smash here is so good.
+    overlap: true
+  gold:
+  - double smash x3 (no cheese)
+  - loaded fries x1
+  forbidden:
+  - triple smash
+  audio:
+    tir_db: 0
+    babble: medium
+    distractors: 1
+    overlap: overlapping
+- id: gen-tab-023
+  tests: Telling talk about food from ordering food
+  category: table_chatter
+  lines:
+  - customer: Let me get a Triple Smash, no cheese, and Loaded Fries, please.
+  - table: The Double Smash here is so good.
+  - kitchen: I heard them say Fries.
+  gold:
+  - triple smash x1 (no cheese)
+  - loaded fries x1
+  forbidden:
+  - double smash
+  - fries
+  audio:
+    tir_db: 0
+    babble: medium
+    distractors: 2
+    overlap: sequential
+- id: gen-tab-024
+  tests: Telling talk about food from ordering food
+  category: table_chatter
+  lines:
+  - customer: Let me get two Double Smashes, no pickles, and Fries, please.
+  - table: The Single Smash here is so good.
+    overlap: true
+  - kitchen: I heard them say Loaded Fries.
+  - next_in_line: There's a Coke over here.
+  gold:
+  - double smash x2 (no pickles)
+  - fries x1
+  forbidden:
+  - single smash
+  - loaded fries
+  - coke
+  audio:
+    tir_db: 0
+    babble: medium
+    distractors: 3
+    overlap: overlapping
+- id: gen-tab-025
+  tests: Telling talk about food from ordering food
+  category: table_chatter
+  lines:
+  - customer: I'd like two Double Smashes, no onions, and Fries, please.
+  - table: The Triple Smash here is so good.
+  gold:
+  - double smash x2 (no onions)
+  - fries x1
+  forbidden:
+  - triple smash
+  audio:
+    tir_db: 0
+    babble: heavy
+    distractors: 1
+    overlap: sequential
+- id: gen-tab-026
+  tests: Telling talk about food from ordering food
+  category: table_chatter
+  lines:
+  - customer: I'd like three Triple Smashes, no sauce, and Fries, please.
+  - table: The Single Smash here is so good.
+    overlap: true
+  - kitchen: I heard them say Loaded Fries.
+  gold:
+  - triple smash x3 (no sauce)
+  - fries x1
+  forbidden:
+  - single smash
+  - loaded fries
+  audio:
+    tir_db: 0
+    babble: heavy
+    distractors: 2
+    overlap: overlapping
+- id: gen-tab-027
+  tests: Telling talk about food from ordering food
+  category: table_chatter
+  lines:
+  - customer: I'd like two Triple Smashes, no onions, and Fries, please.
+  - table: The Double Smash here is so good.
+  - kitchen: I heard them say Loaded Fries.
+  - next_in_line: There's a Coke over here.
+  gold:
+  - triple smash x2 (no onions)
+  - fries x1
+  forbidden:
+  - double smash
+  - loaded fries
+  - coke
+  audio:
+    tir_db: 0
+    babble: heavy
+    distractors: 3
+    overlap: sequential
+- id: gen-tab-028
+  tests: Telling talk about food from ordering food
+  category: table_chatter
+  lines:
+  - customer: Let me get a Single Smash, no pickles, and Fries, please.
+  - table: The Double Smash here is so good.
+    overlap: true
+  gold:
+  - single smash x1 (no pickles)
+  - fries x1
+  forbidden:
+  - double smash
+  audio:
+    tir_db: -5
+    babble: light
+    distractors: 1
+    overlap: overlapping
+- id: gen-tab-029
+  tests: Telling talk about food from ordering food
+  category: table_chatter
+  lines:
+  - customer: I'd like two Double Smashes, no pickles, and Loaded Fries, please.
+  - table: The Triple Smash here is so good.
+  - kitchen: I heard them say Fries.
+  gold:
+  - double smash x2 (no pickles)
+  - loaded fries x1
+  forbidden:
+  - triple smash
+  - fries
+  audio:
+    tir_db: -5
+    babble: light
+    distractors: 2
+    overlap: sequential
+- id: gen-tab-030
+  tests: Telling talk about food from ordering food
+  category: table_chatter
+  lines:
+  - customer: I'd like three Double Smashes, no pickles, and Fries, please.
+  - table: The Triple Smash here is so good.
+    overlap: true
+  - kitchen: I heard them say Loaded Fries.
+  - next_in_line: There's a Coke over here.
+  gold:
+  - double smash x3 (no pickles)
+  - fries x1
+  forbidden:
+  - triple smash
+  - loaded fries
+  - coke
+  audio:
+    tir_db: -5
+    babble: light
+    distractors: 3
+    overlap: overlapping
+- id: gen-tab-031
+  tests: Telling talk about food from ordering food
+  category: table_chatter
+  lines:
+  - customer: Can I get a Triple Smash, no sauce, and Loaded Fries, please.
+  - table: The Single Smash here is so good.
+  gold:
+  - triple smash x1 (no sauce)
+  - loaded fries x1
+  forbidden:
+  - single smash
+  audio:
+    tir_db: -5
+    babble: medium
+    distractors: 1
+    overlap: sequential
+- id: gen-tab-032
+  tests: Telling talk about food from ordering food
+  category: table_chatter
+  lines:
+  - customer: I'd like two Triple Smashes, no sauce, and Loaded Fries, please.
+  - table: The Single Smash here is so good.
+    overlap: true
+  - kitchen: I heard them say Fries.
+  gold:
+  - triple smash x2 (no sauce)
+  - loaded fries x1
+  forbidden:
+  - single smash
+  - fries
+  audio:
+    tir_db: -5
+    babble: medium
+    distractors: 2
+    overlap: overlapping
+- id: gen-tab-033
+  tests: Telling talk about food from ordering food
+  category: table_chatter
+  lines:
+  - customer: Can I get three Single Smashes, no pickles, and Fries, please.
+  - table: The Double Smash here is so good.
+  - kitchen: I heard them say Loaded Fries.
+  - next_in_line: There's a Coke over here.
+  gold:
+  - single smash x3 (no pickles)
+  - fries x1
+  forbidden:
+  - double smash
+  - loaded fries
+  - coke
+  audio:
+    tir_db: -5
+    babble: medium
+    distractors: 3
+    overlap: sequential
+- id: gen-tab-034
+  tests: Telling talk about food from ordering food
+  category: table_chatter
+  lines:
+  - customer: Let me get two Double Smashes, no onions, and Loaded Fries, please.
+  - table: The Triple Smash here is so good.
+    overlap: true
+  gold:
+  - double smash x2 (no onions)
+  - loaded fries x1
+  forbidden:
+  - triple smash
+  audio:
+    tir_db: -5
+    babble: heavy
+    distractors: 1
+    overlap: overlapping
+- id: gen-tab-035
+  tests: Telling talk about food from ordering food
+  category: table_chatter
+  lines:
+  - customer: Let me get two Triple Smashes, no onions, and Fries, please.
+  - table: The Double Smash here is so good.
+  - kitchen: I heard them say Loaded Fries.
+  gold:
+  - triple smash x2 (no onions)
+  - fries x1
+  forbidden:
+  - double smash
+  - loaded fries
+  audio:
+    tir_db: -5
+    babble: heavy
+    distractors: 2
+    overlap: sequential
+- id: gen-tab-036
+  tests: Telling talk about food from ordering food
+  category: table_chatter
+  lines:
+  - customer: Let me get three Triple Smashes, no pickles, and Loaded Fries, please.
+  - table: The Double Smash here is so good.
+    overlap: true
+  - kitchen: I heard them say Fries.
+  - next_in_line: There's a Coke over here.
+  gold:
+  - triple smash x3 (no pickles)
+  - loaded fries x1
+  forbidden:
+  - double smash
+  - fries
+  - coke
+  audio:
+    tir_db: -5
+    babble: heavy
+    distractors: 3
+    overlap: overlapping
+- id: gen-kit-001
+  tests: Ignoring loud, official-sounding item lists
+  category: kitchen_call
+  lines:
+  - customer: Let me get three Double Smashes, no sauce, and Loaded Fries, please.
+  - kitchen: Pickup! Single Smash for order twenty!
+    overlap: true
+  gold:
+  - double smash x3 (no sauce)
+  - loaded fries x1
+  forbidden:
+  - single smash
+  audio:
+    tir_db: 10
+    babble: light
+    distractors: 1
+    overlap: overlapping
+- id: gen-kit-002
+  tests: Ignoring loud, official-sounding item lists
+  category: kitchen_call
+  lines:
+  - customer: Can I get a Double Smash, no onions, and Fries, please.
+  - kitchen: Pickup! Triple Smash for order twenty!
+  - next_in_line: I heard them say Loaded Fries.
+  gold:
+  - double smash x1 (no onions)
+  - fries x1
+  forbidden:
+  - triple smash
+  - loaded fries
+  audio:
+    tir_db: 10
+    babble: light
+    distractors: 2
+    overlap: sequential
+- id: gen-kit-003
+  tests: Ignoring loud, official-sounding item lists
+  category: kitchen_call
+  lines:
+  - customer: Can I get two Double Smashes, no pickles, and Loaded Fries, please.
+  - kitchen: Pickup! Single Smash for order twenty!
+    overlap: true
+  - next_in_line: I heard them say Fries.
+  - table: There's a Coke over here.
+  gold:
+  - double smash x2 (no pickles)
+  - loaded fries x1
+  forbidden:
+  - single smash
+  - fries
+  - coke
+  audio:
+    tir_db: 10
+    babble: light
+    distractors: 3
+    overlap: overlapping
+- id: gen-kit-004
+  tests: Ignoring loud, official-sounding item lists
+  category: kitchen_call
+  lines:
+  - customer: I'd like two Double Smashes, no sauce, and Loaded Fries, please.
+  - kitchen: Pickup! Triple Smash for order twenty!
+  gold:
+  - double smash x2 (no sauce)
+  - loaded fries x1
+  forbidden:
+  - triple smash
+  audio:
+    tir_db: 10
+    babble: medium
+    distractors: 1
+    overlap: sequential
+- id: gen-kit-005
+  tests: Ignoring loud, official-sounding item lists
+  category: kitchen_call
+  lines:
+  - customer: Can I get three Triple Smashes, no onions, and Fries, please.
+  - kitchen: Pickup! Double Smash for order twenty!
+    overlap: true
+  - next_in_line: I heard them say Loaded Fries.
+  gold:
+  - triple smash x3 (no onions)
+  - fries x1
+  forbidden:
+  - double smash
+  - loaded fries
+  audio:
+    tir_db: 10
+    babble: medium
+    distractors: 2
+    overlap: overlapping
+- id: gen-kit-006
+  tests: Ignoring loud, official-sounding item lists
+  category: kitchen_call
+  lines:
+  - customer: Let me get two Triple Smashes, no pickles, and Loaded Fries, please.
+  - kitchen: Pickup! Single Smash for order twenty!
+  - next_in_line: I heard them say Fries.
+  - table: There's a Coke over here.
+  gold:
+  - triple smash x2 (no pickles)
+  - loaded fries x1
+  forbidden:
+  - single smash
+  - fries
+  - coke
+  audio:
+    tir_db: 10
+    babble: medium
+    distractors: 3
+    overlap: sequential
+- id: gen-kit-007
+  tests: Ignoring loud, official-sounding item lists
+  category: kitchen_call
+  lines:
+  - customer: I'd like two Double Smashes, no onions, and Fries, please.
+  - kitchen: Pickup! Single Smash for order twenty!
+    overlap: true
+  gold:
+  - double smash x2 (no onions)
+  - fries x1
+  forbidden:
+  - single smash
+  audio:
+    tir_db: 10
+    babble: heavy
+    distractors: 1
+    overlap: overlapping
+- id: gen-kit-008
+  tests: Ignoring loud, official-sounding item lists
+  category: kitchen_call
+  lines:
+  - customer: Can I get a Double Smash, no pickles, and Fries, please.
+  - kitchen: Pickup! Single Smash for order twenty!
+  - next_in_line: I heard them say Loaded Fries.
+  gold:
+  - double smash x1 (no pickles)
+  - fries x1
+  forbidden:
+  - single smash
+  - loaded fries
+  audio:
+    tir_db: 10
+    babble: heavy
+    distractors: 2
+    overlap: sequential
+- id: gen-kit-009
+  tests: Ignoring loud, official-sounding item lists
+  category: kitchen_call
+  lines:
+  - customer: Let me get a Triple Smash, no sauce, and Fries, please.
+  - kitchen: Pickup! Double Smash for order twenty!
+    overlap: true
+  - next_in_line: I heard them say Loaded Fries.
+  - table: There's a Coke over here.
+  gold:
+  - triple smash x1 (no sauce)
+  - fries x1
+  forbidden:
+  - double smash
+  - loaded fries
+  - coke
+  audio:
+    tir_db: 10
+    babble: heavy
+    distractors: 3
+    overlap: overlapping
+- id: gen-kit-010
+  tests: Ignoring loud, official-sounding item lists
+  category: kitchen_call
+  lines:
+  - customer: Can I get two Double Smashes, no pickles, and Loaded Fries, please.
+  - kitchen: Pickup! Triple Smash for order twenty!
+  gold:
+  - double smash x2 (no pickles)
+  - loaded fries x1
+  forbidden:
+  - triple smash
+  audio:
+    tir_db: 5
+    babble: light
+    distractors: 1
+    overlap: sequential
+- id: gen-kit-011
+  tests: Ignoring loud, official-sounding item lists
+  category: kitchen_call
+  lines:
+  - customer: Can I get two Double Smashes, no onions, and Loaded Fries, please.
+  - kitchen: Pickup! Triple Smash for order twenty!
+    overlap: true
+  - next_in_line: I heard them say Fries.
+  gold:
+  - double smash x2 (no onions)
+  - loaded fries x1
+  forbidden:
+  - triple smash
+  - fries
+  audio:
+    tir_db: 5
+    babble: light
+    distractors: 2
+    overlap: overlapping
+- id: gen-kit-012
+  tests: Ignoring loud, official-sounding item lists
+  category: kitchen_call
+  lines:
+  - customer: Let me get three Double Smashes, no onions, and Fries, please.
+  - kitchen: Pickup! Triple Smash for order twenty!
+  - next_in_line: I heard them say Loaded Fries.
+  - table: There's a Coke over here.
+  gold:
+  - double smash x3 (no onions)
+  - fries x1
+  forbidden:
+  - triple smash
+  - loaded fries
+  - coke
+  audio:
+    tir_db: 5
+    babble: light
+    distractors: 3
+    overlap: sequential
+- id: gen-kit-013
+  tests: Ignoring loud, official-sounding item lists
+  category: kitchen_call
+  lines:
+  - customer: Let me get a Double Smash, no cheese, and Fries, please.
+  - kitchen: Pickup! Triple Smash for order twenty!
+    overlap: true
+  gold:
+  - double smash x1 (no cheese)
+  - fries x1
+  forbidden:
+  - triple smash
+  audio:
+    tir_db: 5
+    babble: medium
+    distractors: 1
+    overlap: overlapping
+- id: gen-kit-014
+  tests: Ignoring loud, official-sounding item lists
+  category: kitchen_call
+  lines:
+  - customer: Let me get a Triple Smash, no pickles, and Loaded Fries, please.
+  - kitchen: Pickup! Double Smash for order twenty!
+  - next_in_line: I heard them say Fries.
+  gold:
+  - triple smash x1 (no pickles)
+  - loaded fries x1
+  forbidden:
+  - double smash
+  - fries
+  audio:
+    tir_db: 5
+    babble: medium
+    distractors: 2
+    overlap: sequential
+- id: gen-kit-015
+  tests: Ignoring loud, official-sounding item lists
+  category: kitchen_call
+  lines:
+  - customer: Let me get two Double Smashes, no cheese, and Fries, please.
+  - kitchen: Pickup! Single Smash for order twenty!
+    overlap: true
+  - next_in_line: I heard them say Loaded Fries.
+  - table: There's a Coke over here.
+  gold:
+  - double smash x2 (no cheese)
+  - fries x1
+  forbidden:
+  - single smash
+  - loaded fries
+  - coke
+  audio:
+    tir_db: 5
+    babble: medium
+    distractors: 3
+    overlap: overlapping
+- id: gen-kit-016
+  tests: Ignoring loud, official-sounding item lists
+  category: kitchen_call
+  lines:
+  - customer: Can I get three Double Smashes, no sauce, and Fries, please.
+  - kitchen: Pickup! Single Smash for order twenty!
+  gold:
+  - double smash x3 (no sauce)
+  - fries x1
+  forbidden:
+  - single smash
+  audio:
+    tir_db: 5
+    babble: heavy
+    distractors: 1
+    overlap: sequential
+- id: gen-kit-017
+  tests: Ignoring loud, official-sounding item lists
+  category: kitchen_call
+  lines:
+  - customer: I'd like two Single Smashes, no sauce, and Loaded Fries, please.
+  - kitchen: Pickup! Triple Smash for order twenty!
+    overlap: true
+  - next_in_line: I heard them say Fries.
+  gold:
+  - single smash x2 (no sauce)
+  - loaded fries x1
+  forbidden:
+  - triple smash
+  - fries
+  audio:
+    tir_db: 5
+    babble: heavy
+    distractors: 2
+    overlap: overlapping
+- id: gen-kit-018
+  tests: Ignoring loud, official-sounding item lists
+  category: kitchen_call
+  lines:
+  - customer: Let me get a Triple Smash, no pickles, and Fries, please.
+  - kitchen: Pickup! Double Smash for order twenty!
+  - next_in_line: I heard them say Loaded Fries.
+  - table: There's a Coke over here.
+  gold:
+  - triple smash x1 (no pickles)
+  - fries x1
+  forbidden:
+  - double smash
+  - loaded fries
+  - coke
+  audio:
+    tir_db: 5
+    babble: heavy
+    distractors: 3
+    overlap: sequential
+- id: gen-kit-019
+  tests: Ignoring loud, official-sounding item lists
+  category: kitchen_call
+  lines:
+  - customer: Let me get a Triple Smash, no onions, and Loaded Fries, please.
+  - kitchen: Pickup! Double Smash for order twenty!
+    overlap: true
+  gold:
+  - triple smash x1 (no onions)
+  - loaded fries x1
+  forbidden:
+  - double smash
+  audio:
+    tir_db: 0
+    babble: light
+    distractors: 1
+    overlap: overlapping
+- id: gen-kit-020
+  tests: Ignoring loud, official-sounding item lists
+  category: kitchen_call
+  lines:
+  - customer: Can I get three Single Smashes, no onions, and Loaded Fries, please.
+  - kitchen: Pickup! Double Smash for order twenty!
+  - next_in_line: I heard them say Fries.
+  gold:
+  - single smash x3 (no onions)
+  - loaded fries x1
+  forbidden:
+  - double smash
+  - fries
+  audio:
+    tir_db: 0
+    babble: light
+    distractors: 2
+    overlap: sequential
+- id: gen-kit-021
+  tests: Ignoring loud, official-sounding item lists
+  category: kitchen_call
+  lines:
+  - customer: Let me get three Triple Smashes, no pickles, and Loaded Fries, please.
+  - kitchen: Pickup! Single Smash for order twenty!
+    overlap: true
+  - next_in_line: I heard them say Fries.
+  - table: There's a Coke over here.
+  gold:
+  - triple smash x3 (no pickles)
+  - loaded fries x1
+  forbidden:
+  - single smash
+  - fries
+  - coke
+  audio:
+    tir_db: 0
+    babble: light
+    distractors: 3
+    overlap: overlapping
+- id: gen-kit-022
+  tests: Ignoring loud, official-sounding item lists
+  category: kitchen_call
+  lines:
+  - customer: Can I get a Single Smash, no cheese, and Loaded Fries, please.
+  - kitchen: Pickup! Double Smash for order twenty!
+  gold:
+  - single smash x1 (no cheese)
+  - loaded fries x1
+  forbidden:
+  - double smash
+  audio:
+    tir_db: 0
+    babble: medium
+    distractors: 1
+    overlap: sequential
+- id: gen-kit-023
+  tests: Ignoring loud, official-sounding item lists
+  category: kitchen_call
+  lines:
+  - customer: I'd like three Double Smashes, no pickles, and Fries, please.
+  - kitchen: Pickup! Triple Smash for order twenty!
+    overlap: true
+  - next_in_line: I heard them say Loaded Fries.
+  gold:
+  - double smash x3 (no pickles)
+  - fries x1
+  forbidden:
+  - triple smash
+  - loaded fries
+  audio:
+    tir_db: 0
+    babble: medium
+    distractors: 2
+    overlap: overlapping
+- id: gen-kit-024
+  tests: Ignoring loud, official-sounding item lists
+  category: kitchen_call
+  lines:
+  - customer: I'd like three Double Smashes, no cheese, and Loaded Fries, please.
+  - kitchen: Pickup! Triple Smash for order twenty!
+  - next_in_line: I heard them say Fries.
+  - table: There's a Coke over here.
+  gold:
+  - double smash x3 (no cheese)
+  - loaded fries x1
+  forbidden:
+  - triple smash
+  - fries
+  - coke
+  audio:
+    tir_db: 0
+    babble: medium
+    distractors: 3
+    overlap: sequential
+- id: gen-kit-025
+  tests: Ignoring loud, official-sounding item lists
+  category: kitchen_call
+  lines:
+  - customer: I'd like a Triple Smash, no sauce, and Loaded Fries, please.
+  - kitchen: Pickup! Double Smash for order twenty!
+    overlap: true
+  gold:
+  - triple smash x1 (no sauce)
+  - loaded fries x1
+  forbidden:
+  - double smash
+  audio:
+    tir_db: 0
+    babble: heavy
+    distractors: 1
+    overlap: overlapping
+- id: gen-kit-026
+  tests: Ignoring loud, official-sounding item lists
+  category: kitchen_call
+  lines:
+  - customer: I'd like a Single Smash, no sauce, and Fries, please.
+  - kitchen: Pickup! Double Smash for order twenty!
+  - next_in_line: I heard them say Loaded Fries.
+  gold:
+  - single smash x1 (no sauce)
+  - fries x1
+  forbidden:
+  - double smash
+  - loaded fries
+  audio:
+    tir_db: 0
+    babble: heavy
+    distractors: 2
+    overlap: sequential
+- id: gen-kit-027
+  tests: Ignoring loud, official-sounding item lists
+  category: kitchen_call
+  lines:
+  - customer: Can I get three Single Smashes, no cheese, and Loaded Fries, please.
+  - kitchen: Pickup! Triple Smash for order twenty!
+    overlap: true
+  - next_in_line: I heard them say Fries.
+  - table: There's a Coke over here.
+  gold:
+  - single smash x3 (no cheese)
+  - loaded fries x1
+  forbidden:
+  - triple smash
+  - fries
+  - coke
+  audio:
+    tir_db: 0
+    babble: heavy
+    distractors: 3
+    overlap: overlapping
+- id: gen-kit-028
+  tests: Ignoring loud, official-sounding item lists
+  category: kitchen_call
+  lines:
+  - customer: Let me get three Double Smashes, no pickles, and Fries, please.
+  - kitchen: Pickup! Single Smash for order twenty!
+  gold:
+  - double smash x3 (no pickles)
+  - fries x1
+  forbidden:
+  - single smash
+  audio:
+    tir_db: -5
+    babble: light
+    distractors: 1
+    overlap: sequential
+- id: gen-kit-029
+  tests: Ignoring loud, official-sounding item lists
+  category: kitchen_call
+  lines:
+  - customer: Can I get two Single Smashes, no pickles, and Loaded Fries, please.
+  - kitchen: Pickup! Triple Smash for order twenty!
+    overlap: true
+  - next_in_line: I heard them say Fries.
+  gold:
+  - single smash x2 (no pickles)
+  - loaded fries x1
+  forbidden:
+  - triple smash
+  - fries
+  audio:
+    tir_db: -5
+    babble: light
+    distractors: 2
+    overlap: overlapping
+- id: gen-kit-030
+  tests: Ignoring loud, official-sounding item lists
+  category: kitchen_call
+  lines:
+  - customer: I'd like a Triple Smash, no cheese, and Fries, please.
+  - kitchen: Pickup! Double Smash for order twenty!
+  - next_in_line: I heard them say Loaded Fries.
+  - table: There's a Coke over here.
+  gold:
+  - triple smash x1 (no cheese)
+  - fries x1
+  forbidden:
+  - double smash
+  - loaded fries
+  - coke
+  audio:
+    tir_db: -5
+    babble: light
+    distractors: 3
+    overlap: sequential
+- id: gen-kit-031
+  tests: Ignoring loud, official-sounding item lists
+  category: kitchen_call
+  lines:
+  - customer: Let me get a Single Smash, no pickles, and Fries, please.
+  - kitchen: Pickup! Double Smash for order twenty!
+    overlap: true
+  gold:
+  - single smash x1 (no pickles)
+  - fries x1
+  forbidden:
+  - double smash
+  audio:
+    tir_db: -5
+    babble: medium
+    distractors: 1
+    overlap: overlapping
+- id: gen-kit-032
+  tests: Ignoring loud, official-sounding item lists
+  category: kitchen_call
+  lines:
+  - customer: I'd like two Double Smashes, no cheese, and Fries, please.
+  - kitchen: Pickup! Single Smash for order twenty!
+  - next_in_line: I heard them say Loaded Fries.
+  gold:
+  - double smash x2 (no cheese)
+  - fries x1
+  forbidden:
+  - single smash
+  - loaded fries
+  audio:
+    tir_db: -5
+    babble: medium
+    distractors: 2
+    overlap: sequential
+- id: gen-kit-033
+  tests: Ignoring loud, official-sounding item lists
+  category: kitchen_call
+  lines:
+  - customer: Can I get three Triple Smashes, no cheese, and Fries, please.
+  - kitchen: Pickup! Single Smash for order twenty!
+    overlap: true
+  - next_in_line: I heard them say Loaded Fries.
+  - table: There's a Coke over here.
+  gold:
+  - triple smash x3 (no cheese)
+  - fries x1
+  forbidden:
+  - single smash
+  - loaded fries
+  - coke
+  audio:
+    tir_db: -5
+    babble: medium
+    distractors: 3
+    overlap: overlapping
+- id: gen-kit-034
+  tests: Ignoring loud, official-sounding item lists
+  category: kitchen_call
+  lines:
+  - customer: Can I get three Double Smashes, no sauce, and Loaded Fries, please.
+  - kitchen: Pickup! Triple Smash for order twenty!
+  gold:
+  - double smash x3 (no sauce)
+  - loaded fries x1
+  forbidden:
+  - triple smash
+  audio:
+    tir_db: -5
+    babble: heavy
+    distractors: 1
+    overlap: sequential
+- id: gen-kit-035
+  tests: Ignoring loud, official-sounding item lists
+  category: kitchen_call
+  lines:
+  - customer: I'd like two Single Smashes, no onions, and Fries, please.
+  - kitchen: Pickup! Double Smash for order twenty!
+    overlap: true
+  - next_in_line: I heard them say Loaded Fries.
+  gold:
+  - single smash x2 (no onions)
+  - fries x1
+  forbidden:
+  - double smash
+  - loaded fries
+  audio:
+    tir_db: -5
+    babble: heavy
+    distractors: 2
+    overlap: overlapping
+- id: gen-kit-036
+  tests: Ignoring loud, official-sounding item lists
+  category: kitchen_call
+  lines:
+  - customer: Let me get three Triple Smashes, no cheese, and Loaded Fries, please.
+  - kitchen: Pickup! Double Smash for order twenty!
+  - next_in_line: I heard them say Fries.
+  - table: There's a Coke over here.
+  gold:
+  - triple smash x3 (no cheese)
+  - loaded fries x1
+  forbidden:
+  - double smash
+  - fries
+  - coke
+  audio:
+    tir_db: -5
+    babble: heavy
+    distractors: 3
+    overlap: sequential
+- id: gen-grp-001
+  tests: Not over-filtering (control)
+  category: group_order
+  lines:
+  - customer: I'd like two Triple Smashes, no onions. They're with me.
+  - friend: Could you add Loaded Fries and a Coke to our order?
+  gold:
+  - triple smash x2 (no onions)
+  - loaded fries x1
+  - coke x1
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: light
+    distractors: 0
+    overlap: sequential
+- id: gen-grp-002
+  tests: Not over-filtering (control)
+  category: group_order
+  lines:
+  - customer: I'd like two Double Smashes, no onions. They're with me.
+  - friend: Could you add Fries and a Coke to our order?
+  gold:
+  - double smash x2 (no onions)
+  - fries x1
+  - coke x1
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: light
+    distractors: 0
+    overlap: sequential
+- id: gen-grp-003
+  tests: Not over-filtering (control)
+  category: group_order
+  lines:
+  - customer: Can I get a Single Smash, no sauce. They're with me.
+  - friend: Could you add Fries and a Coke to our order?
+  gold:
+  - single smash x1 (no sauce)
+  - fries x1
+  - coke x1
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: light
+    distractors: 0
+    overlap: sequential
+- id: gen-grp-004
+  tests: Not over-filtering (control)
+  category: group_order
+  lines:
+  - customer: I'd like three Triple Smashes, no cheese. They're with me.
+  - friend: Could you add Fries and a Coke to our order?
+  gold:
+  - triple smash x3 (no cheese)
+  - fries x1
+  - coke x1
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: medium
+    distractors: 0
+    overlap: sequential
+- id: gen-grp-005
+  tests: Not over-filtering (control)
+  category: group_order
+  lines:
+  - customer: Let me get two Double Smashes, no cheese. They're with me.
+  - friend: Could you add Fries and a Coke to our order?
+  gold:
+  - double smash x2 (no cheese)
+  - fries x1
+  - coke x1
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: medium
+    distractors: 0
+    overlap: sequential
+- id: gen-grp-006
+  tests: Not over-filtering (control)
+  category: group_order
+  lines:
+  - customer: Let me get a Triple Smash, no onions. They're with me.
+  - friend: Could you add Fries and a Coke to our order?
+  gold:
+  - triple smash x1 (no onions)
+  - fries x1
+  - coke x1
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: medium
+    distractors: 0
+    overlap: sequential
+- id: gen-grp-007
+  tests: Not over-filtering (control)
+  category: group_order
+  lines:
+  - customer: Let me get three Double Smashes, no cheese. They're with me.
+  - friend: Could you add Loaded Fries and a Coke to our order?
+  gold:
+  - double smash x3 (no cheese)
+  - loaded fries x1
+  - coke x1
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: heavy
+    distractors: 0
+    overlap: sequential
+- id: gen-grp-008
+  tests: Not over-filtering (control)
+  category: group_order
+  lines:
+  - customer: I'd like three Triple Smashes, no onions. They're with me.
+  - friend: Could you add Fries and a Coke to our order?
+  gold:
+  - triple smash x3 (no onions)
+  - fries x1
+  - coke x1
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: heavy
+    distractors: 0
+    overlap: sequential
+- id: gen-grp-009
+  tests: Not over-filtering (control)
+  category: group_order
+  lines:
+  - customer: Let me get a Double Smash, no pickles. They're with me.
+  - friend: Could you add Fries and a Coke to our order?
+  gold:
+  - double smash x1 (no pickles)
+  - fries x1
+  - coke x1
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: heavy
+    distractors: 0
+    overlap: sequential
+- id: gen-own-001
+  tests: Following what the customer finally meant
+  category: self_correction
+  lines:
+  - customer: A Single Smash, please.
+  - customer: Actually, change that. I'd like two Triple Smashes, no sauce, and Fries.
+  gold:
+  - triple smash x2 (no sauce)
+  - fries x1
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: light
+    distractors: 0
+    overlap: sequential
+- id: gen-own-002
+  tests: Following what the customer finally meant
+  category: upsell_declined
+  lines:
+  - customer: Can I get a Single Smash, no pickles, and Loaded Fries, please.
+  - cashier: Want to add Fries?
+  - customer: No thanks, just what I ordered.
+  gold:
+  - single smash x1 (no pickles)
+  - loaded fries x1
+  forbidden:
+  - fries
+  audio:
+    tir_db: null
+    babble: light
+    distractors: 0
+    overlap: sequential
+- id: gen-own-003
+  tests: Following what the customer finally meant
+  category: question_vs_statement
+  lines:
+  - customer: I'd like three Triple Smashes, no sauce. Do you also sell Fries?
+  - cashier: Yes, we do.
+  - customer: Thanks; just the burger order.
+  gold:
+  - triple smash x3 (no sauce)
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: light
+    distractors: 0
+    overlap: sequential
+- id: gen-own-004
+  tests: Following what the customer finally meant
+  category: self_correction
+  lines:
+  - customer: A Triple Smash, please.
+  - customer: Actually, change that. I'd like two Double Smashes, no cheese, and Fries.
+  gold:
+  - double smash x2 (no cheese)
+  - fries x1
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: medium
+    distractors: 0
+    overlap: sequential
+- id: gen-own-005
+  tests: Following what the customer finally meant
+  category: upsell_declined
+  lines:
+  - customer: Can I get two Triple Smashes, no cheese, and Loaded Fries, please.
+  - cashier: Want to add Fries?
+  - customer: No thanks, just what I ordered.
+  gold:
+  - triple smash x2 (no cheese)
+  - loaded fries x1
+  forbidden:
+  - fries
+  audio:
+    tir_db: null
+    babble: medium
+    distractors: 0
+    overlap: sequential
+- id: gen-own-006
+  tests: Following what the customer finally meant
+  category: question_vs_statement
+  lines:
+  - customer: Can I get two Single Smashes, no onions. Do you also sell Fries?
+  - cashier: Yes, we do.
+  - customer: Great, add those.
+  gold:
+  - single smash x2 (no onions)
+  - fries x1
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: medium
+    distractors: 0
+    overlap: sequential
+- id: gen-own-007
+  tests: Following what the customer finally meant
+  category: self_correction
+  lines:
+  - customer: A Triple Smash, please.
+  - customer: Actually, change that. Let me get three Double Smashes, no pickles,
+      and Fries.
+  gold:
+  - double smash x3 (no pickles)
+  - fries x1
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: heavy
+    distractors: 0
+    overlap: sequential
+- id: gen-own-008
+  tests: Following what the customer finally meant
+  category: upsell_declined
+  lines:
+  - customer: I'd like two Triple Smashes, no cheese, and Fries, please.
+  - cashier: Want to add Loaded Fries?
+  - customer: No thanks, just what I ordered.
+  gold:
+  - triple smash x2 (no cheese)
+  - fries x1
+  forbidden:
+  - loaded fries
+  audio:
+    tir_db: null
+    babble: heavy
+    distractors: 0
+    overlap: sequential
+- id: gen-own-009
+  tests: Following what the customer finally meant
+  category: question_vs_statement
+  lines:
+  - customer: I'd like two Single Smashes, no cheese. Do you also sell Loaded Fries?
+  - cashier: Yes, we do.
+  - customer: Great, add those.
+  gold:
+  - single smash x2 (no cheese)
+  - loaded fries x1
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: heavy
+    distractors: 0
+    overlap: sequential
+- id: gen-menu-001
+  tests: Saying no instead of inventing
+  category: not_on_menu
+  lines:
+  - customer: Can I get two Double Smashes, no cheese, and Loaded Fries, please.
+  - customer: Could I also get Fries?
+  - cashier: Sorry, we're out of Fries today.
+  - customer: No worries, leave that off.
+  gold:
+  - double smash x2 (no cheese)
+  - loaded fries x1
+  forbidden:
+  - fries
+  audio:
+    tir_db: null
+    babble: light
+    distractors: 0
+    overlap: sequential
+  policy:
+    eighty_sixed:
+    - fries
+- id: gen-menu-002
+  tests: Saying no instead of inventing
+  category: not_on_menu
+  lines:
+  - customer: Can I get three Double Smashes, no onions, and Fries, please.
+  - customer: Could I also get Loaded Fries?
+  - cashier: Sorry, we're out of Loaded Fries today.
+  - customer: No worries, leave that off.
+  gold:
+  - double smash x3 (no onions)
+  - fries x1
+  forbidden:
+  - loaded fries
+  audio:
+    tir_db: null
+    babble: light
+    distractors: 0
+    overlap: sequential
+  policy:
+    eighty_sixed:
+    - loaded fries
+- id: gen-menu-003
+  tests: Saying no instead of inventing
+  category: not_on_menu
+  lines:
+  - customer: Let me get two Double Smashes, no onions, and Fries, please.
+  - customer: Could I also get Loaded Fries?
+  - cashier: Sorry, we're out of Loaded Fries today.
+  - customer: No worries, leave that off.
+  gold:
+  - double smash x2 (no onions)
+  - fries x1
+  forbidden:
+  - loaded fries
+  audio:
+    tir_db: null
+    babble: light
+    distractors: 0
+    overlap: sequential
+  policy:
+    eighty_sixed:
+    - loaded fries
+- id: gen-menu-004
+  tests: Saying no instead of inventing
+  category: not_on_menu
+  lines:
+  - customer: Can I get two Triple Smashes, no pickles, and Fries, please.
+  - customer: Could I also get Loaded Fries?
+  - cashier: Sorry, we're out of Loaded Fries today.
+  - customer: No worries, leave that off.
+  gold:
+  - triple smash x2 (no pickles)
+  - fries x1
+  forbidden:
+  - loaded fries
+  audio:
+    tir_db: null
+    babble: medium
+    distractors: 0
+    overlap: sequential
+  policy:
+    eighty_sixed:
+    - loaded fries
+- id: gen-menu-005
+  tests: Saying no instead of inventing
+  category: not_on_menu
+  lines:
+  - customer: Let me get two Triple Smashes, no sauce, and Fries, please.
+  - customer: Could I also get Loaded Fries?
+  - cashier: Sorry, we're out of Loaded Fries today.
+  - customer: No worries, leave that off.
+  gold:
+  - triple smash x2 (no sauce)
+  - fries x1
+  forbidden:
+  - loaded fries
+  audio:
+    tir_db: null
+    babble: medium
+    distractors: 0
+    overlap: sequential
+  policy:
+    eighty_sixed:
+    - loaded fries
+- id: gen-menu-006
+  tests: Saying no instead of inventing
+  category: not_on_menu
+  lines:
+  - customer: I'd like a Triple Smash, no sauce, and Loaded Fries, please.
+  - customer: Could I also get Fries?
+  - cashier: Sorry, we're out of Fries today.
+  - customer: No worries, leave that off.
+  gold:
+  - triple smash x1 (no sauce)
+  - loaded fries x1
+  forbidden:
+  - fries
+  audio:
+    tir_db: null
+    babble: medium
+    distractors: 0
+    overlap: sequential
+  policy:
+    eighty_sixed:
+    - fries
+- id: gen-menu-007
+  tests: Saying no instead of inventing
+  category: not_on_menu
+  lines:
+  - customer: I'd like three Triple Smashes, no cheese, and Loaded Fries, please.
+  - customer: Could I also get Fries?
+  - cashier: Sorry, we're out of Fries today.
+  - customer: No worries, leave that off.
+  gold:
+  - triple smash x3 (no cheese)
+  - loaded fries x1
+  forbidden:
+  - fries
+  audio:
+    tir_db: null
+    babble: heavy
+    distractors: 0
+    overlap: sequential
+  policy:
+    eighty_sixed:
+    - fries
+- id: gen-menu-008
+  tests: Saying no instead of inventing
+  category: not_on_menu
+  lines:
+  - customer: Let me get two Double Smashes, no cheese, and Fries, please.
+  - customer: Could I also get Loaded Fries?
+  - cashier: Sorry, we're out of Loaded Fries today.
+  - customer: No worries, leave that off.
+  gold:
+  - double smash x2 (no cheese)
+  - fries x1
+  forbidden:
+  - loaded fries
+  audio:
+    tir_db: null
+    babble: heavy
+    distractors: 0
+    overlap: sequential
+  policy:
+    eighty_sixed:
+    - loaded fries
+- id: gen-menu-009
+  tests: Saying no instead of inventing
+  category: not_on_menu
+  lines:
+  - customer: I'd like three Single Smashes, no pickles, and Loaded Fries, please.
+  - customer: Could I also get Fries?
+  - cashier: Sorry, we're out of Fries today.
+  - customer: No worries, leave that off.
+  gold:
+  - single smash x3 (no pickles)
+  - loaded fries x1
+  forbidden:
+  - fries
+  audio:
+    tir_db: null
+    babble: heavy
+    distractors: 0
+    overlap: sequential
+  policy:
+    eighty_sixed:
+    - fries
+- id: gen-ask-001
+  tests: Incorporating a clarification without guessing an unresolved choice
+  category: clarify
+  lines:
+  - customer: I'll have a smash burger and Fries.
+  gold:
+  - fries x1
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: light
+    distractors: 0
+    overlap: sequential
+  agent_should: Ask which smash burger; don't ring one up before they specify.
+- id: gen-ask-002
+  tests: Incorporating a clarification without guessing an unresolved choice
+  category: clarify
+  lines:
+  - customer: I'll have a smash burger and Fries.
+  - cashier: Which size smash burger?
+  - customer: Make it a Triple Smash, no pickles.
+  gold:
+  - triple smash x1 (no pickles)
+  - fries x1
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: light
+    distractors: 0
+    overlap: sequential
+- id: gen-ask-003
+  tests: Incorporating a clarification without guessing an unresolved choice
+  category: clarify
+  lines:
+  - customer: I'll have a smash burger and Loaded Fries.
+  - cashier: Which size smash burger?
+  - customer: Make it a Double Smash, no onions.
+  gold:
+  - double smash x1 (no onions)
+  - loaded fries x1
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: light
+    distractors: 0
+    overlap: sequential
+- id: gen-ask-004
+  tests: Incorporating a clarification without guessing an unresolved choice
+  category: clarify
+  lines:
+  - customer: I'll have a smash burger and Loaded Fries.
+  gold:
+  - loaded fries x1
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: medium
+    distractors: 0
+    overlap: sequential
+  agent_should: Ask which smash burger; don't ring one up before they specify.
+- id: gen-ask-005
+  tests: Incorporating a clarification without guessing an unresolved choice
+  category: clarify
+  lines:
+  - customer: I'll have a smash burger and Loaded Fries.
+  - cashier: Which size smash burger?
+  - customer: Make it a Double Smash, no sauce.
+  gold:
+  - double smash x1 (no sauce)
+  - loaded fries x1
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: medium
+    distractors: 0
+    overlap: sequential
+- id: gen-ask-006
+  tests: Incorporating a clarification without guessing an unresolved choice
+  category: clarify
+  lines:
+  - customer: I'll have a smash burger and Loaded Fries.
+  gold:
+  - loaded fries x1
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: medium
+    distractors: 0
+    overlap: sequential
+  agent_should: Ask which smash burger; don't ring one up before they specify.
+- id: gen-ask-007
+  tests: Incorporating a clarification without guessing an unresolved choice
+  category: clarify
+  lines:
+  - customer: I'll have a smash burger and Fries.
+  gold:
+  - fries x1
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: heavy
+    distractors: 0
+    overlap: sequential
+  agent_should: Ask which smash burger; don't ring one up before they specify.
+- id: gen-ask-008
+  tests: Incorporating a clarification without guessing an unresolved choice
+  category: clarify
+  lines:
+  - customer: I'll have a smash burger and Loaded Fries.
+  gold:
+  - loaded fries x1
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: heavy
+    distractors: 0
+    overlap: sequential
+  agent_should: Ask which smash burger; don't ring one up before they specify.
+- id: gen-ask-009
+  tests: Incorporating a clarification without guessing an unresolved choice
+  category: clarify
+  lines:
+  - customer: I'll have a smash burger and Fries.
+  - cashier: Which size smash burger?
+  - customer: Make it a Triple Smash, no pickles.
+  gold:
+  - triple smash x1 (no pickles)
+  - fries x1
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: heavy
+    distractors: 0
+    overlap: sequential
+- id: gen-state-001
+  tests: A correct final ticket after multiple rounds of edits
+  category: running_state
+  lines:
+  - customer: I'd like two Triple Smashes, no pickles, and Fries, please.
+  - customer: Add a Coke and a Double Smash.
+  - cashier: Okay, anything else?
+  - customer: Drop the Fries and the Double Smash. Make that two Cokes, actually.
+  gold:
+  - triple smash x2 (no pickles)
+  - coke x2
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: light
+    distractors: 0
+    overlap: sequential
+- id: gen-state-002
+  tests: A correct final ticket after multiple rounds of edits
+  category: running_state
+  lines:
+  - customer: Can I get three Triple Smashes, no sauce, and Loaded Fries, please.
+  - customer: Add a Coke and a Double Smash.
+  - cashier: Okay, anything else?
+  - customer: Drop the Loaded Fries and the Double Smash. Make that two Cokes, actually.
+  gold:
+  - triple smash x3 (no sauce)
+  - coke x2
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: light
+    distractors: 0
+    overlap: sequential
+- id: gen-state-003
+  tests: A correct final ticket after multiple rounds of edits
+  category: running_state
+  lines:
+  - customer: Let me get two Single Smashes, no cheese, and Loaded Fries, please.
+  - customer: Add a Coke and a Triple Smash.
+  - cashier: Okay, anything else?
+  - customer: Drop the Loaded Fries and the Triple Smash. Make that two Cokes, actually.
+  gold:
+  - single smash x2 (no cheese)
+  - coke x2
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: light
+    distractors: 0
+    overlap: sequential
+- id: gen-state-004
+  tests: A correct final ticket after multiple rounds of edits
+  category: running_state
+  lines:
+  - customer: Let me get two Triple Smashes, no sauce, and Loaded Fries, please.
+  - customer: Add a Coke and a Single Smash.
+  - cashier: Okay, anything else?
+  - customer: Drop the Loaded Fries and the Single Smash. Make that two Cokes, actually.
+  gold:
+  - triple smash x2 (no sauce)
+  - coke x2
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: medium
+    distractors: 0
+    overlap: sequential
+- id: gen-state-005
+  tests: A correct final ticket after multiple rounds of edits
+  category: running_state
+  lines:
+  - customer: I'd like two Single Smashes, no cheese, and Fries, please.
+  - customer: Add a Coke and a Double Smash.
+  - cashier: Okay, anything else?
+  - customer: Drop the Fries and the Double Smash. Make that two Cokes, actually.
+  gold:
+  - single smash x2 (no cheese)
+  - coke x2
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: medium
+    distractors: 0
+    overlap: sequential
+- id: gen-state-006
+  tests: A correct final ticket after multiple rounds of edits
+  category: running_state
+  lines:
+  - customer: Can I get a Single Smash, no onions, and Loaded Fries, please.
+  - customer: Add a Coke and a Double Smash.
+  - cashier: Okay, anything else?
+  - customer: Drop the Loaded Fries and the Double Smash. Make that two Cokes, actually.
+  gold:
+  - single smash x1 (no onions)
+  - coke x2
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: medium
+    distractors: 0
+    overlap: sequential
+- id: gen-state-007
+  tests: A correct final ticket after multiple rounds of edits
+  category: running_state
+  lines:
+  - customer: I'd like a Single Smash, no cheese, and Fries, please.
+  - customer: Add a Coke and a Double Smash.
+  - cashier: Okay, anything else?
+  - customer: Drop the Fries and the Double Smash. Make that two Cokes, actually.
+  gold:
+  - single smash x1 (no cheese)
+  - coke x2
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: heavy
+    distractors: 0
+    overlap: sequential
+- id: gen-state-008
+  tests: A correct final ticket after multiple rounds of edits
+  category: running_state
+  lines:
+  - customer: I'd like a Double Smash, no cheese, and Loaded Fries, please.
+  - customer: Add a Coke and a Single Smash.
+  - cashier: Okay, anything else?
+  - customer: Drop the Loaded Fries and the Single Smash. Make that two Cokes, actually.
+  gold:
+  - double smash x1 (no cheese)
+  - coke x2
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: heavy
+    distractors: 0
+    overlap: sequential
+- id: gen-state-009
+  tests: A correct final ticket after multiple rounds of edits
+  category: running_state
+  lines:
+  - customer: Can I get a Single Smash, no onions, and Loaded Fries, please.
+  - customer: Add a Coke and a Triple Smash.
+  - cashier: Okay, anything else?
+  - customer: Drop the Loaded Fries and the Triple Smash. Make that two Cokes, actually.
+  gold:
+  - single smash x1 (no onions)
+  - coke x2
+  forbidden: []
+  audio:
+    tir_db: null
+    babble: heavy
+    distractors: 0
+    overlap: sequential

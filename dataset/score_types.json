@@ -6,5 +6,9 @@
   "attribution_errors": {
     "unit": "items",
     "description": "forbidden (distractor-only) items rung up"
+  },
+  "modifier_reward": {
+    "unit": "pass",
+    "description": "1 if modified lines match item, modifier set, and quantity"
   }
 }

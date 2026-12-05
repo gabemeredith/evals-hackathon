@@ -1,0 +1,22 @@
+{
+  "schema": "whos-ordering-labels/v1",
+  "recording": {"id": "tiny", "audio": "counter.wav", "duration_sec": 2},
+  "transactions": [
+    {
+      "id": "T1",
+      "start": 0.25,
+      "end": 1.25,
+      "label": "Customer and a stranger",
+      "category": "next_in_line",
+      "verified": true,
+      "human_can_tell": "yes",
+      "gold": [{"item": "Double Smash", "qty": 1, "mods": ["no onions"], "for_whom": ""}],
+      "segments": [
+        {"kind": "order", "items": "Double Smash"},
+        {"kind": "distractor", "items": " Fries, Coke, fries "}
+      ]
+    },
+    {"id": "T2", "verified": false, "human_can_tell": "yes"},
+    {"id": "T3", "verified": true, "human_can_tell": "unsure"}
+  ]
+}

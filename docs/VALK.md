@@ -86,12 +86,47 @@ Other commands worth knowing:
 - `valk dataset push BENCH/DATASET ./dataset`: publishes the dataset so teammates can run it too.
 
 ## What this means for CounterOps
-Each entry in `scenarios/scenarios.yaml` (and each labeled real clip) becomes one task folder:
+Each script with audio becomes one task folder:
 - The audio clip and the venue's menu go in `environment/`.
 - The gold ticket and forbidden items go in `tests/`.
-- The grader counts attribution errors.
+- The grader counts attribution errors and reports `modifier_reward` separately from the
+  unchanged item-and-quantity pass rule. The modifier score requires exact agreement on
+  each modified item's modifier set and quantity, ignoring case and modifier order.
 
 Each system we test (the speech-to-text pipeline, GPT-Realtime, Gemini Live, Grok Voice, the ElevenLabs agent) becomes its own agent folder.
+
+### Build and test the cashier datasets
+
+See [the family table](FAMILIES.md) and the [recorded holdout plan](HOLDOUT.md).
+Regenerate scripts and the family table with:
+
+```sh
+.venv/bin/python scenarios/generate.py --seed 42
+.venv/bin/python scenarios/build_families.py
+.venv/bin/python scenarios/build_dataset.py
+.venv/bin/python -m pytest -q
+```
+
+The seed-42 output is checked in as `scenarios/generated.yaml`, alongside the
+authoritative hand-written `scenarios/scenarios.yaml`. The builder skips scripts
+without MP3s and prints how many were skipped. It uses the Valkyrie SDK if
+installed, otherwise a plain-file Harbor writer. A hosted upload/check still
+needs the Valkyrie CLI. The pytest suite needs `pytest` and `PyYAML`; ffmpeg is
+needed for the holdout test.
+
+To sample generated audio on Linux, install `espeak-ng` and `ffmpeg` and use
+a scratch directory so neither bulk audio nor temporary tasks end up in Git:
+
+```sh
+.venv/bin/python scenarios/synth.py --backend espeak-ng \
+  --id gen-nil-001 --id gen-ask-001 --output ~/cashier-audio
+.venv/bin/python scenarios/build_dataset.py \
+  --audio-dir ~/cashier-audio --output ~/cashier-sample-dataset
+```
+
+On macOS, `say` is still the default backend. Without `--id`, the renderer
+produces all authored and generated clips in `data/synth/` (or the chosen output).
+When changing the seed, render new clips rather than reusing audio from a previous seed.
 
 **Open question for the Vals team:** `turns.continue_cmd` in the contract suggests the platform supports conversations with several turns. The SDK doesn't document how it delivers the next turn. We only need this if an agent has to talk back and forth live. The branching-script design can be done inside our own MCP tool server instead.
 

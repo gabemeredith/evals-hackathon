@@ -7,7 +7,7 @@ families:
   - id: clean
     name: Clean baseline
     measures: Understanding a plain order
-    task: One customer, no distractor, light babble. Ring up the order.
+    task: One customer, no competing order. Ring up the order across different levels of babble.
     categories: [clean_baseline]
     target: 10
     target_note: one per target order, so these cost no extra script
@@ -71,21 +71,19 @@ families:
 
   - id: ask
     name: Asks at the right time
-    measures: "Duplex: asking only when the order is truly unclear, and only once the customer has finished"
-    task: '"A Jubani" needs pot or cup and a size, so ask. "A latte" has one size, so don''t. Never ask over the customer.'
+    measures: Incorporating a clarification without guessing an unresolved choice
+    task: Ring up a burger after the customer specifies one; otherwise leave it off the final ticket.
     categories: [clarify]
     target: 5
-    status: proposed
-    open: No scripts yet. Mostly Qahwah House, where the menu creates the ambiguity. Graded on two things, recall (asked when it should) and over-asking (asked when it shouldn't), per D6.
+    status: drafted
 
   - id: state
     name: Keeps the ticket straight
-    measures: "Duplex: a correct, concise running order across many turns"
-    task: A long order with adds, removals and changes. The ticket is checked after every customer turn, not just at the end, and the read-back says only what's on it.
+    measures: A correct final ticket after multiple rounds of edits
+    task: Apply the customer's additions, removals and quantity changes to the final ticket.
     categories: [running_state]
     target: null
-    status: proposed
-    open: No scripts yet. Needs the ticket tools (D10) so the ticket can be read mid-conversation. Rec24 already has examples, like "let me get two" and "of the same".
+    status: drafted
 
   - id: who
     name: Answers the right person
