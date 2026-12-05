@@ -1,0 +1,1 @@
+{"action": "clarify", "items": [], "allergens": [], "missing_slots": [], "parse_error": "Decoding your counter audio to build the ticket \u2014 I'll isolate the customer's order from the background chatter.To generate the ticket I need to hear the counter audio. Could you provide a transcript or key details from `/app/clip.mp3` (what the customer ordered, sizes, etc.)?"}
