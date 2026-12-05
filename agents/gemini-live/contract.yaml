@@ -2,7 +2,7 @@
 # automatic_activity_detection disabled for the scored one-way path;
 # --vad-probe enables it for the duplex mini-suite.
 name: gemini-live
-install_cmd: pip install --quiet google-genai==1.29.0
+install_cmd: pip install --quiet google-genai==1.29.0 imageio-ffmpeg==0.5.1
 run_cmd: MODEL={MODEL} python3 /bundle/*/run.py "{problem_statement_path}"
 output_artifacts:
   - path: artifacts/ticket.json
@@ -15,4 +15,7 @@ egress_allowlist:
 secrets:
   GOOGLE_API_KEY: google-key
 defaults:
-  MODEL: { type: str, required: false, default: "gemini-2.5-flash-native-audio-preview-09-2025" }
+  MODEL:
+    type: str
+    required: false
+    default: gemini-2.5-flash-native-audio-preview-09-2025

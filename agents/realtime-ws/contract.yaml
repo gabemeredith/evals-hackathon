@@ -4,7 +4,7 @@
 # 6-clip duplex mini-suite (artifacts/vad_probe.json).
 # Select provider/model as kwargs: -k REALTIME_PROVIDER=xai -k MODEL=grok-voice-3.0
 name: realtime-ws
-install_cmd: pip install --quiet websocket-client==1.8.0
+install_cmd: pip install --quiet websocket-client==1.8.0 requests==2.32.3 imageio-ffmpeg==0.5.1
 run_cmd: REALTIME_PROVIDER={REALTIME_PROVIDER} MODEL={MODEL} python3 /bundle/*/run.py "{problem_statement_path}"
 output_artifacts:
   - path: artifacts/ticket.json
@@ -18,8 +18,13 @@ egress_allowlist:
   - api.elevenlabs.io
 secrets:
   OPENAI_API_KEY: openai-key
-  XAI_API_KEY: xai-key
   ELEVENLABS_API_KEY: elevenlabs-key
 defaults:
-  REALTIME_PROVIDER: { type: str, required: false, default: "openai" }
-  MODEL: { type: str, required: false, default: "gpt-realtime" }
+  REALTIME_PROVIDER:
+    type: str
+    required: false
+    default: openai
+  MODEL:
+    type: str
+    required: false
+    default: gpt-realtime

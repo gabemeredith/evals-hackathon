@@ -3,7 +3,7 @@
 # if it still makes attribution errors here, they're not acoustic.
 name: oracle-text
 install_cmd: pip install --quiet openai==1.82.0
-run_cmd: MODEL={MODEL} python3 /bundle/*/run.py "{problem_statement_path}"
+run_cmd: OPENAI_BASE_URL={OPENAI_BASE_URL} MODEL={MODEL} python3 /bundle/*/run.py "{problem_statement_path}"
 output_artifacts:
   - path: artifacts/ticket.json
     source: /logs/artifacts/ticket.json
@@ -11,6 +11,17 @@ install_egress: "*"
 egress_allowlist:
   - api.openai.com
 secrets:
-  OPENAI_API_KEY: openai-key
+  OPENAI_API_KEY: modal-model-key
 defaults:
-  MODEL: { type: str, required: false, default: "gpt-4o" }
+  OPENAI_BASE_URL:
+    type: str
+    required: false
+    default: https://gbm66--ep-counterops-flash-server.us-west.modal.direct/v1
+  MODEL:
+    type: str
+    required: false
+    default: deepseek-ai/DeepSeek-V4.1-Flash
+  MODEL:
+    type: str
+    required: false
+    default: deepseek-ai/DeepSeek-V4.1-Flash

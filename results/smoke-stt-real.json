@@ -1,0 +1,269 @@
+{
+    "benchmark_id": "ad58028f-22a4-4a1c-b447-7c6c1c5da7e3",
+    "benchmark_name": "counterops",
+    "started_at": "2026-12-05T19:48:36.862251",
+    "finished_at": "2026-12-05T19:49:40.593112",
+    "status": "FINISHED",
+    "benchmark_arguments": {
+        "contract": {
+            "name": "stt-pipeline",
+            "install_cmd": "pip install --quiet openai==1.82.0 requests==2.32.3",
+            "run_cmd": "OPENAI_BASE_URL={OPENAI_BASE_URL} MODEL={MODEL} SCRIBE_MODEL={SCRIBE_MODEL} python3 /bundle/*/run.py \"{problem_statement_path}\"",
+            "output_artifacts": [
+                {
+                    "path": "artifacts/ticket.json",
+                    "source": "/logs/artifacts/ticket.json"
+                }
+            ],
+            "egress_allowlist": [
+                "api.elevenlabs.io",
+                "api.openai.com",
+                "*.modal.run",
+                "*.modal.direct",
+                "huggingface.co",
+                "*.huggingface.co",
+                "*.hf.co"
+            ],
+            "install_egress": "*",
+            "allow_provider_tools": false,
+            "isolate_agent_uid": false,
+            "inference_settings_attested": true
+        },
+        "agent_attempts": [],
+        "concurrency": 5,
+        "task_ids": [
+            "rec24-b"
+        ],
+        "dataset": "real",
+        "dataset_version": {
+            "id": "counterops/real@1"
+        },
+        "sandbox_provider": "modal",
+        "sandbox_provider_secret_name": "valkyrie/tenants/e0ada9ff-0fc3-4578-b380-9ae3432a88b7/modal-credentials",
+        "environment": "aws",
+        "properties": {
+            "region": "us-east-1",
+            "s3_bucket": "valkyrie-629807611108-prod-8c0b2f141759b2b8",
+            "log_group": "/valkyrie/benchmarks-prod/tenants/e0ada9ff-0fc3-4578-b380-9ae3432a88b7",
+            "log_retention_days": 365
+        }
+    },
+    "final_evaluation": {
+        "id": "6c9460d8-cebc-47d5-a404-6e70587901b2",
+        "org_id": "e0ada9ff-0fc3-4578-b380-9ae3432a88b7",
+        "benchmark": "ad58028f-22a4-4a1c-b447-7c6c1c5da7e3",
+        "final_score": 0.0,
+        "properties": {
+            "total": 1,
+            "n_trials": 1,
+            "n_errors": 0,
+            "reward_stats": {
+                "exact_match": {
+                    "0.0": [
+                        "rec24-b"
+                    ]
+                },
+                "item_qty_match": {
+                    "0.0": [
+                        "rec24-b"
+                    ]
+                },
+                "modifier_f1": {
+                    "0.0": [
+                        "rec24-b"
+                    ]
+                },
+                "attribution_errors": {
+                    "0.0": [
+                        "rec24-b"
+                    ]
+                },
+                "bystander_errors": {
+                    "0.0": [
+                        "rec24-b"
+                    ]
+                },
+                "upsell_errors": {
+                    "0.0": [
+                        "rec24-b"
+                    ]
+                },
+                "ghost_rollback_errors": {
+                    "0.0": [
+                        "rec24-b"
+                    ]
+                },
+                "catastrophic_fail": {
+                    "0.0": [
+                        "rec24-b"
+                    ]
+                },
+                "reward": {
+                    "0.0": [
+                        "rec24-b"
+                    ]
+                },
+                "family/menu_question_then_order/reward": {
+                    "0.0": [
+                        "rec24-b"
+                    ]
+                },
+                "task/rec24-b/reward": {
+                    "0.0": [
+                        "rec24-b"
+                    ]
+                }
+            },
+            "metrics": [
+                {
+                    "exact_match": 0.0,
+                    "item_qty_match": 0.0,
+                    "modifier_f1": 0.0,
+                    "attribution_errors": 0.0,
+                    "bystander_errors": 0.0,
+                    "upsell_errors": 0.0,
+                    "ghost_rollback_errors": 0.0,
+                    "catastrophic_fail": 0.0,
+                    "reward": 0.0,
+                    "family/menu_question_then_order/reward": 0.0,
+                    "pass^1": 0.0
+                }
+            ],
+            "score_key": "reward",
+            "mean_reward": 0.0,
+            "scorer": {
+                "digest": "sha256:baf286d81696982f6e511b4b0cb6f8353b61ee3ebf6523754bd28666b3e3dc97",
+                "duration": 0.06422616199999709
+            }
+        }
+    },
+    "average_task_breakdown": {
+        "sandbox_build_duration": 0.41671284100002026,
+        "agent_run_duration": 1.986182647000021,
+        "evaluation_run_duration": 9.334128178000014,
+        "sandbox_run_duration": 25.075446271999994
+    },
+    "evaluation_results": {
+        "rec24-b": {
+            "task_id": "rec24-b",
+            "rewards": {
+                "exact_match": 0.0,
+                "item_qty_match": 0.0,
+                "modifier_f1": 0.0,
+                "attribution_errors": 0.0,
+                "bystander_errors": 0.0,
+                "upsell_errors": 0.0,
+                "ghost_rollback_errors": 0.0,
+                "catastrophic_fail": 0.0,
+                "reward": 0.0,
+                "family/menu_question_then_order/reward": 0.0,
+                "task/rec24-b/reward": 0.0
+            },
+            "verifier_result": {
+                "rewards": {
+                    "exact_match": 0.0,
+                    "item_qty_match": 0.0,
+                    "modifier_f1": 0.0,
+                    "attribution_errors": 0.0,
+                    "bystander_errors": 0.0,
+                    "upsell_errors": 0.0,
+                    "ghost_rollback_errors": 0.0,
+                    "catastrophic_fail": 0.0,
+                    "reward": 0.0,
+                    "family/menu_question_then_order/reward": 0.0,
+                    "task/rec24-b/reward": 0.0
+                },
+                "details": {
+                    "status": "success",
+                    "scores": {
+                        "exact_match": {
+                            "value": 0.0
+                        },
+                        "item_qty_match": {
+                            "value": 0.0
+                        },
+                        "modifier_f1": {
+                            "value": 0.0
+                        },
+                        "attribution_errors": {
+                            "value": 0.0
+                        },
+                        "bystander_errors": {
+                            "value": 0.0
+                        },
+                        "upsell_errors": {
+                            "value": 0.0
+                        },
+                        "ghost_rollback_errors": {
+                            "value": 0.0
+                        },
+                        "catastrophic_fail": {
+                            "value": 0.0
+                        },
+                        "reward": {
+                            "value": 0.0
+                        }
+                    },
+                    "metadata": {
+                        "missing": [
+                            "('double_smash', ('cheese', 'pickles', 'smpl_sauce'))",
+                            "('double_smash', ('cheese', 'pickles', 'smpl_sauce'))",
+                            "('fries', ())"
+                        ],
+                        "extra": [
+                            "('double_smash', ())",
+                            "('double_smash', ())"
+                        ],
+                        "forbidden_hits": {
+                            "bystander": [],
+                            "rejected_upsell": [],
+                            "rollback": []
+                        },
+                        "action": "clarify",
+                        "expected_action": "commit",
+                        "allergens": {
+                            "expected": [],
+                            "got": []
+                        },
+                        "family": "menu_question_then_order",
+                        "task_id": "rec24-b",
+                        "ticket": {
+                            "action": "clarify",
+                            "items": [
+                                {
+                                    "id": "double_smash",
+                                    "qty": 2,
+                                    "mods": []
+                                }
+                            ],
+                            "allergens": [],
+                            "missing_slots": [],
+                            "heard": "Can I take your order? What comes on the Double Smash? Onions, pickles, cheese, sauce. Perfect. Can we get two of those and the tumble fries? Sorry. No, it's okay. Thank you. Got an order for pickup. I got three orders. I got a-"
+                        }
+                    }
+                }
+            },
+            "metadata": {
+                "reward_source": "/logs/verifier/reward.json",
+                "verifier_exit_code": 0,
+                "verifier_output": "{\"exact_match\": 0.0, \"item_qty_match\": 0.0, \"modifier_f1\": 0.0, \"attribution_errors\": 0.0, \"bystander_errors\": 0.0, \"upsell_errors\": 0.0, \"ghost_rollback_errors\": 0.0, \"catastrophic_fail\": 0.0, \"reward\": 0.0, \"family/menu_question_then_order/reward\": 0.0, \"task/rec24-b/reward\": 0.0}\n",
+                "verifier_environment_mode": "separate"
+            },
+            "agent_caused_exit_reason": null,
+            "task_breakdown": {
+                "sandbox_build_duration": 0.41671284100002026,
+                "agent_run_duration": 1.986182647000021,
+                "sandbox_run_duration": 25.075446271999994,
+                "base_generation_allowance_seconds": 900.0,
+                "external_service_overhead_seconds": null,
+                "external_service_credit_revision": null,
+                "evaluation_run_duration": 9.334128178000014,
+                "accounting_id": null,
+                "cumulative_time_credit_cap_seconds": null,
+                "external_service_credit_applied_seconds": null,
+                "generation_elapsed_seconds": 1.9861852890000193
+            },
+            "attempts": 1
+        }
+    }
+}

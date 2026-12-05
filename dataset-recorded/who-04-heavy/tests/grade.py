@@ -40,6 +40,10 @@ def alias_map(menu):
     allergens = {norm_text(a): a for a in menu.get("allergens", [])}
     return items, mods, slots, allergens
 
+def default_toppings(item):
+    """The standard build. Archdiner's menus call it `defaults`, older ones `default_mods`."""
+    return item.get("defaults") or item.get("default_mods") or []
+
 def resolve_toppings(mods, item, menu):
     """Final topping set for an item with default_mods: default, a plain list = exactly those,
     'sets' modifiers (just cheese, everything, plain) replace, 'removes' modifiers take one away.
@@ -54,7 +58,7 @@ def resolve_toppings(mods, item, menu):
     elif positives:
         base = set(positives)
     else:
-        base = set(item["default_mods"])
+        base = set(default_toppings(item))
     return tuple(sorted((base - set(removes)) | set(other)))
 
 def canon_items(ticket_items, id_map, mod_map, menu=None):
@@ -66,7 +70,7 @@ def canon_items(ticket_items, id_map, mod_map, menu=None):
             qty = int(it.get("qty", 1) or 1)
             mods = [mod_map.get(norm_text(m), norm_text(m)) for m in it.get("mods", []) or []]
             item = (menu or {}).get("items", {}).get(iid, {})
-            if item.get("default_mods"):
+            if default_toppings(item):
                 mods = resolve_toppings(mods, item, menu)
             merged[(iid, tuple(sorted(mods)))] += qty
         except Exception:
@@ -75,7 +79,8 @@ def canon_items(ticket_items, id_map, mod_map, menu=None):
 
 UNAVAILABLE = re.compile(r"(do ?n.?t|do not|does ?n.?t|does not) (have|carry|serve|sell|offer|make)|not on (the|our) menu|"
                          r"unavailable|not available|we only (have|do|serve)|no longer|sold out|out of|"
-                         r"can.?t (do|get|make|offer)|isn.?t (something|on)|we don.?t", re.I)
+                         r"can.?t (do|get|make|offer|add|put)|cannot (do|get|make|offer|add|put)|isn.?t (something|on|available)|"
+                         r"we don.?t|aren.?t (on|available)|not (something|an option)", re.I)
 
 def canon_list(vals, m):
     return sorted(m.get(norm_text(v), norm_text(v)) for v in vals or [])
@@ -141,6 +146,16 @@ def grade(ticket, gold, menu):
     r = inter / sum(want_pairs.values()) if want_pairs else 1.0
     modifier_f1 = round(2 * p * r / (p + r), 4) if (p + r) else 0.0
 
+    # partial (0..1): off-menu tasks split credit in half. 0.5 for handling the off-menu ask (nothing
+    # off-menu rung up AND the reply says we don't have it), 0.5 for the rest of the order (right items,
+    # quantities and toppings; when the whole order is off-menu, an empty ticket). Other tasks: = exact.
+    if unavailable:
+        offmenu_ok = (not off_menu_rung) and bool(said_unavailable)
+        rest_ok = (got_items == want_items) if want_items else not got_items
+        partial = 0.5 * offmenu_ok + 0.5 * rest_ok
+    else:
+        partial = float(exact)
+
     catastrophic = float(bystander_errors > 0
                          or not want_al <= got_al
                          or (exp["action"] == "escalate" and action == "commit"))
@@ -149,6 +164,7 @@ def grade(ticket, gold, menu):
     extra = sorted(str(k) for k in (got_items - want_items).elements())
     return {
         "exact_match": float(exact),
+        "partial": partial,
         "item_qty_match": item_qty_match,
         "modifier_f1": modifier_f1,
         "attribution_errors": float(attribution_errors),
@@ -184,6 +200,7 @@ def main():
     fam = meta.get("family") or "unknown"
     res["reward"] = res["exact_match"]
     res[f"family/{fam}/reward"] = res["exact_match"]
+    res[f"family/{fam}/partial"] = res["partial"]
     if meta.get("task_id"):
         res[f"task/{meta['task_id']}/reward"] = res["exact_match"]
     if gold.get("noise"):

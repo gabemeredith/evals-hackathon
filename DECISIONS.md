@@ -98,3 +98,36 @@ Why:
 - A competent human cashier adds "and a coke for me" without asking when the friend is clearly standing with the customer and speaking to the cashier.
 - Requiring a question would make gold depend on how the customer answers. That forces a reactive simulated customer, which conflicts with fixed, pre-mixed audio (see area 1).
 - To keep gold unambiguous, every group script carries two cues: the customer says they're together ("we're together", "and whatever she wants"), and the friend addresses the cashier directly.
+
+## D11. mods = non-default changes only (LOCKED, 2026-12-05)
+
+`mods` in gold and in agent tickets records ONLY non-default changes:
+removals (`no_*`), additions (`extra_*`), or explicit choices (`just_cheese`,
+size/milk/roast picks). Items declare their standard build in `defaults`;
+standard toppings NEVER appear in mods. Rec24-b gold corrected accordingly —
+a customer saying "two of those" after hearing the standard build = `mods: []`.
+Rule lives in menus/*.json (`mods_rule`), all agent prompts, and Studio G4b.
+
+## D12. Venues: smpl_burger + qahwah (cafe) only
+
+menus/deli.json removed — no deli recordings or permission exist. Venue
+selectors in studio/splitter updated.
+
+## D13. Datasets: three published tiers (not competing)
+
+- `counterops/recorded` — baseline card suite (Gabe): ~29 cards × 3 noise levels
+- `counterops/real` — real organic orders (rec24+, ear-labeled)
+- `counterops/oracle` — transcript rung for the text upper bound
+Same schema + grader across all three; `task/<id>/reward` and
+`family/<f>/reward` keys flow through to rewards.jsonl.
+
+## D14. ElevenLabs harness semantics (VERIFIED 2026-12-05)
+
+- Pacing confound cleared: ASR mangle ("pickles cheese sauce" → "Iron pickled")
+  persists at 1× real-time — genuine ASR error, not a harness artifact.
+- ConvAI fires multiple tool calls across VAD segments; last call wins =
+  final ticket state.
+- Agents are created per-task via /convai/agents/create and always deleted
+  in a finally block — no quota leak across sweeps.
+- Default pacing PACE=1.0 real-time; silence_timeout_ms=8000 so mid-clip
+  pauses don't trigger premature turns.

@@ -108,6 +108,8 @@ def main():
         "reward": ScoreType(unit="pass", description="exact_match: action, items, qty, mods and allergens all match gold"),
         "exact_match": ScoreType(unit="pass", description="same as reward (primary)"),
         "item_qty_match": ScoreType(unit="pass", description="item ids and quantities match, ignoring modifiers"),
+        "answered": ScoreType(unit="pass", description="the model produced a ticket or a reply at all"),
+        "partial": ScoreType(unit="score", description="0..1. Off-menu tasks: 0.5 for refusing the off-menu ask + 0.5 for the rest of the order. Other tasks: = exact_match"),
         "modifier_f1": ScoreType(unit="f1", description="micro-F1 over (item, modifier) pairs"),
         "attribution_errors": ScoreType(unit="items", description="forbidden bystander/upsell items rung up"),
         "bystander_errors": ScoreType(unit="items", description="bystander-only items rung up"),

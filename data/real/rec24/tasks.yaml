@@ -37,7 +37,7 @@ tasks:
     expected:
       action: commit
       items:
-        - { id: double_smash, qty: 2, mods: [pickles, cheese, smpl_sauce] }
+        - { id: double_smash, qty: 2, mods: [] }
         - { id: fries, qty: 1, mods: [] }
       allergens: []
       missing_slots: []

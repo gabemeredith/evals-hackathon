@@ -11,6 +11,14 @@
     "unit": "pass",
     "description": "item ids and quantities match, ignoring modifiers"
   },
+  "answered": {
+    "unit": "pass",
+    "description": "the model produced a ticket or a reply at all"
+  },
+  "partial": {
+    "unit": "score",
+    "description": "0..1. Off-menu tasks: 0.5 for refusing the off-menu ask + 0.5 for the rest of the order. Other tasks: = exact_match"
+  },
   "modifier_f1": {
     "unit": "f1",
     "description": "micro-F1 over (item, modifier) pairs"

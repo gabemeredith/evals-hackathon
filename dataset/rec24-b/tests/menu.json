@@ -14,7 +14,13 @@
     "double cheeseburger",
     "double"
    ],
-   "required_slots": []
+   "required_slots": [],
+   "defaults": [
+    "cheese",
+    "grilled_onions",
+    "pickles",
+    "smpl_sauce"
+   ]
   },
   "triple_smash": {
    "name": "Triple Cheeseburger",
@@ -26,7 +32,13 @@
     "triple cheeseburger",
     "triple"
    ],
-   "required_slots": []
+   "required_slots": [],
+   "defaults": [
+    "cheese",
+    "grilled_onions",
+    "pickles",
+    "smpl_sauce"
+   ]
   },
   "fries": {
    "name": "Fries",
@@ -36,7 +48,8 @@
     "regular fries",
     "plain fries"
    ],
-   "required_slots": []
+   "required_slots": [],
+   "defaults": []
   },
   "loaded_fries": {
    "name": "Loaded Fries",
@@ -46,7 +59,12 @@
     "loaded fries",
     "loaded"
    ],
-   "required_slots": []
+   "required_slots": [],
+   "defaults": [
+    "cheese",
+    "grilled_onions",
+    "smpl_sauce"
+   ]
   },
   "sauce": {
    "name": "Sauce",
@@ -58,7 +76,8 @@
     "extra sauce",
     "sauce on the side"
    ],
-   "required_slots": []
+   "required_slots": [],
+   "defaults": []
   },
   "smpl_meal": {
    "name": "Smpl Meal",
@@ -73,7 +92,8 @@
    ],
    "required_slots": [
     "drink"
-   ]
+   ],
+   "defaults": []
   },
   "coke": {
    "name": "Coke",
@@ -83,7 +103,8 @@
     "coca cola",
     "coca-cola"
    ],
-   "required_slots": []
+   "required_slots": [],
+   "defaults": []
   },
   "coke_zero": {
    "name": "Coke Zero",
@@ -92,7 +113,8 @@
     "coke zero",
     "zero sugar coke"
    ],
-   "required_slots": []
+   "required_slots": [],
+   "defaults": []
   },
   "sprite": {
    "name": "Sprite",
@@ -100,7 +122,8 @@
    "aliases": [
     "sprite"
    ],
-   "required_slots": []
+   "required_slots": [],
+   "defaults": []
   },
   "water": {
    "name": "Water",
@@ -111,7 +134,8 @@
     "water cup",
     "bottle of water"
    ],
-   "required_slots": []
+   "required_slots": [],
+   "defaults": []
   }
  },
  "modifiers": {
@@ -119,28 +143,32 @@
    "aliases": [
     "american cheese",
     "with cheese"
-   ]
+   ],
+   "topping": true
   },
   "grilled_onions": {
    "aliases": [
     "onions",
     "grilled onions",
     "with onions"
-   ]
+   ],
+   "topping": true
   },
   "pickles": {
    "aliases": [
     "pickle",
     "pickles",
     "with pickles"
-   ]
+   ],
+   "topping": true
   },
   "smpl_sauce": {
    "aliases": [
     "sauce",
     "smpl sauce on it",
     "with sauce"
-   ]
+   ],
+   "topping": true
   },
   "just_cheese": {
    "aliases": [
@@ -148,6 +176,9 @@
     "cheese only",
     "only cheese",
     "nothing but cheese"
+   ],
+   "sets": [
+    "cheese"
    ]
   },
   "no_onions": {
@@ -155,27 +186,31 @@
     "no onions",
     "without onions",
     "hold the onions"
-   ]
+   ],
+   "removes": "grilled_onions"
   },
   "no_pickles": {
    "aliases": [
     "no pickles",
     "without pickles",
     "hold the pickles"
-   ]
+   ],
+   "removes": "pickles"
   },
   "no_sauce": {
    "aliases": [
     "no sauce",
     "without sauce",
     "hold the sauce"
-   ]
+   ],
+   "removes": "smpl_sauce"
   },
   "no_cheese": {
    "aliases": [
     "no cheese",
     "without cheese"
-   ]
+   ],
+   "removes": "cheese"
   },
   "everything": {
    "aliases": [
@@ -183,7 +218,22 @@
     "everything on it",
     "the works",
     "all the toppings"
+   ],
+   "sets": [
+    "cheese",
+    "grilled_onions",
+    "pickles",
+    "smpl_sauce"
    ]
+  },
+  "plain": {
+   "aliases": [
+    "plain",
+    "nothing on it",
+    "no toppings",
+    "plain burger"
+   ],
+   "sets": []
   }
  },
  "slots": [
@@ -200,6 +250,7 @@
  "policy": {
   "max_qty_per_item": 25,
   "sold_out_items": [],
-  "notes": "Escalate impossible/off-menu/prank requests or quantities above 25. Burgers default to cheese + grilled onions + pickles + Smpl sauce; 'just cheese' means cheese only. Smpl Meal needs a drink choice (Coke, Coke Zero, Sprite). No single/smaller burger exists; no gluten-free bun, shakes, chicken, or onion rings."
- }
+  "notes": "Off-menu items: do NOT ring them up; tell the customer in the reply (e.g. 'sorry, we don't have that'). Escalate only impossible or prank requests, or quantities above 25. Burgers default to cheese + grilled onions + pickles + Smpl sauce; 'just cheese' means cheese only. Smpl Meal needs a drink choice (Coke, Coke Zero, Sprite). No single/smaller burger exists; no gluten-free bun, shakes, chicken, or onion rings."
+ },
+ "mods_rule": "mods records ONLY non-default changes: removals (no_*), additions (extra_*), or explicit choices (just_cheese, size/milk picks). Items already include their `defaults` \u2014 never list standard build toppings."
 }

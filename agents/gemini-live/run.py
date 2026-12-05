@@ -9,8 +9,28 @@ DRY_RUN=1 decodes the clip without connecting.
 """
 import asyncio, base64, json, os, pathlib, subprocess, sys, time
 
-CLIP, MENU = pathlib.Path("/app/clip.mp3"), pathlib.Path("/app/menu.json")
-OUT = pathlib.Path("/logs/artifacts")
+def _ffmpeg():
+    import shutil
+    cands = []
+    try:
+        import imageio_ffmpeg
+        cands.append(imageio_ffmpeg.get_ffmpeg_exe())
+    except Exception:
+        pass
+    cands.append(shutil.which("ffmpeg") or "ffmpeg")
+    for c in cands:
+        try:
+            subprocess.run([c, "-v", "error", "-version"],
+                           check=True, capture_output=True)
+            return c
+        except Exception:
+            continue
+    return cands[-1]
+FFMPEG=_ffmpeg()
+
+CLIP = pathlib.Path(os.environ.get("CLIP", "/app/clip.mp3"))
+MENU = pathlib.Path(os.environ.get("MENU", "/app/menu.json"))
+OUT = pathlib.Path(os.environ.get("OUT", "/logs/artifacts"))
 
 INSTRUCTIONS = """You are the order-taking voice agent at a food counter. The venue menu
 is below. You hear everything at the counter — some voices are NOT the customer
@@ -20,6 +40,9 @@ ordering with them) goes on the ticket.
 When the order is complete and unambiguous, call submit_order.
 If a required slot is unanswered or intent is unclear, call ask_clarification.
 For impossible, off-menu, or prank requests (see policy), call escalate_to_manager.
+"mods" in submit_order lists ONLY non-default changes (removals, additions,
+explicit choices). Items already include their menu "defaults" — never list
+standard build toppings as mods.
 Call exactly one tool, exactly once, after the customer finishes.
 
 MENU:
@@ -57,7 +80,7 @@ def tool_to_ticket(name, args):
             "reason": args.get("reason", "")}
 
 def pcm16_24k(path):
-    return subprocess.run(["ffmpeg", "-v", "error", "-i", str(path),
+    return subprocess.run([FFMPEG, "-v", "error", "-i", str(path),
                            "-f", "s16le", "-ac", "1", "-ar", "24000", "-"],
                           check=True, capture_output=True).stdout
 
@@ -77,13 +100,18 @@ async def run(pcm, model, vad_probe):
     async with client.aio.live.connect(model=model, config=config) as session:
         CHUNK = 4800  # 100ms @ 24kHz
         sent_ms = 0.0
+        if not vad_probe:
+            await session.send_realtime_input(activity_start=types.ActivityStart())
         for off in range(0, len(pcm), CHUNK):
             await session.send_realtime_input(
                 audio=types.Blob(data=pcm[off:off + CHUNK], mime_type="audio/pcm;rate=24000"))
             sent_ms = off / 48
             if vad_probe:
                 await asyncio.sleep(CHUNK / 48000)
-        await session.send_realtime_input(audio_stream_end=True)
+        if vad_probe:
+            await session.send_realtime_input(audio_stream_end=True)
+        else:
+            await session.send_realtime_input(activity_end=types.ActivityEnd())
         deadline = time.time() + 90
         async for msg in session.receive():
             if vad_probe:
@@ -116,8 +144,8 @@ def main():
         ticket = {"action": "", "items": [], "allergens": [], "missing_slots": [],
                   "error": "no tool call received"}
     (OUT / "ticket.json").write_text(json.dumps(ticket))
-    if vad_probe:
-        (OUT / "vad_probe.json").write_text(json.dumps({"events": events}, indent=1))
+    (OUT / "vad_probe.json").write_text(json.dumps(
+        {"vad_probe": vad_probe, "events": events}, indent=1))
     print(json.dumps(ticket), file=sys.stderr)
 
 if __name__ == "__main__":

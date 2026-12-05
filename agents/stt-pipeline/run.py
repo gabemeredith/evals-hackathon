@@ -13,8 +13,9 @@ Env:
 """
 import json, os, pathlib, sys, time
 
-CLIP, MENU = pathlib.Path("/app/clip.mp3"), pathlib.Path("/app/menu.json")
-OUT = pathlib.Path("/logs/artifacts/ticket.json")
+CLIP = pathlib.Path(os.environ.get("CLIP", "/app/clip.mp3"))
+MENU = pathlib.Path(os.environ.get("MENU", "/app/menu.json"))
+OUT = pathlib.Path(os.environ.get("OUT", "/logs/artifacts/ticket.json"))
 
 PROMPT = """You are the order-ticket system at a food counter. Below is a speech-to-text
 transcript of the audio at the counter. It may include people who are not the customer
@@ -34,6 +35,10 @@ Decide the outcome and reply with ONLY JSON, exactly these keys:
 - "commit"   when the order is complete and unambiguous.
 - "clarify"  when a required slot is unanswered or intent is genuinely unclear.
 - "escalate" for impossible, off-menu, or prank requests (see policy).
+"mods" lists ONLY non-default changes (removals like no_onions, additions like
+extra_*, or explicit choices like just_cheese / size / milk picks). Items already
+include their "defaults" — never list standard build toppings as mods.
+
 Only ring up what the customer (and anyone ordering with them) actually ordered.
 """
 
