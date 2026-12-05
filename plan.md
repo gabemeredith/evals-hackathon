@@ -34,7 +34,7 @@ Venues: mostly SMPL Burger (it matches the noise), plus Qahwah House for drinks 
 ## 3. Recording (the website)
 
 ```
-python3 recorder/server.py      # then open http://localhost:8765 in Chrome
+uv run --with pyyaml --with numpy --with faster-whisper==1.1.1 recorder/server.py   # then open http://localhost:8777 in Chrome
 ```
 - Pick who's speaking (Gabe, Teammate 2, Teammate 3; double-click to rename).
 - Each card shows its lines. Press **Space** to start and stop recording the highlighted line. Read it **word for word**.

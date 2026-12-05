@@ -14,3 +14,6 @@ results-*.json
 
 # recorder: raw browser takes (the .wav next to each is kept)
 data/recorded/**/*.webm
+
+# Run-button scratch builds and downloads
+data/runs/

@@ -55,13 +55,23 @@
   .warn { background:#fff7ed; border:1px solid #fed7aa; color:#9a3412; border-radius:8px; padding:8px 12px; font-size:13px; margin:10px 0; }
   .nz { display:grid; grid-template-columns: 170px 260px 1fr auto; gap:14px; align-items:center; padding:12px 0; border-top:1px solid var(--line); font-size:13px; }
   .nz .ctx { color:var(--mute); }
+  .q { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:14px; }
+  .q h4 { margin:0 0 6px; font-size:15px; } .q .sub { color:var(--mute); font-size:13px; }
+  .take { display:grid; grid-template-columns: 70px 1fr 70px 240px; gap:10px; align-items:center; font-size:13px; padding:6px 0; border-top:1px dashed var(--line); }
+  .match { font-weight:600; font-variant-numeric: tabular-nums; } .match.lo { color:var(--bad) } .match.hi { color:var(--ok) }
+  .checks label { margin-right:14px; font-size:13px; white-space:nowrap; }
+  pre { background:#0f172a; color:#e2e8f0; padding:12px; border-radius:8px; overflow:auto; font-size:12px; max-height:420px; }
+  table.ov { border-collapse:collapse; width:100%; font-size:13px; } table.ov td, table.ov th { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  table.ov tr.click { cursor:pointer; } table.ov tr.click:hover { background:#f6f5f0; }
+  section.view.wide { max-width:1200px; }
+  select { font:inherit; padding:5px 8px; border:1px solid var(--line); border-radius:6px; }
   kbd { font: 11px ui-monospace, monospace; border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; padding:1px 5px; background:#fff; }
 </style>
 </head>
 <body>
 <header>
   <h1>CounterOps recorder</h1>
-  <div class="tabs"><button id="tRec" class="on">Record</button><button id="tNoise">Noise check</button></div>
+  <div class="tabs"><button data-tab="rec" class="on">Record</button><button data-tab="quality">Quality</button><button data-tab="noise">Noise check</button><button data-tab="overview">Overview</button><button data-tab="run">Run</button></div>
   <div class="who">Speaking now: <span id="who"></span></div>
 </header>
 <main>
@@ -78,7 +88,7 @@ const bust = () => "?t=" + Date.now();
 
 async function load() {
   const r = await (await fetch("/api/state")).json();
-  Object.assign(S, { cards: r.cards, families: r.families, verdicts: r.verdicts, noise: r.noise });
+  Object.assign(S, { cards: r.cards, families: r.families, verdicts: r.verdicts, noise: r.noise, agents: r.agents, jobs: r.jobs });
   if (!S.cur) S.cur = (S.cards.find(c => Object.keys(c.takes).length < c.lines.length) || S.cards[0]).id;
   render();
 }
@@ -97,6 +107,7 @@ function renderWho() {
 
 function renderNav() {
   const nav = document.getElementById("nav"); nav.innerHTML = "";
+  if (S.tab !== "rec" && S.tab !== "noise") { nav.append($(`<div style="padding:16px" class="hint">${S.cards.length} cards · ${S.cards.filter(c=>c.mixed).length} mixed</div>`)); return; }
   if (S.tab === "noise") {
     const ok = S.noise.filter(n => n.approved === true).length, bad = S.noise.filter(n => n.approved === false).length;
     nav.append($(`<div style="padding:16px" class="hint">${S.noise.length} noise beds<br>${ok} approved · ${bad} rejected · ${S.noise.length - ok - bad} not checked</div>`));
@@ -131,7 +142,7 @@ function renderCard() {
     const row = $(`<div class="ln ${i === S.sel ? "sel" : ""}">
       <div class="role ${ln.role}">${esc(ln.role)}</div>
       <div><div class="txt">${esc(ln.text)}</div><div class="timing">${timing}</div>
-        ${t ? `<div class="took">recorded by <b>${esc(t.speaker)}</b> · ${esc(t.at)}</div>` : ""}</div>
+        ${t ? `<div class="took">recorded by <b>${esc(t.speaker)}</b> · ${esc(t.at)} · ${t.match == null ? "checking words…" : `heard ${Math.round(t.match*100)}% of the script: “${esc(t.heard)}”`}</div>` : ""}</div>
       <div style="text-align:right"><button class="rec">${t ? "Re-record" : "Record"}</button>
         ${t ? `<div><audio controls src="/data/recorded/${c.id}/line${i}.wav${bust()}"></audio></div>` : ""}</div></div>`);
     row.onclick = (e) => { if (e.target.tagName !== "AUDIO") { S.sel = i; document.querySelectorAll(".ln").forEach((r, j) => r.classList.toggle("sel", j === i)); } };
@@ -177,7 +188,8 @@ function renderNoise() {
   S.noise.forEach(n => {
     const r = $(`<div class="nz"><div><b>${fmt(n.start)}–${fmt(n.end)}</b><br><span class="ctx">${n.seconds}s of tape</span></div>
       <audio controls preload="none" src="/data/noise/${n.file}"></audio>
-      <div class="ctx">just before: “…${esc(n.heard_before)}”<br>just after: “${esc(n.heard_after)}…”</div>
+      <div class="ctx">just before: “…${esc(n.heard_before)}”<br>just after: “${esc(n.heard_after)}…”
+        ${n.warning ? `<div style="color:#9a3412;margin-top:4px">⚠ ${esc(n.warning)}</div>` : ""}</div>
       <div class="vote"><button class="yes ${n.approved === true ? "on" : ""}">clean</button> <button class="no ${n.approved === false ? "on" : ""}">has speech</button></div></div>`);
     const send = async (approved) => { await fetch(`/api/noise?file=${n.file}`, { method: "POST", body: JSON.stringify({ approved }) }); await load(); };
     r.querySelector(".yes").onclick = () => send(true);
@@ -205,14 +217,117 @@ async function toggleRec() {
 }
 
 function render() {
-  document.getElementById("tRec").classList.toggle("on", S.tab === "rec");
-  document.getElementById("tNoise").classList.toggle("on", S.tab === "noise");
-  renderWho(); renderNav(); S.tab === "rec" ? renderCard() : renderNoise();
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === S.tab));
+  document.getElementById("view").classList.toggle("wide", ["overview","run","quality"].includes(S.tab));
+  renderWho(); renderNav();
+  ({ rec: renderCard, noise: renderNoise, quality: renderQuality, overview: renderOverview, run: renderRun })[S.tab]();
 }
-document.getElementById("tRec").onclick = () => { S.tab = "rec"; render(); };
-document.getElementById("tNoise").onclick = () => { S.tab = "noise"; render(); };
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { S.tab = b.dataset.tab; render(); });
+
+// ---------- Quality: listen to every clip and sign off ----------
+const CHECKS = [["words","every line said as written"],["voices","right person on each role"],["timing","overlap / gaps sound natural"],["noise","no stray order in the noise"],["level","noise level sounds right"]];
+function renderQuality() {
+  const v = document.getElementById("view"); v.innerHTML = "";
+  const mixed = S.cards.filter(c => c.mixed);
+  const done = mixed.filter(c => ["quiet","medium","heavy"].every(l => (S.verdicts[c.id] || {})[l]));
+  v.append($(`<h2>Data quality</h2>`));
+  v.append($(`<div class="measures">${mixed.length} cards mixed · ${done.length} fully judged · ${S.cards.length - mixed.length} not mixed yet. Listen to every version, tick what's true, and call it. Only versions marked <b>good enough</b> become eval tasks. A low word match means Whisper heard something different from the script; re-listen to that line.</div>`));
+  if (!mixed.length) { v.append($(`<div class="warn">Nothing mixed yet. Record a card on the Record tab and press "Mix 3 versions".</div>`)); return; }
+  const filter = $(`<label class="hint"><input type="checkbox" ${S.qTodo ? "checked" : ""}> only show cards that still need a verdict</label>`);
+  filter.querySelector("input").onchange = (e) => { S.qTodo = e.target.checked; renderQuality(); };
+  v.append(filter);
+  for (const c of mixed) {
+    if (S.qTodo && done.includes(c)) continue;
+    const box = $(`<div class="q"><h4>${esc(c.id)} <span class="sub">· ${esc(S.families[c.family].name)} · gold: ${esc(c.gold.join(" · ") || "nothing")} · forbidden: ${esc((c.forbidden||[]).join(" · ") || "none")}</span></h4></div>`);
+    c.lines.forEach((ln, i) => {
+      const t = c.takes[i] || {}, m = t.match;
+      box.append($(`<div class="take"><span class="role ${ln.role}">${esc(ln.role)}</span>
+        <span><b>script:</b> ${esc(ln.text)}<br><b>heard:</b> ${esc(t.heard ?? "checking…")} <span class="hint">(${esc(t.speaker)})</span></span>
+        <span class="match ${m == null ? "" : m < 0.8 ? "lo" : "hi"}">${m == null ? "…" : Math.round(m*100) + "%"}</span>
+        <audio controls preload="none" src="/data/recorded/${c.id}/line${i}.wav${bust()}"></audio></div>`));
+    });
+    for (const lvl of ["quiet","medium","heavy"]) {
+      const vd = (S.verdicts[c.id] || {})[lvl] || {}, ck = vd.checks || {};
+      const r = $(`<div class="lv"><div><div class="name">${lvl}</div></div>
+        <audio controls preload="none" src="/data/clips/${c.id}/${lvl}.wav${bust()}"></audio>
+        <div class="vote"><button class="yes ${vd.ok === true ? "on" : ""}">good enough</button> <button class="no ${vd.ok === false ? "on" : ""}">not good</button></div>
+        <div><div class="checks">${CHECKS.map(([k, l]) => `<label><input type="checkbox" data-k="${k}" ${ck[k] ? "checked" : ""}> ${l}</label>`).join("")}</div>
+        <input class="note" placeholder="note" value="${esc(vd.note || "")}"></div></div>`);
+      const send = async (ok) => {
+        const checks = {}; r.querySelectorAll("[data-k]").forEach(x => checks[x.dataset.k] = x.checked);
+        await fetch(`/api/verdict?card=${c.id}&level=${lvl}`, { method: "POST", body: JSON.stringify({ ok, checks, note: r.querySelector(".note").value }) });
+        await load();
+      };
+      r.querySelector(".yes").onclick = () => send(true);
+      r.querySelector(".no").onclick = () => send(false);
+      box.append(r);
+    }
+    v.append(box);
+  }
+}
+
+// ---------- Overview: every scenario and its JSON ----------
+function renderOverview() {
+  const v = document.getElementById("view"); v.innerHTML = "";
+  v.append($(`<h2>Overview</h2>`));
+  const counts = Object.keys(S.families).map(f => `${S.families[f].name}: ${S.cards.filter(c => c.family === f).length}`).join(" · ");
+  v.append($(`<div class="measures">${S.cards.length} cards · ${counts}. Click a row to see its JSON: the card, the gold the grader uses, and the mix details once mixed.</div>`));
+  const t = $(`<table class="ov"><tr><th>Card</th><th>Family</th><th>Venue</th><th>Lines</th><th>Gold</th><th>Forbidden</th><th>Status</th></tr></table>`);
+  for (const c of S.cards) {
+    const n = Object.keys(c.takes).length, vd = S.verdicts[c.id] || {};
+    const good = ["quiet","medium","heavy"].filter(l => vd[l]?.ok === true).length;
+    const tr = $(`<tr class="click"><td><b>${esc(c.id)}</b></td><td>${esc(S.families[c.family].name)}</td><td>${esc(c.venue)}</td>
+      <td>${c.lines.map(l => `<span class="role ${l.role}">${esc(l.role)}</span> ${esc(l.text)}`).join("<br>")}</td>
+      <td>${esc(c.gold.join(" · ") || "—")}</td><td>${esc((c.forbidden||[]).join(" · ") || "—")}</td>
+      <td>${n}/${c.lines.length} recorded<br>${c.mixed ? "mixed" : "not mixed"}<br>${good}/3 good</td></tr>`);
+    tr.onclick = async () => {
+      if (tr.nextSibling?.classList?.contains("json")) { tr.nextSibling.remove(); return; }
+      const { takes, mixed, ...card } = c;
+      let meta = null; if (c.mixed) meta = await (await fetch(`/data/clips/${c.id}/meta.json${bust()}`)).json();
+      const row = $(`<tr class="json"><td colspan="7"><pre>${esc(JSON.stringify({ card, takes, verdicts: S.verdicts[c.id] || null, mix: meta }, null, 2))}</pre></td></tr>`);
+      tr.after(row);
+    };
+    t.append(tr);
+  }
+  v.append(t);
+}
+
+// ---------- Run: one clip on Modal via Valkyrie ----------
+function renderRun() {
+  const v = document.getElementById("view"); v.innerHTML = "";
+  v.append($(`<h2>Run a scenario on Modal</h2>`));
+  v.append($(`<div class="measures">Builds one task from a mixed clip, pushes it to Valkyrie as <code>counterops/scratch</code>, runs the agent in a Modal sandbox, and shows the ticket and the grade. Takes a few minutes. This is the only thing on the site that sends audio off your machine.</div>`));
+  const mixed = S.cards.filter(c => c.mixed);
+  if (!mixed.length) { v.append($(`<div class="warn">Mix at least one card first.</div>`)); }
+  const form = $(`<div class="mixbar">
+    <select id="rCard">${mixed.map(c => `<option>${c.id}</option>`).join("")}</select>
+    <select id="rLvl"><option>quiet</option><option>medium</option><option>heavy</option></select>
+    <select id="rAgent">${Object.entries(S.agents).map(([k, d]) => `<option value="${k}">${k}: ${esc(d)}</option>`).join("")}</select>
+    <button class="btn" ${mixed.length ? "" : "disabled"}>Run on Modal</button></div>`);
+  form.querySelector("button").onclick = async () => {
+    const r = await (await fetch(`/api/run?card=${rCard.value}&level=${rLvl.value}&agent=${encodeURIComponent(rAgent.value)}`, { method: "POST" })).json();
+    if (!r.ok) return alertBox(r.error);
+    await load(); pollJobs();
+  };
+  v.append(form);
+  const jobs = Object.values(S.jobs).reverse();
+  for (const j of jobs) {
+    const res = j.result || {};
+    v.append($(`<div class="q"><h4>${esc(j.card)} · ${esc(j.level)} · ${esc(j.agent)} <span class="sub">· started ${esc(j.started)} · <b>${esc(j.status)}</b>${j.run_id ? ` · run ${esc(j.run_id)}` : ""}</span></h4>
+      <pre>${esc(j.log.join("\n"))}</pre>
+      ${j.result ? `<div class="sub">reward</div><pre>${esc(JSON.stringify(res.reward, null, 2))}</pre>
+        <div class="sub">ticket the agent wrote</div><pre>${esc(JSON.stringify(res.ticket, null, 2))}</pre>
+        <div class="sub">grader details</div><pre>${esc(JSON.stringify(res.details, null, 2))}</pre>` : ""}</div>`));
+  }
+}
+let _poll = null;
+function pollJobs() {
+  clearTimeout(_poll);
+  if (!Object.values(S.jobs).some(j => j.status === "running")) return;
+  _poll = setTimeout(async () => { await load(); pollJobs(); }, 4000);
+}
 document.addEventListener("keydown", (e) => {
-  if (S.tab !== "rec" || e.target.tagName === "INPUT") return;
+  if (S.tab !== "rec" || ["INPUT","SELECT"].includes(e.target.tagName)) return;
   const c = S.cards.find(x => x.id === S.cur);
   if (e.code === "Space") { e.preventDefault(); toggleRec(); }
   if (e.code === "ArrowDown" && !S.rec) { e.preventDefault(); S.sel = Math.min(S.sel + 1, c.lines.length - 1); renderCard(); }

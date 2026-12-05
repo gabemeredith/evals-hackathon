@@ -61,6 +61,8 @@ reward = 1.0 if not missing and not extra else 0.0
 cat = gold["family"]
 rewards = {"reward": reward, "attribution_errors": float(len(attr)),
            f"family/{cat}/reward": reward}
+if gold.get("noise"):
+    rewards[f"noise/{gold['noise']}/reward"] = reward
 meta.update({"missing": missing, "extra": extra, "attribution_errors": attr,
              "ticket": ticket, "family": cat})
 details = {"status": status, "scores": {"reward": {"value": reward}, "attribution_errors": {"value": float(len(attr))}},

@@ -1,16 +1,17 @@
 # STT pipeline agent (system 5 in DECISIONS D9): faster-whisper -> OpenAI-compatible text model.
-# FILL IN after Part A step 5: OPENAI_BASE_URL and MODEL in run_cmd, from the Modal request example.
+# Model: Modal shared endpoint counterops-flash (ep-iydSHASeACcTNwTBi9RUNU), created 2026-12-05, live.
 # Verified 2026-12-05 (run 9c13791b, dry run on Modal): run_cmd needs {problem_statement_path} and a
 # full path to run.py (it does not run from this folder); output_artifacts must be relative + source.
 name: stt-pipeline
 install_cmd: pip install --quiet faster-whisper==1.1.1 av==13.1.0 openai==1.82.0 requests==2.32.3
-run_cmd: OPENAI_BASE_URL=FILL_ME_MODAL_SERVICE_URL/v1 MODEL=FILL_ME_MODEL_NAME python3 /bundle/*/run.py "{problem_statement_path}"
+run_cmd: OPENAI_BASE_URL=https://gbm66--ep-counterops-flash-server.us-west.modal.direct/v1 MODEL=deepseek-ai/DeepSeek-V4.1-Flash python3 /bundle/*/run.py "{problem_statement_path}"
 output_artifacts:
   - path: artifacts/ticket.json
     source: /logs/artifacts/ticket.json
 install_egress: "*"
 egress_allowlist:
   - "*.modal.run"
+  - "*.modal.direct"
   - huggingface.co
   - "*.huggingface.co"
   - "*.hf.co"
