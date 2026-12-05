@@ -9,7 +9,8 @@ New contract (2026-12-05 blueprint):
   metric.py   = scenarios/metric.py (pass@1, pass^k, --compare McNemar)
   Unconfirmed tasks (gold_confirmed != true) are SKIPPED with a warning.
   --oracle    builds ./dataset-oracle/ instead, adding environment/transcript.txt
-              for the agents/oracle-text rung (only where tasks.yaml has one).
+              from data/real/<rec>/transcripts/<id>.txt. Transcripts NEVER live
+              in tasks.yaml and NEVER ship in the audio dataset (dataset/).
 
 Run with the Valkyrie CLI's Python (it has the SDK):
     ~/.local/share/uv/tools/valkyrie-cli/bin/python scenarios/build_dataset.py [--oracle]
@@ -71,8 +72,15 @@ def main():
                       "reply": "oracle"}
             env = {"clip.mp3": to_mp3(rec / s["clip"]),
                    "menu.json": json.dumps(menus[venue], indent=1)}
-            if ORACLE and s.get("transcript"):
-                env["transcript.txt"] = s["transcript"]
+            if "transcript" in s:
+                sys.exit(f"{s['id']}: transcript field in tasks.yaml is FORBIDDEN "
+                         f"(transcripts live in {rec.name}/transcripts/ only)")
+            if ORACLE:
+                tf = rec / "transcripts" / f"{s['id']}.txt"
+                if tf.exists():
+                    env["transcript.txt"] = tf.read_text().strip()
+                else:
+                    print(f"WARN {s['id']}: no transcript; oracle task gets audio only")
             tasks.append(HarborTask(
                 task_id=s["id"], name=f"{ORG}/{s['id']}", instruction=INSTRUCTION,
                 category=s["family"], tags=s.get("tags", []),
