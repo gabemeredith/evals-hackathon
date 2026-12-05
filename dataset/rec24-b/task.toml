@@ -1,0 +1,30 @@
+schema_version = "1.3"
+
+[task]
+name = "put-the-evals-in-the-bag/rec24-b"
+
+[metadata]
+tests = "Customer asks what comes on the double smash before ordering. A menu question is not an order."
+gold_confirmed = true
+category = "menu_question_then_order"
+tags = ["menu_question", "cashier_on_tape"]
+
+[metadata.audio_conditions]
+source = "real"
+recording = "rec24"
+clip = "clips/b_0305-0400_double_smash_2x_fries.wav"
+
+[metadata.valkyrie]
+verifier_result_file = "details.json"
+
+[agent]
+timeout_sec = 900.0
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 120.0
+
+[verifier.environment]
+cpus = 1.0
+memory_mb = 1024
+storage_mb = 1024

@@ -108,13 +108,17 @@ Regenerate scripts and the family table with:
 ```
 
 The seed-42 output is checked in as `scenarios/generated.yaml`, alongside the
-authoritative hand-written `scenarios/scenarios.yaml`. The builder skips scripts
-without MP3s and prints how many were skipped. It uses the Valkyrie SDK if
+authoritative hand-written `scenarios/scenarios.yaml`. The default build uses
+the two consented Rec24 tasks in `data/real/rec24/tasks.yaml`, preserving each
+task's gold-confirmation status. It preserves the checked-in MP3s and converts
+the WAV cuts only if the packaged MP3s are missing. An explicit synthetic build skips scripts without
+MP3s and prints how many were skipped. Both modes use the Valkyrie SDK if
 installed, otherwise a plain-file Harbor writer. A hosted upload/check still
 needs the Valkyrie CLI. The pytest suite needs `pytest` and `PyYAML`; ffmpeg is
 needed for the holdout test.
 
-To sample generated audio on Linux, install `espeak-ng` and `ffmpeg` and use
+Only render new synthetic audio with Gabe's approval. To sample approved
+generated audio on Linux, install `espeak-ng` and `ffmpeg` and use
 a scratch directory so neither bulk audio nor temporary tasks end up in Git:
 
 ```sh

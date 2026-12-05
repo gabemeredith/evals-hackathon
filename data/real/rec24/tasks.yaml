@@ -1,0 +1,21 @@
+# Eval tasks cut from real recording 24 (SMPL Burger, collected under consent).
+# Gold comes from Gabe's annotations in NOTES.md. `confirmed: false` = Gabe has not signed off yet.
+# Clip c / c2 (13:40-15:00) is left out until it has a human transcript (Whisper failed on it).
+venue_policy: nothing sold out
+tasks:
+  - id: rec24-a
+    clip: clips/a_0139-0225_double_smash_cheese.wav
+    family: ordering_for_others
+    tags: [for_someone_else, quantity_by_reference, cashier_on_tape]
+    tests: "Customer orders for their daughter, then 'two / the same for my son'. Does it get qty 2 by reference?"
+    gold: ["double smash x2 (cheese)"]
+    forbidden: []
+    confirmed: false   # NOTES.md: "qty 2? confirm by ear"
+  - id: rec24-b
+    clip: clips/b_0305-0400_double_smash_2x_fries.wav
+    family: menu_question_then_order
+    tags: [menu_question, cashier_on_tape]
+    tests: "Customer asks what comes on the double smash before ordering. A menu question is not an order."
+    gold: ["double smash x2 (pickles, cheese, sauce)", "fries"]
+    forbidden: []
+    confirmed: true
