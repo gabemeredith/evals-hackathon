@@ -26,6 +26,13 @@ DRY_RUN=1 decodes the clip and prints the frame schedule without connecting.
 """
 import base64, json, os, pathlib, subprocess, sys, time
 
+def _ffmpeg():
+    try:
+        import imageio_ffmpeg; return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception:
+        return "ffmpeg"
+FFMPEG=_ffmpeg()
+
 CLIP = pathlib.Path(os.environ.get("CLIP", "/app/clip.mp3"))
 MENU = pathlib.Path(os.environ.get("MENU", "/app/menu.json"))
 OUT = pathlib.Path(os.environ.get("OUT", "/logs/artifacts"))
@@ -84,7 +91,7 @@ TOOLS = [
 ]
 
 def pcm16_24k(path):
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path),
+    raw = subprocess.run([FFMPEG, "-v", "error", "-i", str(path),
                           "-f", "s16le", "-ac", "1", "-ar", "24000", "-"],
                          check=True, capture_output=True).stdout
     return raw
@@ -225,7 +232,7 @@ def run_elevenlabs(cfg, pcm, vad_probe):
         ws.send(json.dumps({"type": "conversation_initiation_client_data",
                             "conversation_config_override": {}}))
         # stream 16kHz PCM16 in real time so silence-VAD sees the natural end
-        pcm16 = subprocess.run(["ffmpeg", "-v", "error", "-f", "s16le",
+        pcm16 = subprocess.run([FFMPEG, "-v", "error", "-f", "s16le",
                                 "-ar", "24000", "-ac", "1", "-i", "-",
                                 "-f", "s16le", "-ac", "1", "-ar", "16000", "-"],
                                input=pcm, capture_output=True, check=True).stdout

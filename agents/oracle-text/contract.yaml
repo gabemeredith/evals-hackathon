@@ -21,3 +21,7 @@ defaults:
     type: str
     required: false
     default: deepseek-ai/DeepSeek-V4.1-Flash
+  MODEL:
+    type: str
+    required: false
+    default: deepseek-ai/DeepSeek-V4.1-Flash

@@ -9,6 +9,13 @@ DRY_RUN=1 decodes the clip without connecting.
 """
 import asyncio, base64, json, os, pathlib, subprocess, sys, time
 
+def _ffmpeg():
+    try:
+        import imageio_ffmpeg; return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception:
+        return "ffmpeg"
+FFMPEG=_ffmpeg()
+
 CLIP = pathlib.Path(os.environ.get("CLIP", "/app/clip.mp3"))
 MENU = pathlib.Path(os.environ.get("MENU", "/app/menu.json"))
 OUT = pathlib.Path(os.environ.get("OUT", "/logs/artifacts"))
@@ -58,7 +65,7 @@ def tool_to_ticket(name, args):
             "reason": args.get("reason", "")}
 
 def pcm16_24k(path):
-    return subprocess.run(["ffmpeg", "-v", "error", "-i", str(path),
+    return subprocess.run([FFMPEG, "-v", "error", "-i", str(path),
                            "-f", "s16le", "-ac", "1", "-ar", "24000", "-"],
                           check=True, capture_output=True).stdout
 
