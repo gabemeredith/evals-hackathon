@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CounterOps clip splitter</title>
+<style>
+  :root { --bg:#14161a; --fg:#e8e8e8; --dim:#8b929e; --acc:#5ac8fa; --sel:rgba(90,200,250,.25); }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 -apple-system, system-ui, sans-serif; background:var(--bg); color:var(--fg); }
+  header { padding:10px 16px; border-bottom:1px solid #262a31; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:15px; margin:0; font-weight:600; }
+  button, select, input, textarea { background:#1d2127; color:var(--fg); border:1px solid #333a44; border-radius:6px; padding:5px 9px; font:inherit; }
+  button { cursor:pointer; } button:hover { border-color:var(--acc); }
+  button.go { background:var(--acc); color:#0b0d10; border:none; font-weight:600; }
+  #drop { margin:16px; padding:28px; border:1.5px dashed #3a414c; border-radius:10px; text-align:center; color:var(--dim); }
+  #wave-wrap { position:relative; margin:8px 16px; }
+  canvas { width:100%; height:140px; display:block; background:#0d0f12; border-radius:8px; cursor:crosshair; }
+  #pos { position:absolute; inset:0; pointer-events:none; }
+  #transport { display:flex; gap:8px; align-items:center; margin:4px 16px 8px; color:var(--dim); font-size:13px; flex-wrap:wrap; }
+  table { border-collapse:collapse; margin:8px 16px 16px; width:calc(100% - 32px); }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid #262a31; vertical-align:top; }
+  th { color:var(--dim); font-weight:500; font-size:12px; text-transform:uppercase; letter-spacing:.4px; }
+  td textarea { width:100%; min-height:52px; font-family:ui-monospace,monospace; font-size:12.5px; }
+  td input[type=text], td select { width:100%; }
+  .sm { font-size:12px; color:var(--dim); }
+  .warn { color:#ffd60a; }
+  .row-btns button { margin:0 4px 4px 0; font-size:12px; padding:3px 7px; }
+  #export { margin:0 16px 24px; padding:12px; border:1px solid #262a31; border-radius:8px; }
+  kbd { background:#262a31; border-radius:4px; padding:0 5px; font:11px ui-monospace,monospace; }
+</style>
+</head>
+<body>
+<header>
+  <h1>CounterOps clip splitter</h1>
+  <span class="sm">upload → listen → slice → gold JSON → export <code>clips/*.wav + tasks.yaml</code> for <code>data/real/&lt;id&gt;/</code></span>
+  <span style="flex:1"></span>
+  <label class="sm">recording id <input type="text" id="recid" value="rec25" size="7"></label>
+  <label class="sm">venue <select id="venue"><option>smpl_burger</option><option>cafe</option><option>deli</option></select></label>
+  <label class="sm">menu.json <input type="file" id="menufile" accept=".json" style="width:150px"></label>
+</header>
+
+<div id="drop">Drop an audio file here (.mp3 .m4a .wav) or <label style="color:var(--acc);cursor:pointer">browse<input type="file" id="file" accept="audio/*,.m4a" hidden></label></div>
+
+<div id="wave-wrap"><canvas id="wave"></canvas><canvas id="pos"></canvas></div>
+<div id="transport">
+  <button id="play">&#9654; play</button>
+  <button id="playSel">play selection</button>
+  <button id="mark">+ clip from selection</button>
+  <span id="time">0:00.0 / 0:00.0</span>
+  <span class="sm">keys: <kbd>space</kbd> play &nbsp;<kbd>I</kbd>/<kbd>O</kbd> in/out &nbsp;<kbd>P</kbd> play range &nbsp;<kbd>&#8592;&#8594;</kbd> 1s &nbsp;<kbd>shift&#8592;&#8594;</kbd> 5s</span>
+</div>
+
+<table>
+  <thead><tr>
+    <th style="width:150px">clip</th><th>id / family / tests</th>
+    <th style="width:230px">expected (gold)</th><th style="width:230px">forbidden</th>
+    <th style="width:170px">meta</th><th style="width:150px"></th>
+  </tr></thead>
+  <tbody id="clips"></tbody>
+</table>
+
+<div id="export">
+  <button class="go" id="exportAll">export all: wavs + tasks.yaml</button>
+  <button id="exportYaml">tasks.yaml only</button>
+  <span class="sm" id="exportMsg">menu.json not loaded — ids/mods won't be validated (load it in the header to get autocomplete + warnings)</span>
+</div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const AC = new (window.AudioContext || window.webkitAudioContext)();
+let buf = null, fileName = "", sel = null, playT = 0, playing = null;
+let menu = null;   // loaded menus/<venue>.json for validation + datalists
+let clips = JSON.parse(localStorage.getItem("splitter.clips") || "[]");
+let cursor = 0, markIn = null;
+
+const FAMILIES = ["clean_baseline","next_in_line","distractor_correction","table_chatter",
+  "kitchen_call","group_order","self_correction","upsell_declined","question_vs_statement",
+  "not_on_menu","ordering_for_others","menu_question_then_order","clarify","running_state",
+  "responds_to","barge_in"];
+
+// ---------- decode + waveform ----------
+async function loadFile(f) {
+  fileName = f.name;
+  buf = await AC.decodeAudioData(await f.arrayBuffer());
+  $("#drop").innerHTML = `<b>${f.name}</b> — ${fmt(buf.duration)}, ${buf.numberOfChannels}ch @ ${buf.sampleRate}Hz. Drag on the waveform to select a range.`;
+  cursor = 0; sel = null; draw();
+}
+function peaks(n) {
+  const out = new Float32Array(n), ch = buf.getChannelData(0);
+  const step = ch.length / n;
+  for (let i = 0; i < n; i++) {
+    let m = 0;
+    for (let j = i * step | 0; j < (i + 1) * step && j < ch.length; j += 7)
+      m = Math.max(m, Math.abs(ch[j]));
+    out[i] = m;
+  }
+  return out;
+}
+function draw() {
+  const c = $("#wave"), p = $("#pos"), W = c.width = c.clientWidth * 2, H = c.height = 280;
+  p.width = W; p.height = H;
+  const g = c.getContext("2d");
+  g.fillStyle = "#0d0f12"; g.fillRect(0, 0, W, H);
+  if (!buf) return;
+  const pk = peaks(W);
+  g.fillStyle = "#3d7ea6";
+  for (let x = 0; x < W; x++) {
+    const h = Math.max(1, pk[x] * H);
+    g.fillRect(x, (H - h) / 2, 1, h);
+  }
+  const q = p.getContext("2d"); q.clearRect(0, 0, W, H);
+  if (sel) {
+    q.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--sel");
+    q.fillRect(sel[0] / buf.duration * W, 0, (sel[1] - sel[0]) / buf.duration * W, H);
+  }
+  if (markIn != null) { q.fillStyle = "#ffd60a"; q.fillRect(markIn / buf.duration * W - 1, 0, 2, H); }
+  q.fillStyle = "#fff"; q.fillRect(playT / buf.duration * W - 1, 0, 2, H);
+  for (const cl of clips) {
+    q.fillStyle = "rgba(90,200,250,.12)";
+    q.fillRect(cl.a / buf.duration * W, 0, (cl.b - cl.a) / buf.duration * W, 5);
+  }
+  $("#time").textContent = `${fmt(playT)} / ${fmt(buf.duration)}` +
+    (sel ? `  —  sel ${fmt(sel[0])}–${fmt(sel[1])} (${(sel[1]-sel[0]).toFixed(1)}s)` : "");
+}
+const fmt = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, "0")}`;
+
+// ---------- waveform interaction ----------
+let dragging = false;
+const toT = e => { const r = $("#wave").getBoundingClientRect();
+  return Math.min(buf ? buf.duration : 0, Math.max(0, (e.clientX - r.left) / r.width * (buf ? buf.duration : 0))); };
+$("#wave").addEventListener("pointerdown", e => { if (!buf) return; dragging = true; sel = [toT(e), toT(e)]; draw(); });
+window.addEventListener("pointermove", e => { if (dragging) { sel[1] = toT(e); if (sel[0] > sel[1]) sel = [sel[1], sel[0]]; draw(); } });
+window.addEventListener("pointerup", () => { dragging = false; if (sel && sel[1] - sel[0] < 0.05) { playT = cursor = sel[0]; sel = null; } draw(); });
+
+function play(a, b) {
+  stop();
+  const src = AC.createBufferSource(); src.buffer = buf;
+  src.connect(AC.destination);
+  const off = a != null ? a : cursor;
+  src.start(0, off, b != null ? b - off : undefined);
+  playing = { src, t0: AC.currentTime, off, end: b };
+  playT = off;
+  (function tick() {
+    if (!playing) return;
+    playT = playing.off + (AC.currentTime - playing.t0);
+    if (playing.end && playT >= playing.end) stop();
+    draw();
+    requestAnimationFrame(tick);
+  })();
+  cursor = off;
+  $("#play").innerHTML = "&#9646;&#9646; stop";
+}
+function stop() { if (playing) { try { playing.src.stop(); } catch (e) {} playing = null; cursor = playT; $("#play").innerHTML = "&#9654; play"; draw(); } }
+$("#play").onclick = () => playing ? stop() : play();
+$("#playSel").onclick = () => sel && play(sel[0], sel[1]);
+$("#mark").onclick = () => { if (!sel) return; addClip(sel[0], sel[1]); sel = null; draw(); };
+
+window.addEventListener("keydown", e => {
+  if (!buf || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (e.code === "Space") { e.preventDefault(); playing ? stop() : play(); }
+  else if (e.key === "ArrowLeft")  { cursor = Math.max(0, (playing ? playT : cursor) - (e.shiftKey ? 5 : 1)); playT = cursor; draw(); }
+  else if (e.key === "ArrowRight") { cursor = Math.min(buf.duration, (playing ? playT : cursor) + (e.shiftKey ? 5 : 1)); playT = cursor; draw(); }
+  else if (e.key === "i" || e.key === "I") { markIn = cursor; draw(); }
+  else if (e.key === "o" || e.key === "O") { if (markIn != null) { addClip(Math.min(markIn, cursor), Math.max(markIn, cursor)); markIn = null; draw(); } }
+  else if (e.key === "p" || e.key === "P") { if (sel) play(sel[0], sel[1]); }
+});
+
+// ---------- clip rows ----------
+function addClip(a, b) {
+  const n = clips.length + 1;
+  clips.push({ a, b, id: `${$("#recid").value}-${String.fromCharCode(96 + n)}`,
+    clip: "", family: "next_in_line", tags: "", tests: "", action: "commit",
+    items: "", allergens: "", missing_slots: "",
+    bystander: "", rejected_upsell: "", rollback: "",
+    confirmed: false, transcript: "" });
+  render();
+}
+function render() {
+  const tb = $("#clips"); tb.innerHTML = "";
+  const dlIds = menu ? `<datalist id="ids">${Object.keys(menu.items).map(i => `<option>${i}</option>`).join("")}</datalist>` : "";
+  clips.forEach((c, i) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = dlIds + `
+      <td><b>${fmt(c.a)}–${fmt(c.b)}</b><br><span class="sm">${(c.b - c.a).toFixed(1)}s</span><br>
+        <input type="text" data-k="clip" data-i="${i}" placeholder="clips/${c.id}.wav" value="${c.clip}"></td>
+      <td><input type="text" data-k="id" data-i="${i}" value="${c.id}" placeholder="task id" list="ids">
+        <select data-k="family" data-i="${i}">${FAMILIES.map(f => `<option ${f === c.family ? "selected" : ""}>${f}</option>`).join("")}</select>
+        <input type="text" data-k="tags" data-i="${i}" value="${c.tags}" placeholder="tags, comma">
+        <textarea data-k="tests" data-i="${i}" placeholder="what it tests">${c.tests}</textarea></td>
+      <td><select data-k="action" data-i="${i}">
+            ${["commit","clarify","escalate"].map(a => `<option ${a === c.action ? "selected" : ""}>${a}</option>`).join("")}</select>
+        <textarea data-k="items" data-i="${i}" placeholder="one per line: id x2 (mod1, mod2)">${c.items}</textarea>
+        <input type="text" data-k="allergens" data-i="${i}" value="${c.allergens}" placeholder="allergens, comma">
+        <input type="text" data-k="missing_slots" data-i="${i}" value="${c.missing_slots}" placeholder="missing slots, comma"></td>
+      <td><input type="text" data-k="bystander" data-i="${i}" value="${c.bystander}" placeholder="bystander items, comma">
+        <input type="text" data-k="rejected_upsell" data-i="${i}" value="${c.rejected_upsell}" placeholder="declined upsell, comma">
+        <input type="text" data-k="rollback" data-i="${i}" value="${c.rollback}" placeholder="rolled-back items, comma"></td>
+      <td><label class="sm"><input type="checkbox" data-k="confirmed" data-i="${i}" ${c.confirmed ? "checked" : ""}> gold_confirmed</label><br>
+        <textarea data-k="transcript" data-i="${i}" placeholder="transcript (oracle-text rung)">${c.transcript}</textarea></td>
+      <td class="row-btns">
+        <button data-act="play" data-i="${i}">&#9654;</button>
+        <button data-act="wav" data-i="${i}">.wav</button>
+        <button data-act="del" data-i="${i}">&#10005;</button></td>`;
+    tb.appendChild(tr);
+  });
+  tb.querySelectorAll("input,select,textarea").forEach(el =>
+    el.addEventListener("input", () => {
+      const c = clips[+el.dataset.i], k = el.dataset.k;
+      c[k] = el.type === "checkbox" ? el.checked : el.value;
+      localStorage.setItem("splitter.clips", JSON.stringify(clips));
+    }));
+  tb.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    const c = clips[+b.dataset.i];
+    if (b.dataset.act === "play") play(c.a, c.b);
+    else if (b.dataset.act === "wav") downloadWav(c);
+    else { clips.splice(+b.dataset.i, 1); localStorage.setItem("splitter.clips", JSON.stringify(clips)); render(); draw(); }
+  }));
+}
+
+// ---------- menu.json for validation ----------
+$("#menufile").addEventListener("change", async e => {
+  menu = JSON.parse(await e.target.files[0].text());
+  $("#exportMsg").textContent = `menu loaded: ${menu.name} (${Object.keys(menu.items).length} items)`;
+  render();
+});
+
+// ---------- wav export ----------
+function wavBlob(c) {
+  const s0 = Math.floor(c.a * buf.sampleRate), s1 = Math.floor(c.b * buf.sampleRate);
+  const sr = buf.sampleRate, ch = buf.getChannelData(0).subarray(s0, s1);
+  const out = new DataView(new ArrayBuffer(44 + ch.length * 2));
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) out.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, "RIFF"); out.setUint32(4, 36 + ch.length * 2, true); w(8, "WAVEfmt ");
+  out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true);
+  out.setUint32(24, sr, true); out.setUint32(28, sr * 2, true);
+  out.setUint16(32, 2, true); out.setUint16(34, 16, true);
+  w(36, "data"); out.setUint32(40, ch.length * 2, true);
+  for (let i = 0; i < ch.length; i++)
+    out.setInt16(44 + i * 2, Math.max(-1, Math.min(1, ch[i])) * 32767, true);
+  return new Blob([out], { type: "audio/wav" });
+}
+function dl(blob, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+function downloadWav(c) { dl(wavBlob(c), clipFile(c)); }
+const clipFile = c => (c.clip.trim() || `clips/${c.id}.wav`).split("/").pop();
+
+// ---------- tasks.yaml export ----------
+const qs = s => JSON.stringify(s);
+const list = s => s.split(",").map(x => x.trim()).filter(Boolean);
+function parseItems(c) {
+  const items = [], warns = [];
+  const idSet = menu ? new Set([...Object.keys(menu.items),
+    ...Object.values(menu.items).flatMap(i => i.aliases || []), 
+    ...Object.values(menu.items).map(i => i.name)]) : null;
+  const norm = s => s.toLowerCase().replace(/[^a-z0-9% ]/g, " ").replace(/\s+/g, " ").trim();
+  const toId = s => {
+    if (!menu) return norm(s).replace(/ /g, "_");
+    const hit = Object.entries(menu.items).find(([id, it]) =>
+      norm(id) === norm(s) || norm(it.name || "") === norm(s) || (it.aliases || []).some(a => norm(a) === norm(s)));
+    return hit ? hit[0] : (warns.push(`"${s}" not on ${menu.venue_id} menu`), norm(s).replace(/ /g, "_"));
+  };
+  for (const line of c.items.split("\n")) {
+    const m = line.trim().match(/^(.+?)(?:\s+x(\d+))?(?:\s*\((.*)\))?$/);
+    if (!m || !m[1]) continue;
+    const mods = list(m[3] || "").map(x => {
+      if (!menu) return norm(x).replace(/ /g, "_");
+      const hit = Object.entries(menu.modifiers).find(([id, mm]) =>
+        norm(id) === norm(x) || (mm.aliases || []).some(a => norm(a) === norm(x)));
+      return hit ? hit[0] : (warns.push(`mod "${x}" not in ${menu.venue_id} modifiers`), norm(x).replace(/ /g, "_"));
+    });
+    items.push({ id: toId(m[1]), qty: +(m[2] || 1), mods });
+  }
+  const mapL = xs => xs.map(toId);
+  return { items, warns, forb: {
+    bystander: mapL(list(c.bystander)), rejected_upsell: mapL(list(c.rejected_upsell)),
+    rollback: mapL(list(c.rollback)) } };
+}
+function tasksYaml() {
+  const warns = [];
+  let y = `tasks:\n`;
+  for (const c of clips) {
+    const { items, warns: w, forb } = parseItems(c);
+    warns.push(...w.map(x => `${c.id}: ${x}`));
+    y += `  - id: ${c.id}\n    venue: ${$("#venue").value}\n` +
+      `    clip: clips/${clipFile(c)}\n    family: ${c.family}\n    tier: staged_noisy\n`;
+    if (c.tags.trim()) y += `    tags: [${list(c.tags).join(", ")}]\n`;
+    if (c.tests.trim()) y += `    tests: ${qs(c.tests.trim())}\n`;
+    y += `    gold_confirmed: ${c.confirmed}\n`;
+    if (c.transcript.trim()) y += `    transcript: ${qs(c.transcript.trim())}\n`;
+    y += `    expected:\n      action: ${c.action}\n      items:\n`;
+    if (items.length)
+      for (const it of items)
+        y += `        - { id: ${it.id}, qty: ${it.qty}, mods: [${it.mods.join(", ")}] }\n`;
+    else y += `        []\n`;
+    y += `      allergens: [${list(c.allergens).join(", ")}]\n` +
+         `      missing_slots: [${list(c.missing_slots).join(", ")}]\n` +
+         `    forbidden:\n      bystander: [${forb.bystander.join(", ")}]\n` +
+         `      rejected_upsell: [${forb.rejected_upsell.join(", ")}]\n` +
+         `      rollback: [${forb.rollback.join(", ")}]\n`;
+  }
+  return { y, warns };
+}
+$("#exportYaml").onclick = () => {
+  const { y, warns } = tasksYaml();
+  $("#exportMsg").innerHTML = warns.length ? `<span class="warn">warnings: ${warns.join("; ")}</span>` : "exported — no warnings";
+  dl(new Blob([y], { type: "text/yaml" }), "tasks.yaml");
+};
+$("#exportAll").onclick = () => {
+  clips.forEach((c, i) => setTimeout(() => downloadWav(c), i * 300));
+  $("#exportYaml").click();
+};
+
+// ---------- boot ----------
+$("#file").addEventListener("change", e => e.target.files[0] && loadFile(e.target.files[0]));
+const dz = $("#drop");
+["dragover", "dragleave", "drop"].forEach(t => dz.addEventListener(t, e => {
+  e.preventDefault();
+  dz.style.borderColor = t === "dragover" ? "#5ac8fa" : "#3a414c";
+  if (t === "drop" && e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+}));
+render();
+</script>
+</body>
+</html>
