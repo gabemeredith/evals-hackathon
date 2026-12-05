@@ -64,9 +64,11 @@ rt≈mini, rt≈stt, stt≈gemini (ns).
 
 ## holdout@4 — sealed second-annotator set (14 tasks, same rec25+rec24-b clips)
 
-k=3 means unless noted: stt-ask 61.9, gpt-audio-1.5-nat 57.1, muse-nat 54.8,
-gemini-ask 55.3, rt-seq 47.6, mini-ask 42.9, rt-ask 40.5, rt-2.1-ask 14.3,
-inkling-nat 4.8, eleven-ask 0.0.
+"Qahwah holdout (rec25)" in the board export — Gabe's independent labels.
+k=3 means: Scribe+DeepSeek (stt-ask) 61.9, gpt-audio-1.5-nat 57.1,
+muse-nat 54.8, gemini-ask 55.3, GPT-Realtime-seq 47.6, GPT-Realtime-2.1-seq 42.9,
+mini-ask 42.9, inkling-nat 19.0, eleven-ask 0.0.
+(holdout@3 "SMPL holdout" is 3 tasks only — 100%/0% scores not meaningful.)
 
 ## ElevenLabs status
 
