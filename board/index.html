@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CounterOps rollout board</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light;
+  --bg:#f4f4f1;--surface:#ffffff;--surface-2:#f7f7f5;--border:#dcdcd7;--grid:#ececea;
+  --ink:#191919;--ink-2:#5f5f5f;--ink-3:#8a8a8a;
+  --s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;
+  --pass-bg:#cfeed3;--pass-ink:#23803a;--fail-bg:#f6d3d3;--fail-ink:#c2383b;--blank-a:#d6d6d2;--blank-b:#efefec;
+  --role-customer:#191919;--role-friend:#6a4ce2;--role-line:#ec4647;--role-cashier:#8a8a8a;--role-other:#f2a600}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif}
+code,pre,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+a{color:#1f5fbf}
+.page{max-width:1320px;margin:0 auto;padding:28px 24px 80px}
+h1{font-size:30px;letter-spacing:-.015em;margin:0 0 14px}
+h2{font-size:18px;margin:34px 0 6px}
+.muted{color:var(--ink-2)} .faint{color:var(--ink-3)}
+.hero{position:relative;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--surface)}
+#mosaic{display:block;width:100%;cursor:pointer}
+.expand{position:absolute;right:0;bottom:0;width:52px;height:52px;border:2px solid var(--ink);border-right:0;border-bottom:0;border-radius:12px 0 0 0;background:var(--surface);font-size:20px;cursor:pointer}
+.hero.full{position:fixed;inset:12px;z-index:40;border-radius:12px}
+.hero.full #mosaic{height:100%}
+.caption{color:var(--ink-2);margin:10px 14px 0;font-size:14px}
+.cards{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.rc{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 14px;min-width:170px;cursor:default}
+.rc .t{display:flex;gap:6px;align-items:center;font-weight:600}
+.rc .g{font-size:11px;color:var(--ink-3)}
+.rc .s{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums}
+.rc .k{font-size:12px;color:var(--ink-2)}
+.sw{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+.filters button{font:inherit;font-size:13px;border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+/* board */
+.box{border:1px solid #b9b9b3;background:var(--surface-2);border-radius:4px;margin:6px;display:inline-block;vertical-align:top}
+.box>summary{list-style:none;display:flex;align-items:center;gap:6px;padding:3px 0 3px 8px;font-size:13px;font-weight:600;border-bottom:1px solid #d5d5cf;background:var(--surface);cursor:pointer;white-space:nowrap}
+.box>summary::before{content:"▾";font-size:11px}
+.box:not([open])>summary::before{content:"▸"}
+.box>summary .n{margin-left:auto;border-left:1px solid #d5d5cf;padding:0 8px;font-weight:500;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.box.top{display:block}
+.box.grp>.inner{display:flex;flex-wrap:wrap;align-items:flex-start}
+.box.run{flex:1 1 360px;max-width:calc(50% - 12px)}
+.box.run>.inner{display:flex;flex-wrap:wrap;align-items:flex-start}
+.box.grp.three .box.run{max-width:calc(33.3% - 12px)}
+.box .inner{padding:4px}
+.famgrid{display:grid;gap:2px;padding:6px}
+.tile{width:22px;height:22px;display:block;cursor:pointer;border-radius:3px}
+.tile:hover{outline:2px solid var(--ink);outline-offset:1px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2);margin:6px 0}
+.legend span{display:flex;gap:6px;align-items:center}
+.lg{width:14px;height:14px;border-radius:3px;display:inline-block}
+.lg.p{background:var(--pass-bg)} .lg.f{background:var(--fail-bg)} .lg.b{background:repeating-linear-gradient(45deg,var(--blank-a) 0 3px,var(--blank-b) 3px 6px)}
+/* charts */
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin-top:12px}
+svg text{fill:var(--ink-2);font-size:12px} svg .val{fill:var(--ink);font-size:11px} svg .cat{fill:var(--ink);font-size:13px;font-weight:600} svg .catsub{fill:var(--ink-3);font-size:11px}
+.gl{stroke:var(--grid)}
+table.t{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+table.t th,table.t td{padding:6px 10px;border-bottom:1px solid var(--grid);text-align:right}
+table.t th:first-child,table.t td:first-child{text-align:left}
+table.t th{color:var(--ink-2);font-weight:500}
+#tip{position:fixed;pointer-events:none;z-index:90;max-width:360px;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:8px 10px;font-size:12px;box-shadow:0 6px 24px rgba(0,0,0,.15);display:none}
+#tip b{font-size:12.5px}
+/* inspector */
+#insp{position:fixed;inset:0;z-index:60;background:var(--bg);display:none;flex-direction:column}
+#insp.on{display:flex}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--surface);border-top:3px solid var(--ink)}
+.btn{font:inherit;font-size:14px;border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:6px 12px;cursor:pointer;color:var(--ink);white-space:nowrap}
+.btn:hover{background:var(--surface-2)}
+.crumbs{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px;min-width:0}
+.crumbs a{cursor:pointer;text-decoration:underline;text-underline-offset:3px;color:#2a5ea8}
+.crumbs .sep{color:var(--ink-3)}
+.bar .sp{flex:1}
+.pos{color:var(--ink-2);font-variant-numeric:tabular-nums;font-size:13px}
+.cols{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:0}
+.col{overflow:auto;padding:14px 16px 40px}
+.col.r{border-left:1px solid var(--border);background:var(--surface-2)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.card h3{font-size:14px;margin:0 0 8px}
+#wave{width:100%;height:120px;display:block;cursor:pointer;border-radius:6px;background:var(--surface-2)}
+.ctrls{display:flex;gap:8px;align-items:center;margin-top:8px}
+.ctrls .time{margin-left:auto;color:var(--ink-2);font-variant-numeric:tabular-nums;font-size:13px}
+.script{margin-top:10px;font-size:13px}
+.script .ln{display:flex;gap:8px;padding:4px 6px;border-radius:6px}
+.script .ln.on{background:#fff4d6}
+.role{font-size:11px;font-weight:600;border-radius:4px;padding:1px 6px;color:#fff;flex:none;height:18px;line-height:16px;margin-top:1px}
+.script .tm{color:var(--ink-3);font-size:11px;flex:none;width:62px;font-variant-numeric:tabular-nums;margin-top:2px}
+table.kv{width:100%;border-collapse:collapse;font-size:13px}
+table.kv td{border:1px solid var(--grid);padding:6px 9px;vertical-align:top}
+table.kv td:first-child{font-weight:600;width:120px;background:var(--surface-2)}
+table.kv td:last-child{text-align:right}
+.pill{display:inline-block;border-radius:5px;padding:0 7px;font-weight:650;font-size:12px}
+.pill.p{background:var(--pass-bg);color:var(--pass-ink)} .pill.f{background:var(--fail-bg);color:var(--fail-ink)} .pill.b{background:var(--blank-a);color:var(--ink)}
+table.tk{width:100%;border-collapse:collapse;font-size:13px}
+table.tk th{font-size:12px;color:var(--ink-2);text-align:left;font-weight:500;padding:4px 8px;border-bottom:1px solid var(--grid)}
+table.tk td{padding:5px 8px;border-bottom:1px solid var(--grid);vertical-align:top}
+.ok{color:var(--pass-ink);font-weight:650} .bad{color:var(--fail-ink);font-weight:650}
+.mods{color:var(--ink-3);font-size:12px}
+.strip{display:grid;gap:3px;align-items:center;font-size:12px}
+.strip .tile.cur{outline:3px solid #1f5fbf;outline-offset:1px}
+.where{background:var(--surface-2);border:1px solid var(--grid);border-radius:10px;padding:10px 14px;font-size:13px}
+.msg{margin-bottom:14px}
+.msg .who{font-size:13px;font-weight:650;margin-bottom:4px;display:flex;gap:8px;align-items:center}
+.msg .who .chip{font-weight:500;font-size:12px;background:var(--grid);border-radius:5px;padding:0 6px;color:var(--ink-2)}
+.msg pre{margin:0;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 12px;white-space:pre-wrap;word-break:break-word;font-size:12.5px;line-height:1.5;max-height:420px;overflow:auto}
+.msg.sys pre{background:#eef0ea}
+.msg pre.empty{color:var(--ink-3);font-style:italic}
+.note{font-size:12px;color:var(--ink-2);margin-top:4px}
+details.menu summary{cursor:pointer;font-size:13px;color:var(--ink-2)}
+@media (max-width:900px){.cols{grid-template-columns:1fr}.col.r{border-left:0}}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>CounterOps: every rollout, every model</h1>
+  <div class="hero" id="hero"><canvas id="mosaic" height="420"></canvas><button class="expand" id="expand" title="Expand">⤢</button></div>
+  <p class="caption" id="caption"></p>
+  <div class="cards" id="runcards"></div>
+
+  <h2>The board</h2>
+  <p class="muted" style="margin:0">Every rollout is one square: one model hearing one clip once. Rows are recordings, the 3 columns are noise levels (quiet, medium, heavy). Click any square to inspect it. The bars inside a square are the items the model rang up: dark green = right item, red = wrong item, an outline = an item it missed.</p>
+  <div class="legend"><span><span class="lg p"></span>passed</span><span><span class="lg f"></span>wrong ticket</span><span><span class="lg b"></span>no answer (empty ticket and empty reply)</span></div>
+  <div id="board"></div>
+
+  <h2>Breakdown</h2>
+  <div class="filters" id="gfilter"></div>
+  <div class="panel"><b>By background noise</b> <span class="faint" id="noisenote"></span><div class="legend" id="lg1"></div><svg id="cnoise" width="100%" height="200"></svg></div>
+  <div class="panel"><b>By task family</b><div class="legend" id="lg2"></div><svg id="cfam" width="100%" height="300"></svg></div>
+  <div class="panel"><b>Partial credit and mistakes</b> <span class="faint">(a blank ticket can't contain a wrong item, so models that often answer nothing get low error rates partly for free)</span><div id="mtable"></div></div>
+  <p class="faint" id="foot" style="margin-top:24px;font-size:12px"></p>
+</div>
+
+<div id="insp">
+  <div class="bar">
+    <button class="btn" id="iback">← Back</button>
+    <div class="crumbs" id="crumbs"></div>
+    <div class="sp"></div>
+    <button class="btn" id="iprev">‹ Previous</button><span class="pos" id="ipos"></span><button class="btn" id="inext">Next ›</button>
+    <button class="btn" id="iclose">✕</button>
+  </div>
+  <div class="cols"><div class="col" id="left"></div><div class="col r" id="right"></div></div>
+</div>
+<div id="tip"></div>
+<audio id="aud" preload="none"></audio>
+
+<script src="data.js"></script>
+<script>
+const B = window.BOARD;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pct = x => (x*100).toFixed(1) + "%";
+const LV = ["quiet","medium","heavy"], LVN = {quiet:"Quiet", medium:"Medium noise", heavy:"Heavy noise"};
+const FAM = B.families, famName = f => (FAM[f]||{}).name || f;
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+// colors follow the model (fixed order of first appearance), never the run
+const models = B.models || [...new Set(B.runs.map(r => r.model))];
+const mcol = m => css(`--s${models.indexOf(m)+1}`);
+const groups = [...new Set(B.runs.map(r => r.group))];
+const ROLE = {customer:"--role-customer", friend:"--role-friend", line:"--role-line", cashier:"--role-cashier"};
+const roleCol = r => css(ROLE[r] || "--role-other");
+const ROLEN = {customer:"customer", friend:"friend (ordering with them)", line:"stranger in line", cashier:"cashier"};
+
+// ---------- rollout list in board order ----------
+const cardsOf = fam => [...new Set(Object.values(B.tasks).filter(t => t.family === fam).map(t => t.card))].sort();
+const famOrder = Object.keys(FAM).filter(f => Object.values(B.tasks).some(t => t.family === f));
+const ALL = [];
+groups.forEach(g => B.runs.filter(r => r.group === g).forEach(run => famOrder.forEach(f => cardsOf(f).forEach(c => LV.forEach(l => {
+  const tid = `${c}-${l}`, ro = run.rollouts[tid];
+  if (ro) ALL.push({run, tid, ro, task: B.tasks[tid], i: ALL.length});
+})))));
+const key = x => `${x.run.short}/${x.tid}`;
+const byKey = Object.fromEntries(ALL.map(x => [key(x), x]));
+const state = ro => ro.blank ? "b" : ro.reward === 1 ? "p" : "f";
+const idOf = s => (String(s).match(/^\('([^']+)'/) || [, s])[1];
+
+// ---------- glyph: background = outcome, bars = items rung up ----------
+function glyph(ctx, x, y, s, it, reveal = 1) {
+  const st = state(it.ro);
+  if (st === "b") {
+    ctx.fillStyle = css("--blank-b"); ctx.fillRect(x, y, s, s);
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, s, s); ctx.clip(); ctx.strokeStyle = css("--blank-a"); ctx.lineWidth = Math.max(1, s/10);
+    for (let d = -s; d < s; d += s/4) { ctx.beginPath(); ctx.moveTo(x+d, y+s); ctx.lineTo(x+d+s, y); ctx.stroke(); }
+    ctx.restore(); return;
+  }
+  ctx.fillStyle = css(st === "p" ? "--pass-bg" : "--fail-bg"); ctx.fillRect(x, y, s, s);
+  const extra = new Set((it.ro.extra||[]).map(idOf)), missing = (it.ro.missing||[]).map(idOf);
+  const items = (it.ro.ticket.items || []).slice(0, 4);
+  const rows = Math.max(items.length + Math.min(missing.length, 4 - items.length), 1);
+  const pad = s*0.14, bh = Math.max(1, (s - 2*pad) / Math.max(rows, 3) - 1);
+  let k = 0;
+  items.forEach(itm => {
+    const wrong = extra.has(itm.id);
+    const w = (s - 2*pad) * Math.min(1, 0.45 + 0.18*(itm.qty||1) + 0.07*((itm.mods||[]).length)) * reveal;
+    ctx.fillStyle = wrong ? css("--fail-ink") : css("--pass-ink"); ctx.fillRect(x+pad, y+pad+k*(bh+1), w, bh); k++;
+  });
+  missing.slice(0, 4 - items.length).forEach(() => {
+    ctx.strokeStyle = css("--ink-2"); ctx.lineWidth = 1; ctx.strokeRect(x+pad+.5, y+pad+k*(bh+1)+.5, (s-2*pad)*0.7-1, Math.max(bh-1, 1)); k++;
+  });
+}
+function tileCanvas(it, s = 22, cls = "tile") {
+  const c = document.createElement("canvas"), dpr = devicePixelRatio || 1;
+  c.width = c.height = s*dpr; c.style.width = c.style.height = s + "px"; c.className = cls;
+  const ctx = c.getContext("2d"); ctx.scale(dpr, dpr); glyph(ctx, 0, 0, s, it);
+  c.onclick = () => openInsp(it.i);
+  c.onmousemove = e => showTip(e, tipHtml(it)); c.onmouseleave = hideTip;
+  return c;
+}
+const tip = $("tip");
+function showTip(e, h) { tip.innerHTML = h; tip.style.display = "block"; const w = tip.offsetWidth, hh = tip.offsetHeight; let x = e.clientX+14, y = e.clientY+14; if (x+w > innerWidth-8) x = e.clientX-w-14; if (y+hh > innerHeight-8) y = e.clientY-hh-14; tip.style.left = x+"px"; tip.style.top = y+"px"; }
+function hideTip() { tip.style.display = "none"; }
+const stLabel = s => ({p:"passed", f:"wrong ticket", b:"no answer"})[s];
+function tipHtml(it) {
+  const t = it.task, ro = it.ro, st = state(ro);
+  const items = (ro.ticket.items||[]).map(i => `${i.qty||1}× ${esc(i.id)}`).join(", ") || "(nothing)";
+  return `<b><span class="sw" style="background:${mcol(it.run.model)}"></span> ${esc(it.run.model)}</b> <span class="faint">${esc(it.run.group)}</span><br>
+  ${esc(it.tid)} · ${esc(famName(t.family))} · ${LVN[t.noise]}<br><span class="pill ${st}">${stLabel(st)}</span> rang up: ${items}<br>
+  <span class="faint">gold: ${esc((t.gold_text||[]).join(", "))}</span>`;
+}
+
+// ---------- caption + run cards ----------
+(function () {
+  const n = ALL.length, tok = ALL.reduce((s, x) => s + x.ro.attempts.reduce((a, b) => a + (b.out_tokens||0), 0), 0);
+  const calls = ALL.reduce((s, x) => s + x.ro.attempts.length, 0);
+  const audioSec = ALL.reduce((s, x) => s + x.task.wave.secs * Math.max(1, x.ro.attempts.length), 0);
+  const modelSec = ALL.reduce((s, x) => s + x.ro.attempts.reduce((a, b) => a + (b.secs||0), 0), 0);
+  const wall = B.runs.reduce((s, r) => s + (new Date(r.finished_at) - new Date(r.started_at))/1000, 0);
+  const pass = ALL.filter(x => state(x.ro) === "p").length;
+  $("caption").innerHTML = `${n.toLocaleString()} rollouts: ${B.runs.length} runs of ${new Set(B.runs.map(r => r.model)).size} audio models on ${Object.keys(B.tasks).length} tasks (${Object.keys(B.tasks).length/3} real recorded counter orders × 3 noise levels). The models made ${calls.toLocaleString()} calls, heard ${(audioSec/60).toFixed(0)} minutes of counter audio, thought and wrote ${(tok/1000).toFixed(0)}k tokens, and spent ${(modelSec/60).toFixed(0)} minutes answering, over ${(wall/60).toFixed(0)} minutes of run time. ${pass} rollouts (${pct(pass/n)}) produced a ticket that matches the gold order exactly. Click any square to see what the model heard and what it said.`
+    + (B.skipped.length ? ` <span class="faint">Not shown yet (still running): ${esc(B.skipped.join("; "))}.</span>` : "");
+  $("runcards").innerHTML = B.runs.map(r => {
+    const ro = Object.values(r.rollouts), bl = ro.filter(x => x.blank).length;
+    return `<div class="rc"><div class="t"><span class="sw" style="background:${mcol(r.model)}"></span>${esc(r.model)}</div><div class="g">${esc(r.group)}</div>
+    <div class="s">${r.score.toFixed(1)}%</div><div class="k">${bl} blank of ${ro.length} · run ${r.short}</div></div>`;
+  }).join("");
+  $("foot").innerHTML = `Built ${esc(B.built_at)} by <code>scripts/build_board.py</code> from <code>board/runs.yaml</code>. Runs: ` + B.runs.map(r => `${esc(r.model)} (${esc(r.group)}) <code>${r.id}</code>`).join(" · ");
+})();
+
+// ---------- hero mosaic (animated) ----------
+const mos = $("mosaic"); let MOS = {s: 0, cols: 0, order: [], t0: 0};
+function layoutMosaic() {
+  const dpr = devicePixelRatio || 1, W = mos.clientWidth, H = mos.clientHeight || 420;
+  mos.width = W*dpr; mos.height = H*dpr;
+  // pick the largest square size that fits every rollout
+  let s = 40; while (s > 4 && Math.floor(W/(s+1)) * Math.floor(H/(s+1)) < ALL.length) s--;
+  MOS.s = s; MOS.cols = Math.floor(W/(s+1)); MOS.rows = Math.ceil(ALL.length/MOS.cols);
+  MOS.ox = Math.floor((W - MOS.cols*(s+1))/2); MOS.oy = Math.floor((H - MOS.rows*(s+1))/2);
+  // appear in the order the rollouts actually finished
+  MOS.order = ALL.slice().sort((a, b) => String(a.ro.t_end||a.ro.t_start).localeCompare(String(b.ro.t_end||b.ro.t_start))).map(x => x.i);
+  MOS.rank = new Map(MOS.order.map((i, k) => [i, k]));
+}
+function drawMosaic(now) {
+  const dpr = devicePixelRatio || 1, ctx = mos.getContext("2d"), s = MOS.s;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = css("--surface"); ctx.fillRect(0, 0, mos.width, mos.height);
+  const T = 3500, el = now - MOS.t0, shown = Math.min(ALL.length, Math.floor(ALL.length * Math.min(1, el/T)));
+  ALL.forEach((it, i) => {
+    const k = MOS.rank.get(i); if (k >= shown) return;
+    const x = MOS.ox + (i % MOS.cols)*(s+1), y = MOS.oy + Math.floor(i / MOS.cols)*(s+1);
+    const age = Math.min(1, (el - k/ALL.length*T)/400);
+    glyph(ctx, x, y, s, it, age);
+    if (MOS.hover === i) { ctx.strokeStyle = css("--ink"); ctx.lineWidth = 2; ctx.strokeRect(x-1, y-1, s+2, s+2); }
+  });
+  if (el < T + 500 || MOS.dirty) { MOS.dirty = false; requestAnimationFrame(drawMosaic); }
+}
+function mosaicHit(e) {
+  const r = mos.getBoundingClientRect(), s = MOS.s, x = e.clientX - r.left - MOS.ox, y = e.clientY - r.top - MOS.oy;
+  if (x < 0 || y < 0) return -1; const c = Math.floor(x/(s+1)), rr = Math.floor(y/(s+1)), i = rr*MOS.cols + c;
+  return c < MOS.cols && i < ALL.length ? i : -1;
+}
+mos.onmousemove = e => { const i = mosaicHit(e); if (i !== MOS.hover) { MOS.hover = i; MOS.dirty = true; requestAnimationFrame(drawMosaic); } i >= 0 ? showTip(e, tipHtml(ALL[i])) : hideTip(); };
+mos.onmouseleave = () => { MOS.hover = -1; MOS.dirty = true; requestAnimationFrame(drawMosaic); hideTip(); };
+mos.onclick = e => { const i = mosaicHit(e); if (i >= 0) openInsp(i); };
+$("expand").onclick = () => { $("hero").classList.toggle("full"); mos.style.height = $("hero").classList.contains("full") ? "100%" : ""; layoutMosaic(); MOS.t0 = performance.now() - 1e6; requestAnimationFrame(drawMosaic); };
+function startMosaic() { mos.style.height = "420px"; layoutMosaic(); MOS.t0 = performance.now(); requestAnimationFrame(drawMosaic); }
+
+// ---------- board (nested boxes) ----------
+function box(title, n, cls = "") { const d = document.createElement("details"); d.open = true; d.className = "box " + cls; d.innerHTML = `<summary><span>${title}</span><span class="n">${n}</span></summary><div class="inner"></div>`; return d; }
+(function () {
+  const top = box("All rollouts", ALL.length, "top"); $("board").appendChild(top);
+  groups.forEach(g => {
+    const runs = B.runs.filter(r => r.group === g);
+    const gb = box(esc(g), runs.length + (runs.length === 1 ? " run" : " runs"), "grp" + (runs.length >= 3 ? " three" : "")); top.querySelector(".inner").appendChild(gb);
+    runs.forEach(run => {
+      const items = ALL.filter(x => x.run === run), p = items.filter(x => state(x.ro) === "p").length;
+      const rb = box(`<span class="sw" style="background:${mcol(run.model)}"></span> ${esc(run.model)}`, `${p}/${items.length}`, "run");
+      gb.querySelector(".inner").appendChild(rb);
+      famOrder.forEach(f => {
+        const fi = items.filter(x => x.task.family === f); if (!fi.length) return;
+        const fp = fi.filter(x => state(x.ro) === "p").length;
+        const fb = box(esc(famName(f)), `${fp}/${fi.length}`); fb.title = (FAM[f]||{}).measures || "";
+        const grid = document.createElement("div"); grid.className = "famgrid"; grid.style.gridTemplateColumns = "repeat(3, 22px)";
+        cardsOf(f).forEach(c => LV.forEach(l => { const it = fi.find(x => x.tid === `${c}-${l}`); grid.appendChild(it ? tileCanvas(it) : document.createElement("span")); }));
+        fb.querySelector(".inner").appendChild(grid); rb.querySelector(".inner").appendChild(fb);
+      });
+    });
+  });
+})();
+
+// ---------- breakdown charts (one group at a time) ----------
+let G = groups[0];
+$("gfilter").innerHTML = groups.map(g => `<button data-g="${esc(g)}" aria-pressed="${g === G}">${esc(g)}</button>`).join("");
+$("gfilter").onclick = e => { const g = e.target.dataset.g; if (!g) return; G = g; $("gfilter").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.g === g)); charts(); };
+function agg(run, keyf) { const o = {}; ALL.filter(x => x.run === run).forEach(x => { const k = keyf(x); (o[k] = o[k] || {p:0, n:0, b:0}); o[k].n++; o[k].p += state(x.ro) === "p"; o[k].b += x.ro.blank; }); return o; }
+function grouped(svg, runs, cats, label, sub, getA) {
+  const W = svg.clientWidth || 1000, L = 170, Rm = 60, bh = 12, gap = 2, gp = 14, gh = runs.length*(bh+gap) - gap, H = 22 + cats.length*(gh+gp);
+  svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const x = v => L + (W-L-Rm)*v; let s = "";
+  [0,.25,.5,.75,1].forEach(t => s += `<line class="gl" x1="${x(t)}" x2="${x(t)}" y1="0" y2="${H-18}"/><text x="${x(t)}" y="${H-3}" text-anchor="middle">${t*100}%</text>`);
+  cats.forEach((c, ci) => { const y0 = ci*(gh+gp) + 3;
+    s += `<text class="cat" x="0" y="${y0+gh/2}">${esc(label(c))}</text><text class="catsub" x="0" y="${y0+gh/2+14}">${esc(sub(c))}</text>`;
+    runs.forEach((r, ri) => { const a = getA(r, c); if (!a) return; const v = a.p/a.n, y = y0 + ri*(bh+gap), w = Math.max(x(v)-L, 0);
+      const d = w > 4 ? `M${L},${y}h${w-4}a4,4 0 0 1 4,4v${bh-8}a4,4 0 0 1 -4,4h${-(w-4)}z` : `M${L},${y}h${w}v${bh}h${-w}z`;
+      s += `<path d="${d}" fill="${mcol(r.model)}"><title>${esc(r.model)}: ${a.p}/${a.n} passed, ${a.b} blank</title></path><text class="val" x="${x(v)+5}" y="${y+bh-2}">${pct(v)}</text>`; }); });
+  svg.innerHTML = s;
+}
+function charts() {
+  const runs = B.runs.filter(r => r.group === G);
+  const lg = runs.map(r => `<span><span class="sw" style="background:${mcol(r.model)}"></span>${esc(r.model)}</span>`).join("");
+  $("lg1").innerHTML = lg; $("lg2").innerHTML = lg;
+  $("noisenote").textContent = "Quiet = the clean recording; medium = restaurant noise about 10 to 12 dB under the voice; heavy = noise about as loud as the voice.";
+  const nA = Object.fromEntries(runs.map(r => [r.id, agg(r, x => x.task.noise)])), fA = Object.fromEntries(runs.map(r => [r.id, agg(r, x => x.task.family)]));
+  grouped($("cnoise"), runs, LV, l => LVN[l], l => `${Object.values(B.tasks).filter(t => t.noise === l).length} tasks`, (r, c) => nA[r.id][c]);
+  grouped($("cfam"), runs, famOrder, famName, f => `${Object.values(B.tasks).filter(t => t.family === f).length} tasks`, (r, c) => fA[r.id][c]);
+  const MET = [["reward","Exact match (the score)",1],["item_qty_match","Right items and quantities",1],["modifier_f1","Toppings and changes (F1, 0 to 1)",1],["attribution_errors","Rang up a stranger's item",0],["bystander_errors","Bystander item added",0],["ghost_rollback_errors","Cancelled item kept",0],["catastrophic_fail","Catastrophic failure",0]];
+  $("mtable").innerHTML = `<table class="t"><tr><th></th>${runs.map(r => `<th><span class="sw" style="background:${mcol(r.model)}"></span> ${esc(r.model)}</th>`).join("")}</tr>` +
+    `<tr><td>Gave an answer</td>${runs.map(r => { const ro = Object.values(r.rollouts); return `<td>${ro.filter(x => !x.blank).length} of ${ro.length}</td>`; }).join("")}</tr>` +
+    MET.map(([k, l, hi]) => { const vs = runs.map(r => r.metrics[k]); const best = hi ? Math.max(...vs) : Math.min(...vs);
+      return `<tr><td>${l}</td>${vs.map(v => `<td style="${v === best ? "font-weight:650" : ""}">${v == null ? "n/a" : k === "modifier_f1" ? v.toFixed(2) : pct(v)}</td>`).join("")}</tr>`; }).join("") + "</table>";
+}
+
+// ---------- inspector ----------
+let CUR = -1;
+const aud = $("aud");
+function crumb(txt, fn) { return fn ? `<a data-fn="${fn}">${esc(txt)}</a>` : `<span>${esc(txt)}</span>`; }
+function openInsp(i) {
+  CUR = i; const it = ALL[i]; hideTip(); $("insp").classList.add("on"); document.body.style.overflow = "hidden";
+  history.replaceState(null, "", "#" + key(it));
+  const t = it.task, run = it.run, ro = it.ro, st = state(ro);
+  const cardTasks = ALL.filter(x => x.run === run && x.task.card === t.card);
+  $("crumbs").innerHTML = [crumb("All rollouts", "close"), crumb(run.group), crumb(run.model), crumb(famName(t.family)), crumb(LVN[t.noise]), crumb(`Recording ${t.card}`)].join('<span class="sep">›</span>')
+    + ` <span class="sep">|</span> <span class="mono">${esc(it.tid)}</span>`;
+  $("crumbs").querySelectorAll("a[data-fn=close]").forEach(a => a.onclick = closeInsp);
+  $("ipos").textContent = `${(i+1).toLocaleString()} of ${ALL.length.toLocaleString()}`;
+  // ----- left -----
+  const tokOut = ro.attempts.reduce((a, b) => a + (b.out_tokens||0), 0), secs = ro.attempts.reduce((a, b) => a + (b.secs||0), 0);
+  const fam = FAM[t.family] || {};
+  const rolesHere = [...new Set(t.lines.map(l => l.role))];
+  $("left").innerHTML = `
+  <div class="card"><h3>What the model heard <span class="faint" style="font-weight:400">· ${LVN[t.noise]}${t.snr_db != null ? `, voice ${t.snr_db} dB over the noise` : ""}</span></h3>
+    <canvas id="wave"></canvas>
+    <div class="ctrls"><button class="btn" id="arew" title="Restart">↺</button><button class="btn" id="aplay" title="Play / pause (space)">▶ Play</button>
+      <div class="legend" style="margin:0">${rolesHere.map(r => `<span><span class="lg" style="background:${roleCol(r)}"></span>${esc(ROLEN[r]||r)}</span>`).join("")}</div>
+      <span class="time" id="atime">0:00 / ${fmtT(t.wave.secs)}</span></div>
+    <div class="script" id="script">${t.lines.map((l, k) => `<div class="ln" data-k="${k}"><span class="tm">${l.start != null ? fmtT(l.start) + "–" + fmtT(l.end) : ""}</span><span class="role" style="background:${roleCol(l.role)}">${esc(l.role)}</span><span>${esc(l.text)}</span></div>`).join("")}</div>
+    <div class="note">The script is what each person was asked to say, word for word. Colored bands on the waveform show when each line plays.</div>
+  </div>
+  <div class="card"><h3>Ticket vs gold</h3>${ticketTable(it)}</div>
+  <table class="kv">
+    <tr><td>Model</td><td><span class="sw" style="background:${mcol(run.model)}"></span> ${esc(run.model)} <span class="faint">${esc(run.org)}</span></td></tr>
+    <tr><td>Agent</td><td>${esc(run.agent)} · ${esc(run.group)}</td></tr>
+    <tr><td>Family</td><td>${esc(fam.name || t.family)}: <span class="muted">${esc(fam.measures || "")}</span></td></tr>
+    <tr><td>Noise</td><td>${LVN[t.noise]}${t.snr_db != null ? ` (voice ${t.snr_db} dB over noise)` : " (clean recording)"}</td></tr>
+    <tr><td>Venue</td><td>${esc(t.venue)}</td></tr>
+    <tr><td>Result</td><td><span class="pill ${st}">${stLabel(st)}</span> · ${tokOut.toLocaleString()} tokens generated · ${secs.toFixed(1)} s</td></tr>
+    <tr><td>Tries</td><td>${ro.attempts.length}</td></tr>
+    <tr><td>Task id</td><td class="mono">${esc(it.tid)}</td></tr>
+  </table>
+  <h3 style="font-size:14px;margin:18px 0 6px">This recording across the board</h3>
+  <div class="strip" id="strip"></div>
+  <p class="note">${acrossNote(t.card)} The outlined one is open.</p>
+  <div class="where"><b>Where this came from</b><br>
+    <b>The evaluation</b> of ${esc(run.model)} (${esc(run.org)}) by agent <code>${esc(run.agent)}</code> on task <code>${esc(it.tid)}</code>, Valkyrie run <code>${esc(run.id)}</code>, dataset <code>${esc(run.dataset)}</code>.
+    The recording is card <code>${esc(t.card)}</code> in <code>scenarios/cards.yaml</code>, spoken by real people; the noisy versions are mixed in <code>data/clips/${esc(t.card)}/</code>. The task folder is built by <code>scenarios/build_recorded.py</code> and graded by <code>scenarios/grader.py</code>.
+    <div class="note mono">${esc(run.run_cmd || "")}</div></div>`;
+  // strip: runs × noise for this card
+  const strip = $("strip"); strip.style.gridTemplateColumns = `auto repeat(3, 26px)`;
+  strip.innerHTML = `<span></span>` + LV.map(l => `<span class="faint" style="font-size:11px;text-align:center">${l}</span>`).join("");
+  B.runs.forEach(r => { const lab = document.createElement("span"); lab.innerHTML = `<span class="sw" style="background:${mcol(r.model)}"></span> ${esc(r.model)} <span class="faint">${esc(r.group.split(":")[0])}</span>`; strip.appendChild(lab);
+    LV.forEach(l => { const x = byKey[`${r.short}/${t.card}-${l}`]; strip.appendChild(x ? tileCanvas(x, 22, "tile" + (x.i === i ? " cur" : "")) : document.createElement("span")); }); });
+  // ----- right -----
+  const instr = B.instructions[t.instruction] || "", menu = B.menus[t.menu] || "";
+  const v2 = ro.attempts.length > 1 || /3 tries/.test(run.group);
+  let right = `<div class="msg sys"><div class="who">Task instruction <span class="chip">instruction.md</span></div><pre>${esc(instr)}</pre></div>
+  <details class="menu" style="margin:-6px 0 14px"><summary>menu.json (sent with the instruction)</summary><pre style="max-height:300px;overflow:auto;font-size:11.5px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px">${esc(menu)}</pre></details>
+  <div class="msg sys"><div class="who">Audio <span class="chip">clip.mp3 attached to the message</span></div><pre>🔊 ${fmtT(t.wave.secs)} of counter audio (${LVN[t.noise].toLowerCase()})${ro.attempts[0] && ro.attempts[0].audio_tokens ? `, ${ro.attempts[0].audio_tokens} audio tokens` : ""}. The model is told: "Listen to the audio, then reply with ONLY the ticket JSON."</pre></div>`;
+  ro.attempts.forEach((a, k) => {
+    if (a.error) { right += `<div class="msg"><div class="who bad">Agent error</div><pre>${esc(a.error)}</pre></div>`; return; }
+    if (k > 0) right += `<div class="msg sys"><div class="who">Agent <span class="chip">retry ${k}</span></div><pre>The previous answer had no usable ticket, so the agent asked again with the same audio plus: "IMPORTANT: the audio clip is attached to this message. You can hear it directly; there is nothing to fetch and no tool to call. Listen to it and answer with ONLY the ticket JSON object..."</pre></div>`;
+    const capHit = a.out_tokens && (a.out_tokens === 2000 || a.out_tokens === 16000);
+    right += `<div class="msg"><div class="who" style="color:${mcol(run.model)}">${esc(run.model)} <span class="chip">try ${a.n} · ${a.secs}s · ${a.out_tokens ?? "?"} tokens out${a.thinking_tokens ? `, ${a.thinking_tokens} thinking` : ""}</span></div>
+      ${a.output ? `<pre>${esc(a.output)}</pre>` : `<pre class="empty">(no visible text: the model returned an empty reply)</pre>`}
+      ${capHit && !a.output ? `<div class="note bad">It used its whole ${a.out_tokens.toLocaleString()}-token budget thinking and never wrote the answer.</div>` : ""}
+      ${a.output && a.output.length >= 590 ? `<div class="note">The agent's log keeps only the first 600 characters of each reply; the full ticket it wrote is below.</div>` : ""}</div>`;
+  });
+  if (!ro.attempts.length) right += `<div class="msg"><pre class="empty">(no model output found in this task's log)</pre></div>`;
+  right += `<div class="msg"><div class="who">Ticket written <span class="chip">/logs/artifacts/ticket.json, as the grader read it</span></div><pre>${esc(JSON.stringify(ro.ticket, null, 1))}</pre></div>`;
+  right += `<div class="msg"><div class="who">Grader <span class="chip">scenarios/grader.py</span></div><pre>${esc(graderText(it))}</pre></div>`;
+  $("right").innerHTML = right; $("right").scrollTop = 0; $("left").scrollTop = 0;
+  // audio
+  aud.pause(); aud.src = t.audio; aud.currentTime = 0; $("aplay").textContent = "▶ Play";
+  $("aplay").onclick = togglePlay; $("arew").onclick = () => { aud.currentTime = 0; drawWave(); };
+  $("wave").onclick = e => { const r = $("wave").getBoundingClientRect(); aud.currentTime = (e.clientX - r.left)/r.width * t.wave.secs; drawWave(); };
+  drawWave();
+}
+function togglePlay() { if (aud.paused) { aud.play().catch(() => {}); $("aplay").textContent = "❚❚ Pause"; tick(); } else { aud.pause(); $("aplay").textContent = "▶ Play"; } }
+aud.onended = () => { $("aplay") && ($("aplay").textContent = "▶ Play"); drawWave(); };
+function tick() { drawWave(); if (!aud.paused) requestAnimationFrame(tick); }
+function fmtT(s) { s = Math.max(0, s||0); return `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2, "0")}`; }
+function drawWave() {
+  const it = ALL[CUR], t = it.task, c = $("wave"); if (!c) return;
+  const dpr = devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight; c.width = W*dpr; c.height = H*dpr;
+  const ctx = c.getContext("2d"); ctx.scale(dpr, dpr); ctx.clearRect(0, 0, W, H);
+  const secs = t.wave.secs || 1, X = s => s/secs*W;
+  // speaker bands: one lane per line so overlaps stay visible
+  const lanes = t.lines.length || 1, laneH = 10;
+  t.lines.forEach((l, k) => { if (l.start == null) return; ctx.fillStyle = roleCol(l.role); ctx.globalAlpha = .9; ctx.fillRect(X(l.start), H - lanes*laneH + k*laneH + 2, Math.max(2, X(l.end) - X(l.start)), laneH - 3); });
+  ctx.globalAlpha = 1;
+  const pk = t.wave.peaks, mid = (H - lanes*laneH)/2, amp = mid - 6, bw = W/pk.length, now = aud.currentTime || 0;
+  pk.forEach((p, k) => { const x = k*bw, h = Math.max(1, p*amp*1.6); ctx.fillStyle = (x < X(now)) ? css("--ink") : css("--ink-3"); ctx.fillRect(x, mid - Math.min(h, amp), Math.max(1, bw - 1), Math.min(h, amp)*2); });
+  ctx.fillStyle = "#1f5fbf"; ctx.fillRect(X(now) - 1, 0, 2, H);
+  const at = $("atime"); if (at) at.textContent = `${fmtT(now)} / ${fmtT(secs)}`;
+  document.querySelectorAll("#script .ln").forEach(el => { const l = t.lines[+el.dataset.k]; el.classList.toggle("on", !aud.paused && l.start != null && now >= l.start && now <= l.end); });
+}
+function ticketTable(it) {
+  const t = it.task, ro = it.ro, exp = (t.expected || {}).items || [], got = ro.ticket.items || [];
+  const extra = new Set((ro.extra||[]).map(idOf)), miss = new Set((ro.missing||[]).map(idOf));
+  const ids = [...new Set([...exp.map(i => i.id), ...got.map(i => i.id)])];
+  const cell = i => i ? `${i.qty||1}× <b>${esc(i.id)}</b>${(i.mods||[]).length ? ` <span class="mods">${i.mods.map(esc).join(", ")}</span>` : ""}` : `<span class="faint">·</span>`;
+  let h = `<table class="tk"><tr><th>Gold order</th><th>Model rang up</th><th></th></tr>`;
+  ids.forEach(id => { const e = exp.find(i => i.id === id), g = got.find(i => i.id === id);
+    const mark = !e ? `<span class="bad">✗ shouldn't be here</span>` : !g ? `<span class="bad">✗ missed</span>` : (extra.has(id) || miss.has(id)) ? `<span class="bad">✗ wrong qty or toppings</span>` : `<span class="ok">✓</span>`;
+    h += `<tr><td>${cell(e)}</td><td>${cell(g)}</td><td>${mark}</td></tr>`; });
+  if (!ids.length) h += `<tr><td colspan="3" class="faint">(no items expected, none rung up)</td></tr>`;
+  h += `<tr><td>action <code>${esc((t.expected||{}).action)}</code></td><td>action <code>${esc(ro.action)}</code></td><td>${ro.action === (t.expected||{}).action ? '<span class="ok">✓</span>' : '<span class="bad">✗</span>'}</td></tr></table>`;
+  if ((t.forbidden||{}).bystander?.length || (t.forbidden||{}).rollback?.length || (t.forbidden||{}).rejected_upsell?.length)
+    h += `<div class="note">Must not be rung up: ${Object.entries(t.forbidden).filter(([, v]) => v.length).map(([k, v]) => `${esc(v.join(", "))} <span class="faint">(${k.replace("_", " ")})</span>`).join("; ")}</div>`;
+  if ((t.unavailable||[]).length) h += `<div class="note">Not on the menu (reply should say so): ${esc(t.unavailable.join(", "))}</div>`;
+  h += `<div style="margin-top:8px;font-size:13px"><b>Said to the customer:</b> ${ro.reply ? `“${esc(ro.reply)}”` : '<span class="faint">(nothing)</span>'}</div>`;
+  return h;
+}
+function graderText(it) {
+  const ro = it.ro, s = ro.scores, L = [];
+  L.push(`reward ${s.reward}   exact_match ${s.exact_match}   item_qty_match ${s.item_qty_match}   modifier_f1 ${s.modifier_f1 != null ? (+s.modifier_f1).toFixed(2) : "n/a"}`);
+  L.push(`attribution_errors ${s.attribution_errors}   bystander ${s.bystander_errors}   upsell ${s.upsell_errors}   rollback ${s.ghost_rollback_errors}   catastrophic ${s.catastrophic_fail}`);
+  if ((ro.missing||[]).length) L.push(`missing: ${ro.missing.join("  ")}`);
+  if ((ro.extra||[]).length) L.push(`extra:   ${ro.extra.join("  ")}`);
+  const fh = Object.entries(ro.forbidden_hits || {}).filter(([, v]) => v && v.length); if (fh.length) L.push("forbidden hits: " + fh.map(([k, v]) => `${k}=${v.join(",")}`).join("  "));
+  if ((ro.off_menu_rung||[]).length) L.push(`off-menu rung up: ${ro.off_menu_rung.join(", ")}`);
+  L.push(`action ${ro.action} (expected ${ro.expected_action})`);
+  return L.join("\n");
+}
+function acrossNote(card) {
+  const xs = ALL.filter(x => x.task.card === card), c = {p:0, f:0, b:0}; xs.forEach(x => c[state(x.ro)]++);
+  return `${xs.length} rollouts of recording ${esc(card)} (${B.runs.length} runs × 3 noise levels): ${c.p} passed, ${c.f} wrong, ${c.b} blank.`;
+}
+function closeInsp() { aud.pause(); $("insp").classList.remove("on"); document.body.style.overflow = ""; history.replaceState(null, "", location.pathname); CUR = -1; }
+$("iback").onclick = closeInsp; $("iclose").onclick = closeInsp;
+$("iprev").onclick = () => openInsp((CUR - 1 + ALL.length) % ALL.length);
+$("inext").onclick = () => openInsp((CUR + 1) % ALL.length);
+addEventListener("keydown", e => { if (CUR < 0) { if (e.key === "Escape") $("hero").classList.remove("full"); return; }
+  if (e.key === "ArrowRight") $("inext").click(); else if (e.key === "ArrowLeft") $("iprev").click(); else if (e.key === "Escape") closeInsp(); else if (e.key === " ") { e.preventDefault(); togglePlay(); } });
+addEventListener("resize", () => { layoutMosaic(); MOS.dirty = true; requestAnimationFrame(drawMosaic); charts(); if (CUR >= 0) drawWave(); });
+
+startMosaic(); charts();
+function fromHash() { const k = decodeURIComponent(location.hash.slice(1)); if (byKey[k] && (CUR < 0 || key(ALL[CUR]) !== k)) openInsp(byKey[k].i); }
+addEventListener("hashchange", fromHash); fromHash();
+</script>
+</body>
+</html>

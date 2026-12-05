@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CounterOps: 3 audio models on the recorded set</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+.viz-root{color-scheme:light;
+  --surface-0:#f6f6f4;--surface-1:#ffffff;--border:#e3e3e0;--grid:#ececea;
+  --text-primary:#191919;--text-secondary:#666666;--text-tertiary:#8a8a8a;
+  --series-1:#257de0;--series-2:#f47230;--series-3:#00b894;
+  --pass:#2370cd;--pass-ink:#ffffff;--fail:#efefef;--fail-ink:#8a8a8a;--none-a:#d9d9d6;--none-b:#f6f6f4}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;
+  --surface-0:#111111;--surface-1:#191919;--border:#2e2e2e;--grid:#262626;
+  --text-primary:#efefef;--text-secondary:#9c9c9c;--text-tertiary:#777777;
+  --series-1:#338ced;--series-2:#e76624;--series-3:#00a888;
+  --pass:#338ced;--pass-ink:#0b1a2e;--fail:#2a2a2a;--fail-ink:#8a8a8a;--none-a:#3a3a3a;--none-b:#1f1f1f}}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif}
+.viz-root{background:var(--surface-0);color:var(--text-primary);min-height:100vh;padding:32px 24px 64px}
+.wrap{max-width:1080px;margin:0 auto}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:17px;margin:0 0 2px}
+.sub{color:var(--text-secondary);margin:0 0 24px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:20px 22px;margin-bottom:20px}
+.note{color:var(--text-secondary);font-size:13px;margin:0 0 14px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.tile{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.tile .who{display:flex;align-items:center;gap:8px;font-weight:600}
+.tile .org{color:var(--text-tertiary);font-weight:400;font-size:12px}
+.sw{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+.big{font-size:40px;font-weight:650;letter-spacing:-.02em;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.kv{display:flex;justify-content:space-between;color:var(--text-secondary);font-size:13px;font-variant-numeric:tabular-nums;border-top:1px solid var(--grid);padding-top:6px;margin-top:6px}
+.kv b{color:var(--text-primary);font-weight:600}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--text-secondary);margin:4px 0 12px;flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:6px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+svg text{fill:var(--text-secondary);font-size:12px}
+svg .val{fill:var(--text-primary);font-size:11px;font-variant-numeric:tabular-nums}
+svg .cat{fill:var(--text-primary);font-size:13px;font-weight:600}
+svg .catsub{fill:var(--text-tertiary);font-size:11px}
+.gridline{stroke:var(--grid)}
+.hit{fill:transparent;cursor:default}
+.hit:hover+rect,.bar:hover{opacity:.85}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13px}
+th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--grid)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--text-secondary);font-weight:500}
+td.d{color:var(--text-tertiary);font-size:12px;text-align:left}
+details{margin-top:10px}summary{cursor:pointer;color:var(--text-secondary);font-size:13px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.filters button{font:inherit;font-size:13px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary);border-radius:999px;padding:4px 12px;cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+.tg{border-collapse:separate;border-spacing:2px;width:auto}
+.tg th,.tg td{border:none;padding:0;text-align:center}
+.tg thead th{font-size:11px;color:var(--text-secondary);padding:2px 4px;font-weight:500}
+.tg thead tr:first-child th{font-size:12px;color:var(--text-primary);font-weight:600;padding-bottom:2px}
+.tg td.lab{text-align:left;padding-right:12px;font-size:12px;white-space:nowrap}
+.tg td.lab small{color:var(--text-tertiary)}
+.cell{width:34px;height:26px;border-radius:4px;font-size:12px;line-height:26px;cursor:default;font-weight:600}
+.cell.p{background:var(--pass);color:var(--pass-ink)}
+.cell.f{background:var(--fail);color:var(--fail-ink)}
+.cell.n{background:repeating-linear-gradient(45deg,var(--none-a) 0 3px,var(--none-b) 3px 6px);color:var(--text-secondary)}
+.cell:hover{outline:2px solid var(--text-primary);outline-offset:1px}
+.gap{width:10px}
+.famrow td{padding-top:10px!important;font-size:12px;font-weight:600;color:var(--text-secondary);text-align:left}
+#tip{position:fixed;pointer-events:none;z-index:9;max-width:380px;background:var(--surface-1);color:var(--text-primary);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:12px;box-shadow:0 6px 24px rgba(0,0,0,.14);display:none;line-height:1.45}
+#tip .h{font-weight:650;font-size:13px;margin-bottom:4px}
+#tip .m{color:var(--text-secondary)}
+#tip code{font-size:11px}
+.find{border-left:3px solid var(--series-2);padding:2px 0 2px 12px;margin:10px 0}
+.foot{color:var(--text-tertiary);font-size:12px}
+.foot code{font-size:11px}
+@media (max-width:820px){.tiles,.row2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="viz-root"><div class="wrap">
+<h1>Which audio model takes the order best?</h1>
+<p class="sub">CounterOps recorded set, 87 tasks: 29 real recorded counter orders, each played at 3 background-noise levels. One shared agent (<code>audio-native</code>) sends the raw audio to each model. A task passes only if the ticket matches the gold order exactly.</p>
+
+<div class="tiles" id="tiles"></div>
+
+<div class="card">
+  <h2>What stands out</h2>
+  <div id="findings"></div>
+</div>
+
+<div class="card">
+  <h2>By background noise</h2>
+  <p class="note"><b>Quiet</b> = the clean recording. <b>Medium</b> = real restaurant noise mixed in, the voice about 10 to 12 dB louder than the noise. <b>Heavy</b> = noise about as loud as the voice (usually between 2 dB quieter and 8 dB louder). 29 tasks per level.</p>
+  <div class="legend" id="lg1"></div>
+  <svg id="noise" width="100%" height="260" role="img" aria-label="Pass rate by noise level for each model"></svg>
+  <details><summary>Table view</summary><div id="noiseT"></div></details>
+</div>
+
+<div class="card">
+  <h2>By task family</h2>
+  <p class="note">Each family tests one skill. The number under each name is how many tasks it has (recordings times 3 noise levels).</p>
+  <div class="legend" id="lg2"></div>
+  <svg id="fam" width="100%" height="420" role="img" aria-label="Pass rate by task family for each model"></svg>
+  <details><summary>Table view</summary><div id="famT"></div></details>
+</div>
+
+<div class="card">
+  <h2>Partial credit and mistakes</h2>
+  <p class="note">The pass rate is all-or-nothing. These show how close each model got, and which kinds of wrong items it added. Error rates are the share of tasks where that mistake happened at least once. Lower is better for every error row.</p>
+  <div id="metricsT"></div>
+</div>
+
+<div class="card">
+  <h2>Every task</h2>
+  <p class="note">One row per recording, one column per noise level and model. Hover any square to see the ticket the model wrote and what the grader flagged.</p>
+  <div class="legend"><span><span class="cell p" style="width:26px;height:18px;line-height:18px;font-size:11px">✓</span>pass</span><span><span class="cell f" style="width:26px;height:18px;line-height:18px;font-size:11px">✗</span>wrong ticket</span><span><span class="cell n" style="width:26px;height:18px;line-height:18px;font-size:11px">–</span>no answer (empty ticket and empty reply)</span></div>
+  <div class="filters" id="filters"></div>
+  <div style="overflow-x:auto"><table class="tg" id="grid"></table></div>
+</div>
+
+<p class="foot" id="foot"></p>
+</div></div>
+<div id="tip"></div>
+<script>
+const B = __DATA__;
+const R = B.runs, FAM = B.families, LV = ["quiet","medium","heavy"];
+const COL = i => `var(--series-${i+1})`;
+const pct = x => (x*100).toFixed(1)+"%";
+const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const tip = document.getElementById("tip");
+function showTip(e,html){tip.innerHTML=html;tip.style.display="block";moveTip(e)}
+function moveTip(e){const w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-14;tip.style.left=x+"px";tip.style.top=y+"px"}
+function hideTip(){tip.style.display="none"}
+const fam = id => id.split("-")[0], lvl = id => id.split("-").pop(), card = id => id.split("-").slice(0,2).join("-");
+
+// per-run aggregates
+R.forEach(r=>{
+  const T=Object.entries(r.tasks);
+  r.n=T.length; r.ans=T.filter(([,t])=>!t.noanswer).length;
+  r.passAns=T.filter(([,t])=>!t.noanswer&&t.reward===1).length;
+  r.by=(key)=>{const g={};T.forEach(([id,t])=>{const k=key(id);(g[k]=g[k]||{p:0,n:0,na:0});g[k].n++;g[k].p+=t.reward;g[k].na+=t.noanswer?1:0});return g};
+  r.noise=r.by(lvl); r.fam=r.by(fam);
+});
+
+// tiles
+document.getElementById("tiles").innerHTML=R.map((r,i)=>`<div class="tile">
+  <div class="who"><span class="sw" style="background:${COL(i)}"></span>${esc(r.name)} <span class="org">${esc(r.org)}</span></div>
+  <div class="big">${r.score.toFixed(1)}%</div>
+  <div style="color:var(--text-secondary);font-size:13px">tasks passed (${Math.round(r.score*r.n/100)} of ${r.n})</div>
+  <div class="kv"><span>Gave an answer</span><b>${r.ans} of ${r.n}</b></div>
+  <div class="kv"><span>Pass rate when it answered</span><b>${pct(r.passAns/r.ans)}</b></div>
+</div>`).join("");
+
+// legends
+const lg=R.map((r,i)=>`<span><span class="sw" style="background:${COL(i)}"></span>${esc(r.name)}</span>`).join("");
+lg1.innerHTML=lg; lg2.innerHTML=lg;
+
+// horizontal grouped bars
+function grouped(svg, cats, labelOf, subOf, getter, tipOf){
+  const W=svg.clientWidth||1000, L=170, Rm=56, bh=14, gap=2, gpad=16;
+  const gh=R.length*(bh+gap)-gap; const H=24+cats.length*(gh+gpad);
+  svg.setAttribute("height",H); svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const x=v=>L+(W-L-Rm)*v; let s="";
+  [0,.25,.5,.75,1].forEach(t=>{s+=`<line class="gridline" x1="${x(t)}" x2="${x(t)}" y1="0" y2="${H-20}"/><text x="${x(t)}" y="${H-4}" text-anchor="middle">${t*100}%</text>`});
+  cats.forEach((c,ci)=>{
+    const y0=ci*(gh+gpad)+4;
+    s+=`<text class="cat" x="0" y="${y0+gh/2-1}">${esc(labelOf(c))}</text><text class="catsub" x="0" y="${y0+gh/2+14}">${esc(subOf(c))}</text>`;
+    R.forEach((r,ri)=>{const v=getter(r,c), y=y0+ri*(bh+gap), w=Math.max(x(v)-L,0);
+      const d = w>4 ? `M${L},${y}h${w-4}a4,4 0 0 1 4,4v${bh-8}a4,4 0 0 1 -4,4h${-(w-4)}z` : `M${L},${y}h${w}v${bh}h${-w}z`;
+      s+=`<path class="bar" d="${d}" fill="${COL(ri)}"/><text class="val" x="${x(v)+6}" y="${y+bh-3}">${pct(v)}</text>`;
+      s+=`<rect class="hit" x="${L}" y="${y-1}" width="${W-L}" height="${bh+2}" data-r="${ri}" data-c="${esc(c)}"/>`});
+  });
+  svg.innerHTML=s;
+  svg.querySelectorAll(".hit").forEach(h=>{h.addEventListener("mousemove",e=>showTip(e,tipOf(R[+h.dataset.r],h.dataset.c,+h.dataset.r)));h.addEventListener("mouseleave",hideTip)});
+}
+const famIds=Object.keys(FAM);
+function tipAgg(g,label){return (r,c,i)=>{const a=r[g][c];return `<div class="h"><span class="sw" style="background:${COL(i)}"></span> ${esc(r.name)} · ${esc(label(c))}</div>${a.p} of ${a.n} passed (${pct(a.p/a.n)})<br><span class="m">No answer on ${a.na} of ${a.n}. Pass rate when it answered: ${a.n-a.na?pct(a.p/(a.n-a.na)):"n/a"}</span>`}}
+const famName=f=>FAM[f].name, LVN={quiet:"Quiet",medium:"Medium noise",heavy:"Heavy noise"};
+function draw(){
+  grouped(document.getElementById("noise"), LV, l=>LVN[l], l=>"29 tasks", (r,l)=>r.noise[l].p/r.noise[l].n, tipAgg("noise",l=>LVN[l]));
+  const order=famIds.slice().sort((a,b)=>R.reduce((s,r)=>s+r.fam[b].p/r.fam[b].n,0)-R.reduce((s,r)=>s+r.fam[a].p/r.fam[a].n,0));
+  grouped(document.getElementById("fam"), order, famName, f=>`${R[0].fam[f].n} tasks`, (r,f)=>r.fam[f].p/r.fam[f].n, (r,c,i)=>tipAgg("fam",famName)(r,c,i)+`<div class="m" style="margin-top:4px">${esc(FAM[c].measures)}</div>`);
+}
+// tables
+function aggTable(g,cats,label,desc){return `<table><tr><th></th>${R.map(r=>`<th>${esc(r.name)}</th>`).join("")}<th></th></tr>`+cats.map(c=>`<tr><td>${esc(label(c))}</td>${R.map(r=>`<td>${pct(r[g][c].p/r[g][c].n)} <span style="color:var(--text-tertiary)">(${r[g][c].p}/${r[g][c].n}, ${r[g][c].na} blank)</span></td>`).join("")}<td class="d">${esc(desc(c))}</td></tr>`).join("")+"</table>"}
+noiseT.innerHTML=aggTable("noise",LV,l=>LVN[l],()=> "");
+famT.innerHTML=aggTable("fam",famIds,famName,f=>FAM[f].measures);
+const MET=[["reward","Exact match (the score)","higher is better",1],["item_qty_match","Right items and quantities","ignores toppings and changes",1],["modifier_f1","Toppings and changes (F1)","0 to 1 overlap with the gold toppings",1],
+ ["attribution_errors","Rang up a stranger's item","someone else's order on the ticket",0],["bystander_errors","Bystander item added","item spoken by a non-customer",0],["upsell_errors","Rejected upsell added","item the customer said no to",0],["ghost_rollback_errors","Cancelled item kept","customer took it back, model kept it",0],["catastrophic_fail","Catastrophic failure","forbidden item rung up",0]];
+metricsT.innerHTML=`<table><tr><th></th>${R.map((r,i)=>`<th><span class="sw" style="background:${COL(i)}"></span> ${esc(r.name)}</th>`).join("")}<th></th></tr>`+MET.map(([k,l,d,hi])=>{const vs=R.map(r=>r.metrics[k]);const best=hi?Math.max(...vs):Math.min(...vs);return `<tr><td>${l}</td>${vs.map(v=>`<td style="${v===best?"font-weight:650":""}">${k==="modifier_f1"?v.toFixed(2):pct(v)}</td>`).join("")}<td class="d">${d}</td></tr>`}).join("")+
+ `<tr><td>Said "we don't have that" when asked for an off-menu item</td>${R.map(r=>`<td>${r.metrics.said_unavailable!=null?pct(r.metrics.said_unavailable):"n/a"}</td>`).join("")}<td class="d">off-menu family only</td></tr></table><p class="note" style="margin-top:8px">Bold = best of the three on that row. Careful with the error rows: a blank ticket can't contain a wrong item, so a model that often answers nothing (Inkling, Muse Spark) gets low error rates partly for free.</p>`;
+
+// findings (computed, not typed)
+(function(){
+  const [a,b,c]=R; const f=[];
+  const top=R.slice().sort((x,y)=>y.score-x.score);
+  f.push(`<b>${esc(top[0].name)}</b> leads at ${top[0].score.toFixed(1)}%, ${(top[0].score-top[1].score).toFixed(1)} points ahead of ${esc(top[1].name)} (${top[1].score.toFixed(1)}%). One run each, so gaps of a few points could be luck.`);
+  R.forEach(r=>{if(r.ans<r.n){const bl=LV.map(l=>`${r.noise[l].na} ${l}`).join(", ");
+    const why=(r.passAns/r.ans>=top[0].score/100)?`That beats ${esc(top[0].name)}'s ${top[0].score.toFixed(1)}%, so most of its gap is <i>not answering</i>, not answering wrong.`:`That is still below ${esc(top[0].name)}'s ${top[0].score.toFixed(1)}%, so it loses on both blanks and wrong answers.`;
+    f.push(`<b>${esc(r.name)} returned nothing on ${r.n-r.ans} of ${r.n} tasks</b> (empty ticket and empty reply; by noise: ${bl}). When it did answer it passed ${pct(r.passAns/r.ans)}. ${why}`)}});
+  R.forEach(r=>{const q=r.noise.quiet.p/r.noise.quiet.n,h=r.noise.heavy.p/r.noise.heavy.n;f.push(`${esc(r.name)}: ${pct(q)} in quiet, ${pct(h)} in heavy noise (${((q-h)*100).toFixed(0)} point drop).`)});
+  const hard=famIds.map(k=>[k,R.reduce((s,r)=>s+r.fam[k].p/r.fam[k].n,0)/R.length]).sort((x,y)=>x[1]-y[1])[0];
+  f.push(`Hardest family overall: <b>${esc(famName(hard[0]))}</b> (average ${pct(hard[1])} across the three models).`);
+  findings.innerHTML=f.map(x=>`<p class="find">${x}</p>`).join("");
+})();
+
+// task grid
+const cards=[...new Set(Object.keys(R[0].tasks).map(card))].sort();
+let ff="all";
+filters.innerHTML=["all",...famIds].map(k=>`<button data-k="${k}" aria-pressed="${k==="all"}">${k==="all"?"All families":esc(famName(k))}</button>`).join("");
+filters.onclick=e=>{const k=e.target.dataset.k;if(!k)return;ff=k;filters.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k));drawGrid()};
+function fmtItems(items){return (items||[]).map(it=>`${it.qty??1}× ${esc(it.id)}${it.mods&&it.mods.length?` <span class="m">(${it.mods.map(esc).join(", ")})</span>`:""}`).join("<br>")||'<span class="m">(none)</span>'}
+function cellTip(ri,id){const r=R[ri],t=r.tasks[id];const c=card(id),s=(B.snr[c]||{})[lvl(id)];
+  const flags=[["attribution_errors","stranger's item"],["bystander_errors","bystander item"],["upsell_errors","rejected upsell"],["ghost_rollback_errors","cancelled item kept"]].filter(([k])=>t[k]>0).map(([,l])=>l);
+  return `<div class="h"><span class="sw" style="background:${COL(ri)}"></span> ${esc(r.name)} · ${esc(id)}</div>
+  <div class="m">${esc(famName(fam(id)))} · ${LVN[lvl(id)]}${s!=null?` (voice ${s} dB over noise)`:""}</div>
+  <div style="margin:6px 0 2px"><b>${t.noanswer?"No answer":t.reward===1?"Pass":"Wrong ticket"}</b>${t.action!==t.expected?` · action <code>${esc(t.action)}</code>, expected <code>${esc(t.expected)}</code>`:""}</div>
+  ${B.gold[c]?`<div class="m">Gold: ${B.gold[c].map(esc).join(", ")}</div>`:""}
+  <div style="margin-top:4px">${fmtItems(t.items)}</div>
+  ${t.missing.length?`<div class="m" style="margin-top:4px">Missing: <code>${t.missing.map(esc).join(" ")}</code></div>`:""}
+  ${t.extra.length?`<div class="m">Extra: <code>${t.extra.map(esc).join(" ")}</code></div>`:""}
+  ${flags.length?`<div class="m">Flagged: ${flags.join(", ")}</div>`:""}
+  ${t.reply?`<div style="margin-top:4px">“${esc(t.reply.slice(0,220))}”</div>`:""}`}
+function drawGrid(){
+  let h=`<thead><tr><th></th>${LV.map(l=>`<th colspan="${R.length}">${LVN[l]}</th><th class="gap"></th>`).join("")}</tr><tr><th></th>${LV.map(()=>R.map((r,i)=>`<th title="${esc(r.name)}"><span class="sw" style="background:${COL(i)}"></span></th>`).join("")+"<th></th>").join("")}</tr></thead><tbody>`;
+  let last="";
+  cards.filter(c=>ff==="all"||fam(c)===ff).forEach(c=>{const f=fam(c);
+    if(f!==last){h+=`<tr class="famrow"><td colspan="${1+LV.length*(R.length+1)}">${esc(famName(f))}</td></tr>`;last=f}
+    h+=`<tr><td class="lab">${esc(c)} <small>${esc((B.gold[c]||[]).join(", ").slice(0,34))}</small></td>`;
+    LV.forEach(l=>{R.forEach((r,ri)=>{const id=`${c}-${l}`,t=r.tasks[id];
+      if(!t){h+=`<td><div class="cell f">·</div></td>`;return}
+      const k=t.noanswer?"n":t.reward===1?"p":"f";h+=`<td><div class="cell ${k}" data-r="${ri}" data-id="${id}">${k==="p"?"✓":k==="f"?"✗":"–"}</div></td>`});h+=`<td class="gap"></td>`});
+    h+="</tr>"});
+  grid.innerHTML=h+"</tbody>";
+  grid.querySelectorAll(".cell[data-id]").forEach(el=>{el.onmousemove=e=>showTip(e,cellTip(+el.dataset.r,el.dataset.id));el.onmouseleave=hideTip});
+}
+draw(); drawGrid(); addEventListener("resize",draw);
+foot.innerHTML="Runs: "+R.map(r=>`${esc(r.name)} <code>${r.run}</code>`).join(" · ")+". Dataset <code>counterops/recorded@1</code>, generated "+new Date().toISOString().slice(0,10)+" from <code>valk run results</code>.";
+</script>
+</body>
+</html>

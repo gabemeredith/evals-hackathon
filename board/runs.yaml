@@ -1,0 +1,26 @@
+# Runs shown on the rollout board (board/index.html). Add a run here, then:
+#     python3 scripts/build_board.py
+# group = how the board nests runs (the top-level boxes). Runs in a group are shown in this order.
+# Colors follow the model, not the run: the same model keeps its color in every group.
+dataset_dir: dataset-recorded
+runs:
+  - id: ca1e11ce-1427-41d3-b7a2-0963e478e624
+    model: gpt-audio-1.5
+    org: OpenAI
+    group: "Agent v2: 16k tokens, 3 tries"
+  - id: 81e588ec-08fd-450f-a1a2-d9e5e29ff7a9
+    model: Inkling
+    org: Thinking Machines
+    group: "Agent v2: 16k tokens, 3 tries"
+  - id: c133f5d2-1327-4676-87a1-18d0ec4364e9
+    model: Muse Spark
+    org: Meta
+    group: "Agent v2: 16k tokens, 3 tries"
+  - id: ed039ca2-805e-4f8a-8799-bf7ac278914b
+    model: Inkling
+    org: Thinking Machines
+    group: "Agent v1: 2k tokens, 1 try"
+  - id: 712b8a1e-a131-4b5a-b9ea-61326695ec3f
+    model: Muse Spark
+    org: Meta
+    group: "Agent v1: 2k tokens, 1 try"
