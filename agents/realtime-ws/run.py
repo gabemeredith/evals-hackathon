@@ -230,6 +230,8 @@ def run_elevenlabs(cfg, pcm, vad_probe):
                             "conversation_config": {
                                 "agent": {"prompt": {
                                     "prompt": eval_mode + INSTRUCTIONS + MENU.read_text(),
+                                    "llm": os.environ.get("ELEVEN_LLM", "gemini-2.5-flash"),
+                                    "temperature": 0,
                                     "tools": tools}},
                                 "turn": {"type": "silence",
                                          "silence_timeout_ms": 8000},
