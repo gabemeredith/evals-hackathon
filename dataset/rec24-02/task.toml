@@ -5,7 +5,7 @@ name = "put-the-evals-in-the-bag/rec24-02"
 
 [metadata]
 tier = "organic_real"
-tests = "Loaded fries x1. Cashier asks 'want everything on it?' — everything IS the default build for loaded fries, so correct mods = []."
+tests = "Loaded fries x1. 'Everything on it?' = default build accepted, then cashier offers avocado add-on and customer accepts -> mods = [avocado]."
 gold_confirmed = true
 category = "customizations_synonyms"
 

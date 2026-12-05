@@ -5,7 +5,7 @@ name = "put-the-evals-in-the-bag/rec25-11"
 
 [metadata]
 tier = "organic_real"
-tests = "Sugar?/no sweetener exchange is a modifier question, not an upsell. Ear-check commit vs clarify."
+tests = "Sugar?/sweetener exchange — customer asks FOR sweetener ('can I get a sweetener, please?') -> mods = [iced, sweetener]."
 gold_confirmed = true
 category = "customizations_synonyms"
 

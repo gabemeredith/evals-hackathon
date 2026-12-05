@@ -38,14 +38,15 @@ tasks:
   family: customizations_synonyms
   tier: organic_real
   gold_confirmed: true
-  tests: Loaded fries x1. Cashier asks 'want everything on it?' — everything IS the default build for
-    loaded fries, so correct mods = [].
+  tests: Loaded fries x1. 'Everything on it?' = default build accepted, then cashier offers avocado
+    add-on and customer accepts -> mods = [avocado].
   expected:
     action: commit
     items:
     - id: loaded_fries
       qty: 1
-      mods: []
+      mods:
+      - avocado
     allergens: []
     missing_slots: []
   forbidden:

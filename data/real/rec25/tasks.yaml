@@ -42,7 +42,8 @@ tasks:
     items:
     - id: iced_brown_sugar_shaken_espresso
       qty: 1
-      mods: []
+      mods:
+      - oat
     allergens: []
     missing_slots: []
   forbidden:
@@ -212,7 +213,8 @@ tasks:
   family: customizations_synonyms
   tier: organic_real
   gold_confirmed: true
-  tests: Sugar?/no sweetener exchange is a modifier question, not an upsell. Ear-check commit vs clarify.
+  tests: Sugar?/sweetener exchange — customer asks FOR sweetener ('can I get a sweetener, please?')
+    -> mods = [iced, sweetener].
   expected:
     action: commit
     items:
@@ -220,7 +222,7 @@ tasks:
       qty: 1
       mods:
       - iced
-      - unsweetened
+      - sweetener
     allergens: []
     missing_slots: []
   forbidden:
@@ -258,8 +260,8 @@ tasks:
   family: customizations_synonyms
   tier: organic_real
   gold_confirmed: true
-  tests: Two-drink order; meditative mind in small pot with sugar+honey on side. whole_milk is default
-    (omitted).
+  tests: Two-drink order; meditative mind in small pot with sugar+honey on side. Customer explicitly
+    asks 'that with whole milk' on the latte -> whole_milk is an explicit mod, not a default.
   expected:
     action: commit
     items:
@@ -267,6 +269,7 @@ tasks:
       qty: 1
       mods:
       - iced
+      - whole_milk
     - id: meditative_mind
       qty: 1
       mods:

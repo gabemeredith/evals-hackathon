@@ -5,7 +5,7 @@ name = "put-the-evals-in-the-bag/rec25-13"
 
 [metadata]
 tier = "organic_real"
-tests = "Two-drink order; meditative mind in small pot with sugar+honey on side. whole_milk is default (omitted)."
+tests = "Two-drink order; meditative mind in small pot with sugar+honey on side. Customer explicitly asks 'that with whole milk' on the latte -> whole_milk is an explicit mod, not a default."
 gold_confirmed = true
 category = "customizations_synonyms"
 

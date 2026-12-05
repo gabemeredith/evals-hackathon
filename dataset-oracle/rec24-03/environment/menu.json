@@ -200,6 +200,13 @@
     "no cheese",
     "without cheese"
    ]
+  },
+  "avocado": {
+   "aliases": [
+    "avocado",
+    "with avocado",
+    "add avocado"
+   ]
   }
  },
  "slots": [
