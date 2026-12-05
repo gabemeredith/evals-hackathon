@@ -9,21 +9,21 @@ Naming: `smoke-<agent>-<dataset>[-vN].json`, `sweep-<dataset>-<agent>.json`,
 
 ## real@6 — held-out real-world set (19 tasks, both venues)
 
-Gold-corrected regrade of run artifacts against @6 gold (deterministic grader —
-identical to what a fresh @6 run scores). Official @6 run IDs in flight:
-`real6-{gemini,stt,rt,inkling,eleven-fairkey}`.
+Official cloud-stamped @6 runs: `real6-{gemini,stt,rt,inkling,eleven-fairkey}`
+(results/real6-*.json). Oracle + muse + mini cells are regrades of @4 run
+artifacts against @6 gold (deterministic grader — identical to a fresh run).
 
-| agent | exact | modF1 | attrib err | catastrophic |
-|---|---|---|---|---|
-| gemini-live | 57.9 | 37.2 | 0.0 | 0.0 |
-| gpt-realtime (rt) | 57.9 | 45.1 | 0.0 | 0.0 |
-| oracle-text (transcript ceiling probe) | 57.9 | 44.2 | 0.0 | 0.0 |
-| stt-pipeline | 47.4 | 47.2 | 0.0 | 0.0 |
-| gpt-realtime-mini | 47.4 | 44.9 | 0.0 | 0.0 |
-| muse-spark (audio-native) | 31.6 | 32.5 | 5.3 | 5.3 |
-| inkling | 11.1 | 27.8 | 0.0 | 0.0 |
-| inkling-small | — (Tinker org sampling gate) | | | |
-| elevenlabs | in flight (@6, fresh key) | | | |
+| agent | exact | modF1 | run |
+|---|---|---|---|
+| gemini-live | 57.9 | 45.0 | real6-gemini b5b09617 |
+| gpt-realtime (rt) | 57.9 | 47.7 | real6-rt d08135b0 |
+| stt-pipeline | 57.9 | 57.4 | real6-stt 1c71617b |
+| oracle-text (transcript probe) | 57.9 | 44.2 | oracle4 regrade |
+| gpt-realtime-mini | 47.4 | 44.9 | real4 regrade |
+| muse-spark (audio-native) | 31.6 | 32.5 | real4 regrade |
+| inkling | 22.2 | 35.3 | real6-inkling 9f944c8c |
+| inkling-small | — (Tinker sampling gate lifted mid-session; rerun pending) | | |
+| elevenlabs | 0.0 | 0.0 | real6-eleven-fairkey |
 
 k-stability (4 trials, regraded): gemini pass@1 43 / pass^4 14 / union 57;
 stt pass@1 48 / pass^4 36 / union 57; muse pass@1 30 / pass^4 21 / union 43.
@@ -73,6 +73,7 @@ mini-ask 42.9, inkling-nat 19.0, eleven-ask 0.0.
 ## ElevenLabs status
 
 Remote ConvAI sessions produced zero events across real@3/@4 (serial + parallel).
-Local runs on the same code produce near-gold tickets. Root cause under test:
-remote secret refreshed and `real6-eleven-fairkey` probe launched on @6.
-Treat eleven cells as harness-limited, not model-limited, until the probe lands.
+Root cause found in two stages: the platform secret was stale (19s auth-fail
+escalates); after refreshing it, full 80s sessions stream the clip but no tool
+call returns (real6-eleven-fairkey = 0%). Local runs on the same code produce
+near-gold tickets — treated as a harness limitation, not a model score.

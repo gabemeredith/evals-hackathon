@@ -44,10 +44,10 @@ default vessels, default temperatures never appear (locked schema rule; see
 | gemini-live | Gemini Live API, native audio | **57.9%** |
 | realtime-ws | GPT Realtime | **57.9%** |
 | oracle-text | transcript → text model (ceiling probe) | 57.9% |
-| stt-pipeline | ElevenLabs Scribe → text model | 47.4% |
+| stt-pipeline | ElevenLabs Scribe → text model | **57.9%** |
 | realtime-ws mini | GPT Realtime mini | 47.4% |
 | audio-native | Muse-Spark (Modal REST) | 31.6% |
-| inkling | Tinker `Inkling` | 11.1% |
+| inkling | Tinker `Inkling` | 22.2% |
 | realtime-ws elevenlabs | ElevenLabs ConvAI | excluded* |
 
 \* ElevenLabs ConvAI sessions stream the clip remotely but never emit a tool
