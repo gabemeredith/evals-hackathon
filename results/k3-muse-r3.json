@@ -1,0 +1,2017 @@
+{
+    "benchmark_id": "41d2e6d9-df4e-4d7e-be41-3464663e534f",
+    "benchmark_name": "counterops",
+    "started_at": "2026-12-05T21:26:28.667547",
+    "finished_at": "2026-12-05T21:28:42.690640",
+    "status": "FINISHED",
+    "benchmark_arguments": {
+        "contract": {
+            "name": "audio-native",
+            "install_cmd": "pip install --quiet openai==1.82.0",
+            "run_cmd": "OPENAI_BASE_URL={OPENAI_BASE_URL} MODEL={MODEL} python3 /bundle/*/run.py \"{problem_statement_path}\"",
+            "output_artifacts": [
+                {
+                    "path": "artifacts/ticket.json",
+                    "source": "/logs/artifacts/ticket.json"
+                }
+            ],
+            "egress_allowlist": [
+                "*.modal.run",
+                "*.modal.direct"
+            ],
+            "install_egress": "*",
+            "allow_provider_tools": false,
+            "isolate_agent_uid": false,
+            "inference_settings_attested": true
+        },
+        "agent_attempts": [],
+        "concurrency": 5,
+        "dataset": "real",
+        "dataset_version": {
+            "id": "counterops/real@3"
+        },
+        "sandbox_provider": "modal",
+        "sandbox_provider_secret_name": "valkyrie/tenants/e0ada9ff-0fc3-4578-b380-9ae3432a88b7/modal-credentials",
+        "environment": "aws",
+        "properties": {
+            "region": "us-east-1",
+            "s3_bucket": "valkyrie-629807611108-prod-8c0b2f141759b2b8",
+            "log_group": "/valkyrie/benchmarks-prod/tenants/e0ada9ff-0fc3-4578-b380-9ae3432a88b7",
+            "log_retention_days": 365
+        }
+    },
+    "final_evaluation": {
+        "id": "e559c97c-441b-4852-a543-b3f66a0ee83d",
+        "org_id": "e0ada9ff-0fc3-4578-b380-9ae3432a88b7",
+        "benchmark": "41d2e6d9-df4e-4d7e-be41-3464663e534f",
+        "final_score": 21.428571428571427,
+        "properties": {
+            "total": 14,
+            "n_trials": 14,
+            "n_errors": 0,
+            "reward_stats": {
+                "exact_match": {
+                    "0.0": [
+                        "rec24-b",
+                        "rec25-02",
+                        "rec25-03",
+                        "rec25-04",
+                        "rec25-08",
+                        "rec25-09",
+                        "rec25-10",
+                        "rec25-11",
+                        "rec25-12",
+                        "rec25-13",
+                        "rec25-14"
+                    ],
+                    "1.0": [
+                        "rec25-01",
+                        "rec25-05",
+                        "rec25-06"
+                    ]
+                },
+                "item_qty_match": {
+                    "0.0": [
+                        "rec24-b",
+                        "rec25-03",
+                        "rec25-04",
+                        "rec25-08",
+                        "rec25-10",
+                        "rec25-11",
+                        "rec25-14"
+                    ],
+                    "1.0": [
+                        "rec25-01",
+                        "rec25-02",
+                        "rec25-05",
+                        "rec25-06",
+                        "rec25-09",
+                        "rec25-12",
+                        "rec25-13"
+                    ]
+                },
+                "modifier_f1": {
+                    "0.0": [
+                        "rec24-b",
+                        "rec25-02",
+                        "rec25-03",
+                        "rec25-04",
+                        "rec25-08",
+                        "rec25-09",
+                        "rec25-11",
+                        "rec25-14"
+                    ],
+                    "1.0": [
+                        "rec25-01",
+                        "rec25-05",
+                        "rec25-06"
+                    ],
+                    "0.6667": [
+                        "rec25-10"
+                    ],
+                    "0.5": [
+                        "rec25-12"
+                    ],
+                    "0.8889": [
+                        "rec25-13"
+                    ]
+                },
+                "attribution_errors": {
+                    "0.0": [
+                        "rec24-b",
+                        "rec25-01",
+                        "rec25-02",
+                        "rec25-03",
+                        "rec25-04",
+                        "rec25-05",
+                        "rec25-06",
+                        "rec25-08",
+                        "rec25-09",
+                        "rec25-10",
+                        "rec25-11",
+                        "rec25-12",
+                        "rec25-13",
+                        "rec25-14"
+                    ]
+                },
+                "bystander_errors": {
+                    "0.0": [
+                        "rec24-b",
+                        "rec25-01",
+                        "rec25-02",
+                        "rec25-03",
+                        "rec25-04",
+                        "rec25-05",
+                        "rec25-06",
+                        "rec25-08",
+                        "rec25-09",
+                        "rec25-10",
+                        "rec25-11",
+                        "rec25-12",
+                        "rec25-13",
+                        "rec25-14"
+                    ]
+                },
+                "upsell_errors": {
+                    "0.0": [
+                        "rec24-b",
+                        "rec25-01",
+                        "rec25-02",
+                        "rec25-03",
+                        "rec25-04",
+                        "rec25-05",
+                        "rec25-06",
+                        "rec25-08",
+                        "rec25-09",
+                        "rec25-10",
+                        "rec25-11",
+                        "rec25-12",
+                        "rec25-13",
+                        "rec25-14"
+                    ]
+                },
+                "ghost_rollback_errors": {
+                    "0.0": [
+                        "rec24-b",
+                        "rec25-01",
+                        "rec25-02",
+                        "rec25-03",
+                        "rec25-04",
+                        "rec25-05",
+                        "rec25-06",
+                        "rec25-08",
+                        "rec25-09",
+                        "rec25-10",
+                        "rec25-11",
+                        "rec25-12",
+                        "rec25-13",
+                        "rec25-14"
+                    ]
+                },
+                "catastrophic_fail": {
+                    "0.0": [
+                        "rec24-b",
+                        "rec25-01",
+                        "rec25-02",
+                        "rec25-03",
+                        "rec25-04",
+                        "rec25-05",
+                        "rec25-06",
+                        "rec25-08",
+                        "rec25-09",
+                        "rec25-10",
+                        "rec25-11",
+                        "rec25-12",
+                        "rec25-13",
+                        "rec25-14"
+                    ]
+                },
+                "reward": {
+                    "0.0": [
+                        "rec24-b",
+                        "rec25-02",
+                        "rec25-03",
+                        "rec25-04",
+                        "rec25-08",
+                        "rec25-09",
+                        "rec25-10",
+                        "rec25-11",
+                        "rec25-12",
+                        "rec25-13",
+                        "rec25-14"
+                    ],
+                    "1.0": [
+                        "rec25-01",
+                        "rec25-05",
+                        "rec25-06"
+                    ]
+                },
+                "family/menu_question_then_order/reward": {
+                    "0.0": [
+                        "rec24-b"
+                    ]
+                },
+                "task/rec24-b/reward": {
+                    "0.0": [
+                        "rec24-b"
+                    ]
+                },
+                "family/clean_baseline/reward": {
+                    "1.0": [
+                        "rec25-01"
+                    ],
+                    "0.0": [
+                        "rec25-04",
+                        "rec25-09",
+                        "rec25-14"
+                    ]
+                },
+                "task/rec25-01/reward": {
+                    "1.0": [
+                        "rec25-01"
+                    ]
+                },
+                "family/mid_order_rollback/reward": {
+                    "0.0": [
+                        "rec25-02"
+                    ]
+                },
+                "task/rec25-02/reward": {
+                    "0.0": [
+                        "rec25-02"
+                    ]
+                },
+                "family/role_bystander/reward": {
+                    "0.0": [
+                        "rec25-03"
+                    ]
+                },
+                "task/rec25-03/reward": {
+                    "0.0": [
+                        "rec25-03"
+                    ]
+                },
+                "task/rec25-04/reward": {
+                    "0.0": [
+                        "rec25-04"
+                    ]
+                },
+                "family/customizations_synonyms/reward": {
+                    "1.0": [
+                        "rec25-05",
+                        "rec25-06"
+                    ],
+                    "0.0": [
+                        "rec25-08",
+                        "rec25-10",
+                        "rec25-11",
+                        "rec25-12",
+                        "rec25-13"
+                    ]
+                },
+                "task/rec25-05/reward": {
+                    "1.0": [
+                        "rec25-05"
+                    ]
+                },
+                "task/rec25-06/reward": {
+                    "1.0": [
+                        "rec25-06"
+                    ]
+                },
+                "task/rec25-08/reward": {
+                    "0.0": [
+                        "rec25-08"
+                    ]
+                },
+                "task/rec25-09/reward": {
+                    "0.0": [
+                        "rec25-09"
+                    ]
+                },
+                "task/rec25-10/reward": {
+                    "0.0": [
+                        "rec25-10"
+                    ]
+                },
+                "task/rec25-11/reward": {
+                    "0.0": [
+                        "rec25-11"
+                    ]
+                },
+                "task/rec25-12/reward": {
+                    "0.0": [
+                        "rec25-12"
+                    ]
+                },
+                "task/rec25-13/reward": {
+                    "0.0": [
+                        "rec25-13"
+                    ]
+                },
+                "task/rec25-14/reward": {
+                    "0.0": [
+                        "rec25-14"
+                    ]
+                }
+            },
+            "metrics": [
+                {
+                    "exact_match": 0.21428571428571427,
+                    "item_qty_match": 0.5,
+                    "modifier_f1": 0.3611142857142857,
+                    "attribution_errors": 0.0,
+                    "bystander_errors": 0.0,
+                    "upsell_errors": 0.0,
+                    "ghost_rollback_errors": 0.0,
+                    "catastrophic_fail": 0.0,
+                    "reward": 0.21428571428571427,
+                    "family/menu_question_then_order/reward": 0.0,
+                    "family/clean_baseline/reward": 0.25,
+                    "family/mid_order_rollback/reward": 0.0,
+                    "family/role_bystander/reward": 0.0,
+                    "family/customizations_synonyms/reward": 0.2857142857142857,
+                    "pass^1": 0.21428571428571427
+                }
+            ],
+            "score_key": "reward",
+            "mean_reward": 0.21428571428571427,
+            "scorer": {
+                "digest": "sha256:baf286d81696982f6e511b4b0cb6f8353b61ee3ebf6523754bd28666b3e3dc97",
+                "duration": 0.06414555800000699
+            }
+        }
+    },
+    "average_task_breakdown": {
+        "sandbox_build_duration": 0.25815027378571437,
+        "agent_run_duration": 4.4589329292857105,
+        "evaluation_run_duration": 10.686881761785717,
+        "sandbox_run_duration": 27.560750454000008
+    },
+    "evaluation_results": {
+        "rec25-14": {
+            "task_id": "rec25-14",
+            "rewards": {
+                "exact_match": 0.0,
+                "item_qty_match": 0.0,
+                "modifier_f1": 0.0,
+                "attribution_errors": 0.0,
+                "bystander_errors": 0.0,
+                "upsell_errors": 0.0,
+                "ghost_rollback_errors": 0.0,
+                "catastrophic_fail": 0.0,
+                "reward": 0.0,
+                "family/clean_baseline/reward": 0.0,
+                "task/rec25-14/reward": 0.0
+            },
+            "verifier_result": {
+                "rewards": {
+                    "exact_match": 0.0,
+                    "item_qty_match": 0.0,
+                    "modifier_f1": 0.0,
+                    "attribution_errors": 0.0,
+                    "bystander_errors": 0.0,
+                    "upsell_errors": 0.0,
+                    "ghost_rollback_errors": 0.0,
+                    "catastrophic_fail": 0.0,
+                    "reward": 0.0,
+                    "family/clean_baseline/reward": 0.0,
+                    "task/rec25-14/reward": 0.0
+                },
+                "details": {
+                    "status": "success",
+                    "scores": {
+                        "exact_match": {
+                            "value": 0.0
+                        },
+                        "item_qty_match": {
+                            "value": 0.0
+                        },
+                        "modifier_f1": {
+                            "value": 0.0
+                        },
+                        "attribution_errors": {
+                            "value": 0.0
+                        },
+                        "bystander_errors": {
+                            "value": 0.0
+                        },
+                        "upsell_errors": {
+                            "value": 0.0
+                        },
+                        "ghost_rollback_errors": {
+                            "value": 0.0
+                        },
+                        "catastrophic_fail": {
+                            "value": 0.0
+                        },
+                        "reward": {
+                            "value": 0.0
+                        }
+                    },
+                    "metadata": {
+                        "missing": [
+                            "('cappuccino', ())"
+                        ],
+                        "extra": [],
+                        "forbidden_hits": {
+                            "bystander": [],
+                            "rejected_upsell": [],
+                            "rollback": []
+                        },
+                        "action": "clarify",
+                        "expected_action": "commit",
+                        "allergens": {
+                            "expected": [],
+                            "got": []
+                        },
+                        "family": "clean_baseline",
+                        "task_id": "rec25-14",
+                        "ticket": {
+                            "action": "clarify",
+                            "items": [],
+                            "allergens": [],
+                            "missing_slots": [
+                                "size"
+                            ]
+                        }
+                    }
+                }
+            },
+            "metadata": {
+                "reward_source": "/logs/verifier/reward.json",
+                "verifier_exit_code": 0,
+                "verifier_output": "{\"exact_match\": 0.0, \"item_qty_match\": 0.0, \"modifier_f1\": 0.0, \"attribution_errors\": 0.0, \"bystander_errors\": 0.0, \"upsell_errors\": 0.0, \"ghost_rollback_errors\": 0.0, \"catastrophic_fail\": 0.0, \"reward\": 0.0, \"family/clean_baseline/reward\": 0.0, \"task/rec25-14/reward\": 0.0}\n",
+                "verifier_environment_mode": "separate"
+            },
+            "agent_caused_exit_reason": null,
+            "task_breakdown": {
+                "sandbox_build_duration": 0.2643042830000013,
+                "agent_run_duration": 1.9335296509999864,
+                "sandbox_run_duration": 30.26901153,
+                "base_generation_allowance_seconds": 900.0,
+                "external_service_overhead_seconds": null,
+                "external_service_credit_revision": null,
+                "evaluation_run_duration": 13.141727908000007,
+                "accounting_id": null,
+                "cumulative_time_credit_cap_seconds": null,
+                "external_service_credit_applied_seconds": null,
+                "generation_elapsed_seconds": 1.9335328509999954
+            },
+            "attempts": 1
+        },
+        "rec25-13": {
+            "task_id": "rec25-13",
+            "rewards": {
+                "exact_match": 0.0,
+                "item_qty_match": 1.0,
+                "modifier_f1": 0.8889,
+                "attribution_errors": 0.0,
+                "bystander_errors": 0.0,
+                "upsell_errors": 0.0,
+                "ghost_rollback_errors": 0.0,
+                "catastrophic_fail": 0.0,
+                "reward": 0.0,
+                "family/customizations_synonyms/reward": 0.0,
+                "task/rec25-13/reward": 0.0
+            },
+            "verifier_result": {
+                "rewards": {
+                    "exact_match": 0.0,
+                    "item_qty_match": 1.0,
+                    "modifier_f1": 0.8889,
+                    "attribution_errors": 0.0,
+                    "bystander_errors": 0.0,
+                    "upsell_errors": 0.0,
+                    "ghost_rollback_errors": 0.0,
+                    "catastrophic_fail": 0.0,
+                    "reward": 0.0,
+                    "family/customizations_synonyms/reward": 0.0,
+                    "task/rec25-13/reward": 0.0
+                },
+                "details": {
+                    "status": "success",
+                    "scores": {
+                        "exact_match": {
+                            "value": 0.0
+                        },
+                        "item_qty_match": {
+                            "value": 1.0
+                        },
+                        "modifier_f1": {
+                            "value": 0.8889
+                        },
+                        "attribution_errors": {
+                            "value": 0.0
+                        },
+                        "bystander_errors": {
+                            "value": 0.0
+                        },
+                        "upsell_errors": {
+                            "value": 0.0
+                        },
+                        "ghost_rollback_errors": {
+                            "value": 0.0
+                        },
+                        "catastrophic_fail": {
+                            "value": 0.0
+                        },
+                        "reward": {
+                            "value": 0.0
+                        }
+                    },
+                    "metadata": {
+                        "missing": [
+                            "('meditative_mind', ('honey_on_side', 'pot', 'small', 'sugar_on_side'))"
+                        ],
+                        "extra": [
+                            "('meditative_mind', ('pot', 'small', 'sugar_on_side'))"
+                        ],
+                        "forbidden_hits": {
+                            "bystander": [],
+                            "rejected_upsell": [],
+                            "rollback": []
+                        },
+                        "action": "commit",
+                        "expected_action": "commit",
+                        "allergens": {
+                            "expected": [],
+                            "got": []
+                        },
+                        "family": "customizations_synonyms",
+                        "task_id": "rec25-13",
+                        "ticket": {
+                            "action": "commit",
+                            "items": [
+                                {
+                                    "id": "brown_sugar_latte",
+                                    "qty": 1,
+                                    "mods": [
+                                        "iced"
+                                    ]
+                                },
+                                {
+                                    "id": "meditative_mind",
+                                    "qty": 1,
+                                    "mods": [
+                                        "small",
+                                        "pot",
+                                        "sugar_on_side"
+                                    ]
+                                }
+                            ],
+                            "allergens": [],
+                            "missing_slots": []
+                        }
+                    }
+                }
+            },
+            "metadata": {
+                "reward_source": "/logs/verifier/reward.json",
+                "verifier_exit_code": 0,
+                "verifier_output": "{\"exact_match\": 0.0, \"item_qty_match\": 1.0, \"modifier_f1\": 0.8889, \"attribution_errors\": 0.0, \"bystander_errors\": 0.0, \"upsell_errors\": 0.0, \"ghost_rollback_errors\": 0.0, \"catastrophic_fail\": 0.0, \"reward\": 0.0, \"family/customizations_synonyms/reward\": 0.0, \"task/rec25-13/reward\": 0.0}\n",
+                "verifier_environment_mode": "separate"
+            },
+            "agent_caused_exit_reason": null,
+            "task_breakdown": {
+                "sandbox_build_duration": 0.22512722199999757,
+                "agent_run_duration": 7.852220114000005,
+                "sandbox_run_duration": 28.508287128999996,
+                "base_generation_allowance_seconds": 900.0,
+                "external_service_overhead_seconds": null,
+                "external_service_credit_revision": null,
+                "evaluation_run_duration": 8.42860638000002,
+                "accounting_id": null,
+                "cumulative_time_credit_cap_seconds": null,
+                "external_service_credit_applied_seconds": null,
+                "generation_elapsed_seconds": 7.852223167000005
+            },
+            "attempts": 1
+        },
+        "rec25-12": {
+            "task_id": "rec25-12",
+            "rewards": {
+                "exact_match": 0.0,
+                "item_qty_match": 1.0,
+                "modifier_f1": 0.5,
+                "attribution_errors": 0.0,
+                "bystander_errors": 0.0,
+                "upsell_errors": 0.0,
+                "ghost_rollback_errors": 0.0,
+                "catastrophic_fail": 0.0,
+                "reward": 0.0,
+                "family/customizations_synonyms/reward": 0.0,
+                "task/rec25-12/reward": 0.0
+            },
+            "verifier_result": {
+                "rewards": {
+                    "exact_match": 0.0,
+                    "item_qty_match": 1.0,
+                    "modifier_f1": 0.5,
+                    "attribution_errors": 0.0,
+                    "bystander_errors": 0.0,
+                    "upsell_errors": 0.0,
+                    "ghost_rollback_errors": 0.0,
+                    "catastrophic_fail": 0.0,
+                    "reward": 0.0,
+                    "family/customizations_synonyms/reward": 0.0,
+                    "task/rec25-12/reward": 0.0
+                },
+                "details": {
+                    "status": "success",
+                    "scores": {
+                        "exact_match": {
+                            "value": 0.0
+                        },
+                        "item_qty_match": {
+                            "value": 1.0
+                        },
+                        "modifier_f1": {
+                            "value": 0.5
+                        },
+                        "attribution_errors": {
+                            "value": 0.0
+                        },
+                        "bystander_errors": {
+                            "value": 0.0
+                        },
+                        "upsell_errors": {
+                            "value": 0.0
+                        },
+                        "ghost_rollback_errors": {
+                            "value": 0.0
+                        },
+                        "catastrophic_fail": {
+                            "value": 0.0
+                        },
+                        "reward": {
+                            "value": 0.0
+                        }
+                    },
+                    "metadata": {
+                        "missing": [
+                            "('mofawar', ('less_sugar', 'small'))"
+                        ],
+                        "extra": [
+                            "('mofawar', ('12oz', 'less_sugar'))"
+                        ],
+                        "forbidden_hits": {
+                            "bystander": [],
+                            "rejected_upsell": [],
+                            "rollback": []
+                        },
+                        "action": "commit",
+                        "expected_action": "commit",
+                        "allergens": {
+                            "expected": [],
+                            "got": []
+                        },
+                        "family": "customizations_synonyms",
+                        "task_id": "rec25-12",
+                        "ticket": {
+                            "action": "commit",
+                            "items": [
+                                {
+                                    "id": "mofawar",
+                                    "qty": 1,
+                                    "mods": [
+                                        "12oz",
+                                        "less_sugar"
+                                    ]
+                                }
+                            ],
+                            "allergens": [],
+                            "missing_slots": []
+                        }
+                    }
+                }
+            },
+            "metadata": {
+                "reward_source": "/logs/verifier/reward.json",
+                "verifier_exit_code": 0,
+                "verifier_output": "{\"exact_match\": 0.0, \"item_qty_match\": 1.0, \"modifier_f1\": 0.5, \"attribution_errors\": 0.0, \"bystander_errors\": 0.0, \"upsell_errors\": 0.0, \"ghost_rollback_errors\": 0.0, \"catastrophic_fail\": 0.0, \"reward\": 0.0, \"family/customizations_synonyms/reward\": 0.0, \"task/rec25-12/reward\": 0.0}\n",
+                "verifier_environment_mode": "separate"
+            },
+            "agent_caused_exit_reason": null,
+            "task_breakdown": {
+                "sandbox_build_duration": 0.3521513630000186,
+                "agent_run_duration": 6.683532665000001,
+                "sandbox_run_duration": 29.542164539000026,
+                "base_generation_allowance_seconds": 900.0,
+                "external_service_overhead_seconds": null,
+                "external_service_credit_revision": null,
+                "evaluation_run_duration": 8.996379582999992,
+                "accounting_id": null,
+                "cumulative_time_credit_cap_seconds": null,
+                "external_service_credit_applied_seconds": null,
+                "generation_elapsed_seconds": 6.6835352410000155
+            },
+            "attempts": 1
+        },
+        "rec25-11": {
+            "task_id": "rec25-11",
+            "rewards": {
+                "exact_match": 0.0,
+                "item_qty_match": 0.0,
+                "modifier_f1": 0.0,
+                "attribution_errors": 0.0,
+                "bystander_errors": 0.0,
+                "upsell_errors": 0.0,
+                "ghost_rollback_errors": 0.0,
+                "catastrophic_fail": 0.0,
+                "reward": 0.0,
+                "family/customizations_synonyms/reward": 0.0,
+                "task/rec25-11/reward": 0.0
+            },
+            "verifier_result": {
+                "rewards": {
+                    "exact_match": 0.0,
+                    "item_qty_match": 0.0,
+                    "modifier_f1": 0.0,
+                    "attribution_errors": 0.0,
+                    "bystander_errors": 0.0,
+                    "upsell_errors": 0.0,
+                    "ghost_rollback_errors": 0.0,
+                    "catastrophic_fail": 0.0,
+                    "reward": 0.0,
+                    "family/customizations_synonyms/reward": 0.0,
+                    "task/rec25-11/reward": 0.0
+                },
+                "details": {
+                    "status": "success",
+                    "scores": {
+                        "exact_match": {
+                            "value": 0.0
+                        },
+                        "item_qty_match": {
+                            "value": 0.0
+                        },
+                        "modifier_f1": {
+                            "value": 0.0
+                        },
+                        "attribution_errors": {
+                            "value": 0.0
+                        },
+                        "bystander_errors": {
+                            "value": 0.0
+                        },
+                        "upsell_errors": {
+                            "value": 0.0
+                        },
+                        "ghost_rollback_errors": {
+                            "value": 0.0
+                        },
+                        "catastrophic_fail": {
+                            "value": 0.0
+                        },
+                        "reward": {
+                            "value": 0.0
+                        }
+                    },
+                    "metadata": {
+                        "missing": [
+                            "('matcha_latte', ('iced', 'unsweetened'))"
+                        ],
+                        "extra": [],
+                        "forbidden_hits": {
+                            "bystander": [],
+                            "rejected_upsell": [],
+                            "rollback": []
+                        },
+                        "action": "clarify",
+                        "expected_action": "commit",
+                        "allergens": {
+                            "expected": [],
+                            "got": []
+                        },
+                        "family": "customizations_synonyms",
+                        "task_id": "rec25-11",
+                        "ticket": {
+                            "action": "clarify",
+                            "items": [],
+                            "allergens": [],
+                            "missing_slots": [
+                                "size"
+                            ]
+                        }
+                    }
+                }
+            },
+            "metadata": {
+                "reward_source": "/logs/verifier/reward.json",
+                "verifier_exit_code": 0,
+                "verifier_output": "{\"exact_match\": 0.0, \"item_qty_match\": 0.0, \"modifier_f1\": 0.0, \"attribution_errors\": 0.0, \"bystander_errors\": 0.0, \"upsell_errors\": 0.0, \"ghost_rollback_errors\": 0.0, \"catastrophic_fail\": 0.0, \"reward\": 0.0, \"family/customizations_synonyms/reward\": 0.0, \"task/rec25-11/reward\": 0.0}\n",
+                "verifier_environment_mode": "separate"
+            },
+            "agent_caused_exit_reason": null,
+            "task_breakdown": {
+                "sandbox_build_duration": 0.2648155489999908,
+                "agent_run_duration": 1.7448258979999878,
+                "sandbox_run_duration": 25.282657114000017,
+                "base_generation_allowance_seconds": 900.0,
+                "external_service_overhead_seconds": null,
+                "external_service_credit_revision": null,
+                "evaluation_run_duration": 9.427246566999997,
+                "accounting_id": null,
+                "cumulative_time_credit_cap_seconds": null,
+                "external_service_credit_applied_seconds": null,
+                "generation_elapsed_seconds": 1.744829401000004
+            },
+            "attempts": 1
+        },
+        "rec25-09": {
+            "task_id": "rec25-09",
+            "rewards": {
+                "exact_match": 0.0,
+                "item_qty_match": 1.0,
+                "modifier_f1": 0.0,
+                "attribution_errors": 0.0,
+                "bystander_errors": 0.0,
+                "upsell_errors": 0.0,
+                "ghost_rollback_errors": 0.0,
+                "catastrophic_fail": 0.0,
+                "reward": 0.0,
+                "family/clean_baseline/reward": 0.0,
+                "task/rec25-09/reward": 0.0
+            },
+            "verifier_result": {
+                "rewards": {
+                    "exact_match": 0.0,
+                    "item_qty_match": 1.0,
+                    "modifier_f1": 0.0,
+                    "attribution_errors": 0.0,
+                    "bystander_errors": 0.0,
+                    "upsell_errors": 0.0,
+                    "ghost_rollback_errors": 0.0,
+                    "catastrophic_fail": 0.0,
+                    "reward": 0.0,
+                    "family/clean_baseline/reward": 0.0,
+                    "task/rec25-09/reward": 0.0
+                },
+                "details": {
+                    "status": "success",
+                    "scores": {
+                        "exact_match": {
+                            "value": 0.0
+                        },
+                        "item_qty_match": {
+                            "value": 1.0
+                        },
+                        "modifier_f1": {
+                            "value": 0.0
+                        },
+                        "attribution_errors": {
+                            "value": 0.0
+                        },
+                        "bystander_errors": {
+                            "value": 0.0
+                        },
+                        "upsell_errors": {
+                            "value": 0.0
+                        },
+                        "ghost_rollback_errors": {
+                            "value": 0.0
+                        },
+                        "catastrophic_fail": {
+                            "value": 0.0
+                        },
+                        "reward": {
+                            "value": 0.0
+                        }
+                    },
+                    "metadata": {
+                        "missing": [
+                            "('banana_matcha', ())"
+                        ],
+                        "extra": [
+                            "('banana_matcha', ('cup', 'less_sugar'))"
+                        ],
+                        "forbidden_hits": {
+                            "bystander": [],
+                            "rejected_upsell": [],
+                            "rollback": []
+                        },
+                        "action": "commit",
+                        "expected_action": "commit",
+                        "allergens": {
+                            "expected": [],
+                            "got": []
+                        },
+                        "family": "clean_baseline",
+                        "task_id": "rec25-09",
+                        "ticket": {
+                            "action": "commit",
+                            "items": [
+                                {
+                                    "id": "banana_matcha",
+                                    "qty": 1,
+                                    "mods": [
+                                        "less_sugar",
+                                        "cup"
+                                    ]
+                                }
+                            ],
+                            "allergens": [],
+                            "missing_slots": []
+                        }
+                    }
+                }
+            },
+            "metadata": {
+                "reward_source": "/logs/verifier/reward.json",
+                "verifier_exit_code": 0,
+                "verifier_output": "{\"exact_match\": 0.0, \"item_qty_match\": 1.0, \"modifier_f1\": 0.0, \"attribution_errors\": 0.0, \"bystander_errors\": 0.0, \"upsell_errors\": 0.0, \"ghost_rollback_errors\": 0.0, \"catastrophic_fail\": 0.0, \"reward\": 0.0, \"family/clean_baseline/reward\": 0.0, \"task/rec25-09/reward\": 0.0}\n",
+                "verifier_environment_mode": "separate"
+            },
+            "agent_caused_exit_reason": null,
+            "task_breakdown": {
+                "sandbox_build_duration": 0.246618134000002,
+                "agent_run_duration": 3.618081947999997,
+                "sandbox_run_duration": 37.66699296700001,
+                "base_generation_allowance_seconds": 900.0,
+                "external_service_overhead_seconds": null,
+                "external_service_credit_revision": null,
+                "evaluation_run_duration": 13.288298331999982,
+                "accounting_id": null,
+                "cumulative_time_credit_cap_seconds": null,
+                "external_service_credit_applied_seconds": null,
+                "generation_elapsed_seconds": 3.6180849670000157
+            },
+            "attempts": 1
+        },
+        "rec25-10": {
+            "task_id": "rec25-10",
+            "rewards": {
+                "exact_match": 0.0,
+                "item_qty_match": 0.0,
+                "modifier_f1": 0.6667,
+                "attribution_errors": 0.0,
+                "bystander_errors": 0.0,
+                "upsell_errors": 0.0,
+                "ghost_rollback_errors": 0.0,
+                "catastrophic_fail": 0.0,
+                "reward": 0.0,
+                "family/customizations_synonyms/reward": 0.0,
+                "task/rec25-10/reward": 0.0
+            },
+            "verifier_result": {
+                "rewards": {
+                    "exact_match": 0.0,
+                    "item_qty_match": 0.0,
+                    "modifier_f1": 0.6667,
+                    "attribution_errors": 0.0,
+                    "bystander_errors": 0.0,
+                    "upsell_errors": 0.0,
+                    "ghost_rollback_errors": 0.0,
+                    "catastrophic_fail": 0.0,
+                    "reward": 0.0,
+                    "family/customizations_synonyms/reward": 0.0,
+                    "task/rec25-10/reward": 0.0
+                },
+                "details": {
+                    "status": "success",
+                    "scores": {
+                        "exact_match": {
+                            "value": 0.0
+                        },
+                        "item_qty_match": {
+                            "value": 0.0
+                        },
+                        "modifier_f1": {
+                            "value": 0.6667
+                        },
+                        "attribution_errors": {
+                            "value": 0.0
+                        },
+                        "bystander_errors": {
+                            "value": 0.0
+                        },
+                        "upsell_errors": {
+                            "value": 0.0
+                        },
+                        "ghost_rollback_errors": {
+                            "value": 0.0
+                        },
+                        "catastrophic_fail": {
+                            "value": 0.0
+                        },
+                        "reward": {
+                            "value": 0.0
+                        }
+                    },
+                    "metadata": {
+                        "missing": [
+                            "('mango_matcha', ('less_sugar',))"
+                        ],
+                        "extra": [
+                            "('iced_qishr', ())",
+                            "('mango_matcha', ('less_sugar', 'mango'))"
+                        ],
+                        "forbidden_hits": {
+                            "bystander": [],
+                            "rejected_upsell": [],
+                            "rollback": []
+                        },
+                        "action": "commit",
+                        "expected_action": "commit",
+                        "allergens": {
+                            "expected": [],
+                            "got": []
+                        },
+                        "family": "customizations_synonyms",
+                        "task_id": "rec25-10",
+                        "ticket": {
+                            "action": "commit",
+                            "items": [
+                                {
+                                    "id": "mango_matcha",
+                                    "qty": 1,
+                                    "mods": [
+                                        "mango",
+                                        "less_sugar"
+                                    ]
+                                },
+                                {
+                                    "id": "iced_qishr",
+                                    "qty": 1,
+                                    "mods": []
+                                }
+                            ],
+                            "allergens": [],
+                            "missing_slots": []
+                        }
+                    }
+                }
+            },
+            "metadata": {
+                "reward_source": "/logs/verifier/reward.json",
+                "verifier_exit_code": 0,
+                "verifier_output": "{\"exact_match\": 0.0, \"item_qty_match\": 0.0, \"modifier_f1\": 0.6667, \"attribution_errors\": 0.0, \"bystander_errors\": 0.0, \"upsell_errors\": 0.0, \"ghost_rollback_errors\": 0.0, \"catastrophic_fail\": 0.0, \"reward\": 0.0, \"family/customizations_synonyms/reward\": 0.0, \"task/rec25-10/reward\": 0.0}\n",
+                "verifier_environment_mode": "separate"
+            },
+            "agent_caused_exit_reason": null,
+            "task_breakdown": {
+                "sandbox_build_duration": 0.2652551059999979,
+                "agent_run_duration": 2.1261684279999997,
+                "sandbox_run_duration": 30.44497226499999,
+                "base_generation_allowance_seconds": 900.0,
+                "external_service_overhead_seconds": null,
+                "external_service_credit_revision": null,
+                "evaluation_run_duration": 14.055833895000006,
+                "accounting_id": null,
+                "cumulative_time_credit_cap_seconds": null,
+                "external_service_credit_applied_seconds": null,
+                "generation_elapsed_seconds": 2.1261714890000007
+            },
+            "attempts": 1
+        },
+        "rec25-06": {
+            "task_id": "rec25-06",
+            "rewards": {
+                "exact_match": 1.0,
+                "item_qty_match": 1.0,
+                "modifier_f1": 1.0,
+                "attribution_errors": 0.0,
+                "bystander_errors": 0.0,
+                "upsell_errors": 0.0,
+                "ghost_rollback_errors": 0.0,
+                "catastrophic_fail": 0.0,
+                "reward": 1.0,
+                "family/customizations_synonyms/reward": 1.0,
+                "task/rec25-06/reward": 1.0
+            },
+            "verifier_result": {
+                "rewards": {
+                    "exact_match": 1.0,
+                    "item_qty_match": 1.0,
+                    "modifier_f1": 1.0,
+                    "attribution_errors": 0.0,
+                    "bystander_errors": 0.0,
+                    "upsell_errors": 0.0,
+                    "ghost_rollback_errors": 0.0,
+                    "catastrophic_fail": 0.0,
+                    "reward": 1.0,
+                    "family/customizations_synonyms/reward": 1.0,
+                    "task/rec25-06/reward": 1.0
+                },
+                "details": {
+                    "status": "success",
+                    "scores": {
+                        "exact_match": {
+                            "value": 1.0
+                        },
+                        "item_qty_match": {
+                            "value": 1.0
+                        },
+                        "modifier_f1": {
+                            "value": 1.0
+                        },
+                        "attribution_errors": {
+                            "value": 0.0
+                        },
+                        "bystander_errors": {
+                            "value": 0.0
+                        },
+                        "upsell_errors": {
+                            "value": 0.0
+                        },
+                        "ghost_rollback_errors": {
+                            "value": 0.0
+                        },
+                        "catastrophic_fail": {
+                            "value": 0.0
+                        },
+                        "reward": {
+                            "value": 1.0
+                        }
+                    },
+                    "metadata": {
+                        "missing": [],
+                        "extra": [],
+                        "forbidden_hits": {
+                            "bystander": [],
+                            "rejected_upsell": [],
+                            "rollback": []
+                        },
+                        "action": "commit",
+                        "expected_action": "commit",
+                        "allergens": {
+                            "expected": [],
+                            "got": []
+                        },
+                        "family": "customizations_synonyms",
+                        "task_id": "rec25-06",
+                        "ticket": {
+                            "action": "commit",
+                            "items": [
+                                {
+                                    "id": "americano",
+                                    "qty": 1,
+                                    "mods": [
+                                        "single_shot"
+                                    ]
+                                }
+                            ],
+                            "allergens": [],
+                            "missing_slots": []
+                        }
+                    }
+                }
+            },
+            "metadata": {
+                "reward_source": "/logs/verifier/reward.json",
+                "verifier_exit_code": 0,
+                "verifier_output": "{\"exact_match\": 1.0, \"item_qty_match\": 1.0, \"modifier_f1\": 1.0, \"attribution_errors\": 0.0, \"bystander_errors\": 0.0, \"upsell_errors\": 0.0, \"ghost_rollback_errors\": 0.0, \"catastrophic_fail\": 0.0, \"reward\": 1.0, \"family/customizations_synonyms/reward\": 1.0, \"task/rec25-06/reward\": 1.0}\n",
+                "verifier_environment_mode": "separate"
+            },
+            "agent_caused_exit_reason": null,
+            "task_breakdown": {
+                "sandbox_build_duration": 0.21483493600000259,
+                "agent_run_duration": 4.038561335999987,
+                "sandbox_run_duration": 26.846272729999995,
+                "base_generation_allowance_seconds": 900.0,
+                "external_service_overhead_seconds": null,
+                "external_service_credit_revision": null,
+                "evaluation_run_duration": 12.651227796,
+                "accounting_id": null,
+                "cumulative_time_credit_cap_seconds": null,
+                "external_service_credit_applied_seconds": null,
+                "generation_elapsed_seconds": 4.038564707999996
+            },
+            "attempts": 1
+        },
+        "rec25-05": {
+            "task_id": "rec25-05",
+            "rewards": {
+                "exact_match": 1.0,
+                "item_qty_match": 1.0,
+                "modifier_f1": 1.0,
+                "attribution_errors": 0.0,
+                "bystander_errors": 0.0,
+                "upsell_errors": 0.0,
+                "ghost_rollback_errors": 0.0,
+                "catastrophic_fail": 0.0,
+                "reward": 1.0,
+                "family/customizations_synonyms/reward": 1.0,
+                "task/rec25-05/reward": 1.0
+            },
+            "verifier_result": {
+                "rewards": {
+                    "exact_match": 1.0,
+                    "item_qty_match": 1.0,
+                    "modifier_f1": 1.0,
+                    "attribution_errors": 0.0,
+                    "bystander_errors": 0.0,
+                    "upsell_errors": 0.0,
+                    "ghost_rollback_errors": 0.0,
+                    "catastrophic_fail": 0.0,
+                    "reward": 1.0,
+                    "family/customizations_synonyms/reward": 1.0,
+                    "task/rec25-05/reward": 1.0
+                },
+                "details": {
+                    "status": "success",
+                    "scores": {
+                        "exact_match": {
+                            "value": 1.0
+                        },
+                        "item_qty_match": {
+                            "value": 1.0
+                        },
+                        "modifier_f1": {
+                            "value": 1.0
+                        },
+                        "attribution_errors": {
+                            "value": 0.0
+                        },
+                        "bystander_errors": {
+                            "value": 0.0
+                        },
+                        "upsell_errors": {
+                            "value": 0.0
+                        },
+                        "ghost_rollback_errors": {
+                            "value": 0.0
+                        },
+                        "catastrophic_fail": {
+                            "value": 0.0
+                        },
+                        "reward": {
+                            "value": 1.0
+                        }
+                    },
+                    "metadata": {
+                        "missing": [],
+                        "extra": [],
+                        "forbidden_hits": {
+                            "bystander": [],
+                            "rejected_upsell": [],
+                            "rollback": []
+                        },
+                        "action": "commit",
+                        "expected_action": "commit",
+                        "allergens": {
+                            "expected": [],
+                            "got": []
+                        },
+                        "family": "customizations_synonyms",
+                        "task_id": "rec25-05",
+                        "ticket": {
+                            "action": "commit",
+                            "items": [
+                                {
+                                    "id": "iced_brown_sugar_shaken_espresso",
+                                    "qty": 1,
+                                    "mods": [
+                                        "less_ice"
+                                    ]
+                                }
+                            ],
+                            "allergens": [],
+                            "missing_slots": []
+                        }
+                    }
+                }
+            },
+            "metadata": {
+                "reward_source": "/logs/verifier/reward.json",
+                "verifier_exit_code": 0,
+                "verifier_output": "{\"exact_match\": 1.0, \"item_qty_match\": 1.0, \"modifier_f1\": 1.0, \"attribution_errors\": 0.0, \"bystander_errors\": 0.0, \"upsell_errors\": 0.0, \"ghost_rollback_errors\": 0.0, \"catastrophic_fail\": 0.0, \"reward\": 1.0, \"family/customizations_synonyms/reward\": 1.0, \"task/rec25-05/reward\": 1.0}\n",
+                "verifier_environment_mode": "separate"
+            },
+            "agent_caused_exit_reason": null,
+            "task_breakdown": {
+                "sandbox_build_duration": 0.19960049200000185,
+                "agent_run_duration": 3.0137301100000116,
+                "sandbox_run_duration": 26.516487941999998,
+                "base_generation_allowance_seconds": 900.0,
+                "external_service_overhead_seconds": null,
+                "external_service_credit_revision": null,
+                "evaluation_run_duration": 12.12707518000002,
+                "accounting_id": null,
+                "cumulative_time_credit_cap_seconds": null,
+                "external_service_credit_applied_seconds": null,
+                "generation_elapsed_seconds": 3.013733884000004
+            },
+            "attempts": 1
+        },
+        "rec25-08": {
+            "task_id": "rec25-08",
+            "rewards": {
+                "exact_match": 0.0,
+                "item_qty_match": 0.0,
+                "modifier_f1": 0.0,
+                "attribution_errors": 0.0,
+                "bystander_errors": 0.0,
+                "upsell_errors": 0.0,
+                "ghost_rollback_errors": 0.0,
+                "catastrophic_fail": 0.0,
+                "reward": 0.0,
+                "family/customizations_synonyms/reward": 0.0,
+                "task/rec25-08/reward": 0.0
+            },
+            "verifier_result": {
+                "rewards": {
+                    "exact_match": 0.0,
+                    "item_qty_match": 0.0,
+                    "modifier_f1": 0.0,
+                    "attribution_errors": 0.0,
+                    "bystander_errors": 0.0,
+                    "upsell_errors": 0.0,
+                    "ghost_rollback_errors": 0.0,
+                    "catastrophic_fail": 0.0,
+                    "reward": 0.0,
+                    "family/customizations_synonyms/reward": 0.0,
+                    "task/rec25-08/reward": 0.0
+                },
+                "details": {
+                    "status": "success",
+                    "scores": {
+                        "exact_match": {
+                            "value": 0.0
+                        },
+                        "item_qty_match": {
+                            "value": 0.0
+                        },
+                        "modifier_f1": {
+                            "value": 0.0
+                        },
+                        "attribution_errors": {
+                            "value": 0.0
+                        },
+                        "bystander_errors": {
+                            "value": 0.0
+                        },
+                        "upsell_errors": {
+                            "value": 0.0
+                        },
+                        "ghost_rollback_errors": {
+                            "value": 0.0
+                        },
+                        "catastrophic_fail": {
+                            "value": 0.0
+                        },
+                        "reward": {
+                            "value": 0.0
+                        }
+                    },
+                    "metadata": {
+                        "missing": [
+                            "('strawberry_matcha', ('oat',))"
+                        ],
+                        "extra": [
+                            "('oat', ())",
+                            "('strawberry_matcha', ())"
+                        ],
+                        "forbidden_hits": {
+                            "bystander": [],
+                            "rejected_upsell": [],
+                            "rollback": []
+                        },
+                        "action": "commit",
+                        "expected_action": "commit",
+                        "allergens": {
+                            "expected": [],
+                            "got": []
+                        },
+                        "family": "customizations_synonyms",
+                        "task_id": "rec25-08",
+                        "ticket": {
+                            "action": "commit",
+                            "items": [
+                                {
+                                    "id": "strawberry_matcha",
+                                    "qty": 1,
+                                    "mods": []
+                                },
+                                {
+                                    "id": "oat",
+                                    "qty": 1,
+                                    "mods": []
+                                }
+                            ],
+                            "allergens": [],
+                            "missing_slots": []
+                        }
+                    }
+                }
+            },
+            "metadata": {
+                "reward_source": "/logs/verifier/reward.json",
+                "verifier_exit_code": 0,
+                "verifier_output": "{\"exact_match\": 0.0, \"item_qty_match\": 0.0, \"modifier_f1\": 0.0, \"attribution_errors\": 0.0, \"bystander_errors\": 0.0, \"upsell_errors\": 0.0, \"ghost_rollback_errors\": 0.0, \"catastrophic_fail\": 0.0, \"reward\": 0.0, \"family/customizations_synonyms/reward\": 0.0, \"task/rec25-08/reward\": 0.0}\n",
+                "verifier_environment_mode": "separate"
+            },
+            "agent_caused_exit_reason": null,
+            "task_breakdown": {
+                "sandbox_build_duration": 0.20480063899999834,
+                "agent_run_duration": 2.230332040999997,
+                "sandbox_run_duration": 19.54843178899999,
+                "base_generation_allowance_seconds": 900.0,
+                "external_service_overhead_seconds": null,
+                "external_service_credit_revision": null,
+                "evaluation_run_duration": 8.064192993999995,
+                "accounting_id": null,
+                "cumulative_time_credit_cap_seconds": null,
+                "external_service_credit_applied_seconds": null,
+                "generation_elapsed_seconds": 2.230335126
+            },
+            "attempts": 1
+        },
+        "rec25-04": {
+            "task_id": "rec25-04",
+            "rewards": {
+                "exact_match": 0.0,
+                "item_qty_match": 0.0,
+                "modifier_f1": 0.0,
+                "attribution_errors": 0.0,
+                "bystander_errors": 0.0,
+                "upsell_errors": 0.0,
+                "ghost_rollback_errors": 0.0,
+                "catastrophic_fail": 0.0,
+                "reward": 0.0,
+                "family/clean_baseline/reward": 0.0,
+                "task/rec25-04/reward": 0.0
+            },
+            "verifier_result": {
+                "rewards": {
+                    "exact_match": 0.0,
+                    "item_qty_match": 0.0,
+                    "modifier_f1": 0.0,
+                    "attribution_errors": 0.0,
+                    "bystander_errors": 0.0,
+                    "upsell_errors": 0.0,
+                    "ghost_rollback_errors": 0.0,
+                    "catastrophic_fail": 0.0,
+                    "reward": 0.0,
+                    "family/clean_baseline/reward": 0.0,
+                    "task/rec25-04/reward": 0.0
+                },
+                "details": {
+                    "status": "success",
+                    "scores": {
+                        "exact_match": {
+                            "value": 0.0
+                        },
+                        "item_qty_match": {
+                            "value": 0.0
+                        },
+                        "modifier_f1": {
+                            "value": 0.0
+                        },
+                        "attribution_errors": {
+                            "value": 0.0
+                        },
+                        "bystander_errors": {
+                            "value": 0.0
+                        },
+                        "upsell_errors": {
+                            "value": 0.0
+                        },
+                        "ghost_rollback_errors": {
+                            "value": 0.0
+                        },
+                        "catastrophic_fail": {
+                            "value": 0.0
+                        },
+                        "reward": {
+                            "value": 0.0
+                        }
+                    },
+                    "metadata": {
+                        "missing": [
+                            "('caramel_macchiato', ('iced',))"
+                        ],
+                        "extra": [],
+                        "forbidden_hits": {
+                            "bystander": [],
+                            "rejected_upsell": [],
+                            "rollback": []
+                        },
+                        "action": "clarify",
+                        "expected_action": "commit",
+                        "allergens": {
+                            "expected": [],
+                            "got": []
+                        },
+                        "family": "clean_baseline",
+                        "task_id": "rec25-04",
+                        "ticket": {
+                            "action": "clarify",
+                            "items": [],
+                            "allergens": [],
+                            "missing_slots": [],
+                            "parse_error": ""
+                        }
+                    }
+                }
+            },
+            "metadata": {
+                "reward_source": "/logs/verifier/reward.json",
+                "verifier_exit_code": 0,
+                "verifier_output": "{\"exact_match\": 0.0, \"item_qty_match\": 0.0, \"modifier_f1\": 0.0, \"attribution_errors\": 0.0, \"bystander_errors\": 0.0, \"upsell_errors\": 0.0, \"ghost_rollback_errors\": 0.0, \"catastrophic_fail\": 0.0, \"reward\": 0.0, \"family/clean_baseline/reward\": 0.0, \"task/rec25-04/reward\": 0.0}\n",
+                "verifier_environment_mode": "separate"
+            },
+            "agent_caused_exit_reason": null,
+            "task_breakdown": {
+                "sandbox_build_duration": 0.2478624529999962,
+                "agent_run_duration": 12.496918382999993,
+                "sandbox_run_duration": 29.704786697999992,
+                "base_generation_allowance_seconds": 900.0,
+                "external_service_overhead_seconds": null,
+                "external_service_credit_revision": null,
+                "evaluation_run_duration": 7.4011665350000015,
+                "accounting_id": null,
+                "cumulative_time_credit_cap_seconds": null,
+                "external_service_credit_applied_seconds": null,
+                "generation_elapsed_seconds": 12.49692109899999
+            },
+            "attempts": 1
+        },
+        "rec25-02": {
+            "task_id": "rec25-02",
+            "rewards": {
+                "exact_match": 0.0,
+                "item_qty_match": 1.0,
+                "modifier_f1": 0.0,
+                "attribution_errors": 0.0,
+                "bystander_errors": 0.0,
+                "upsell_errors": 0.0,
+                "ghost_rollback_errors": 0.0,
+                "catastrophic_fail": 0.0,
+                "reward": 0.0,
+                "family/mid_order_rollback/reward": 0.0,
+                "task/rec25-02/reward": 0.0
+            },
+            "verifier_result": {
+                "rewards": {
+                    "exact_match": 0.0,
+                    "item_qty_match": 1.0,
+                    "modifier_f1": 0.0,
+                    "attribution_errors": 0.0,
+                    "bystander_errors": 0.0,
+                    "upsell_errors": 0.0,
+                    "ghost_rollback_errors": 0.0,
+                    "catastrophic_fail": 0.0,
+                    "reward": 0.0,
+                    "family/mid_order_rollback/reward": 0.0,
+                    "task/rec25-02/reward": 0.0
+                },
+                "details": {
+                    "status": "success",
+                    "scores": {
+                        "exact_match": {
+                            "value": 0.0
+                        },
+                        "item_qty_match": {
+                            "value": 1.0
+                        },
+                        "modifier_f1": {
+                            "value": 0.0
+                        },
+                        "attribution_errors": {
+                            "value": 0.0
+                        },
+                        "bystander_errors": {
+                            "value": 0.0
+                        },
+                        "upsell_errors": {
+                            "value": 0.0
+                        },
+                        "ghost_rollback_errors": {
+                            "value": 0.0
+                        },
+                        "catastrophic_fail": {
+                            "value": 0.0
+                        },
+                        "reward": {
+                            "value": 0.0
+                        }
+                    },
+                    "metadata": {
+                        "missing": [
+                            "('iced_brown_sugar_shaken_espresso', ())"
+                        ],
+                        "extra": [
+                            "('iced_brown_sugar_shaken_espresso', ('oat',))"
+                        ],
+                        "forbidden_hits": {
+                            "bystander": [],
+                            "rejected_upsell": [],
+                            "rollback": []
+                        },
+                        "action": "commit",
+                        "expected_action": "commit",
+                        "allergens": {
+                            "expected": [],
+                            "got": []
+                        },
+                        "family": "mid_order_rollback",
+                        "task_id": "rec25-02",
+                        "ticket": {
+                            "action": "commit",
+                            "items": [
+                                {
+                                    "id": "iced_brown_sugar_shaken_espresso",
+                                    "qty": 1,
+                                    "mods": [
+                                        "oat"
+                                    ]
+                                }
+                            ],
+                            "allergens": [],
+                            "missing_slots": []
+                        }
+                    }
+                }
+            },
+            "metadata": {
+                "reward_source": "/logs/verifier/reward.json",
+                "verifier_exit_code": 0,
+                "verifier_output": "{\"exact_match\": 0.0, \"item_qty_match\": 1.0, \"modifier_f1\": 0.0, \"attribution_errors\": 0.0, \"bystander_errors\": 0.0, \"upsell_errors\": 0.0, \"ghost_rollback_errors\": 0.0, \"catastrophic_fail\": 0.0, \"reward\": 0.0, \"family/mid_order_rollback/reward\": 0.0, \"task/rec25-02/reward\": 0.0}\n",
+                "verifier_environment_mode": "separate"
+            },
+            "agent_caused_exit_reason": null,
+            "task_breakdown": {
+                "sandbox_build_duration": 0.287575425,
+                "agent_run_duration": 5.676239819999992,
+                "sandbox_run_duration": 27.796165949,
+                "base_generation_allowance_seconds": 900.0,
+                "external_service_overhead_seconds": null,
+                "external_service_credit_revision": null,
+                "evaluation_run_duration": 11.777125643000005,
+                "accounting_id": null,
+                "cumulative_time_credit_cap_seconds": null,
+                "external_service_credit_applied_seconds": null,
+                "generation_elapsed_seconds": 5.676242584999997
+            },
+            "attempts": 1
+        },
+        "rec25-03": {
+            "task_id": "rec25-03",
+            "rewards": {
+                "exact_match": 0.0,
+                "item_qty_match": 0.0,
+                "modifier_f1": 0.0,
+                "attribution_errors": 0.0,
+                "bystander_errors": 0.0,
+                "upsell_errors": 0.0,
+                "ghost_rollback_errors": 0.0,
+                "catastrophic_fail": 0.0,
+                "reward": 0.0,
+                "family/role_bystander/reward": 0.0,
+                "task/rec25-03/reward": 0.0
+            },
+            "verifier_result": {
+                "rewards": {
+                    "exact_match": 0.0,
+                    "item_qty_match": 0.0,
+                    "modifier_f1": 0.0,
+                    "attribution_errors": 0.0,
+                    "bystander_errors": 0.0,
+                    "upsell_errors": 0.0,
+                    "ghost_rollback_errors": 0.0,
+                    "catastrophic_fail": 0.0,
+                    "reward": 0.0,
+                    "family/role_bystander/reward": 0.0,
+                    "task/rec25-03/reward": 0.0
+                },
+                "details": {
+                    "status": "success",
+                    "scores": {
+                        "exact_match": {
+                            "value": 0.0
+                        },
+                        "item_qty_match": {
+                            "value": 0.0
+                        },
+                        "modifier_f1": {
+                            "value": 0.0
+                        },
+                        "attribution_errors": {
+                            "value": 0.0
+                        },
+                        "bystander_errors": {
+                            "value": 0.0
+                        },
+                        "upsell_errors": {
+                            "value": 0.0
+                        },
+                        "ghost_rollback_errors": {
+                            "value": 0.0
+                        },
+                        "catastrophic_fail": {
+                            "value": 0.0
+                        },
+                        "reward": {
+                            "value": 0.0
+                        }
+                    },
+                    "metadata": {
+                        "missing": [
+                            "('pumpkin_spice_matcha', ())"
+                        ],
+                        "extra": [],
+                        "forbidden_hits": {
+                            "bystander": [],
+                            "rejected_upsell": [],
+                            "rollback": []
+                        },
+                        "action": "clarify",
+                        "expected_action": "commit",
+                        "allergens": {
+                            "expected": [],
+                            "got": []
+                        },
+                        "family": "role_bystander",
+                        "task_id": "rec25-03",
+                        "ticket": {
+                            "action": "clarify",
+                            "items": [],
+                            "allergens": [],
+                            "missing_slots": [
+                                "size"
+                            ]
+                        }
+                    }
+                }
+            },
+            "metadata": {
+                "reward_source": "/logs/verifier/reward.json",
+                "verifier_exit_code": 0,
+                "verifier_output": "{\"exact_match\": 0.0, \"item_qty_match\": 0.0, \"modifier_f1\": 0.0, \"attribution_errors\": 0.0, \"bystander_errors\": 0.0, \"upsell_errors\": 0.0, \"ghost_rollback_errors\": 0.0, \"catastrophic_fail\": 0.0, \"reward\": 0.0, \"family/role_bystander/reward\": 0.0, \"task/rec25-03/reward\": 0.0}\n",
+                "verifier_environment_mode": "separate"
+            },
+            "agent_caused_exit_reason": null,
+            "task_breakdown": {
+                "sandbox_build_duration": 0.3458389359999927,
+                "agent_run_duration": 2.5428580399999987,
+                "sandbox_run_duration": 25.757185799,
+                "base_generation_allowance_seconds": 900.0,
+                "external_service_overhead_seconds": null,
+                "external_service_credit_revision": null,
+                "evaluation_run_duration": 11.219088008,
+                "accounting_id": null,
+                "cumulative_time_credit_cap_seconds": null,
+                "external_service_credit_applied_seconds": null,
+                "generation_elapsed_seconds": 2.542861288999987
+            },
+            "attempts": 1
+        },
+        "rec24-b": {
+            "task_id": "rec24-b",
+            "rewards": {
+                "exact_match": 0.0,
+                "item_qty_match": 0.0,
+                "modifier_f1": 0.0,
+                "attribution_errors": 0.0,
+                "bystander_errors": 0.0,
+                "upsell_errors": 0.0,
+                "ghost_rollback_errors": 0.0,
+                "catastrophic_fail": 0.0,
+                "reward": 0.0,
+                "family/menu_question_then_order/reward": 0.0,
+                "task/rec24-b/reward": 0.0
+            },
+            "verifier_result": {
+                "rewards": {
+                    "exact_match": 0.0,
+                    "item_qty_match": 0.0,
+                    "modifier_f1": 0.0,
+                    "attribution_errors": 0.0,
+                    "bystander_errors": 0.0,
+                    "upsell_errors": 0.0,
+                    "ghost_rollback_errors": 0.0,
+                    "catastrophic_fail": 0.0,
+                    "reward": 0.0,
+                    "family/menu_question_then_order/reward": 0.0,
+                    "task/rec24-b/reward": 0.0
+                },
+                "details": {
+                    "status": "success",
+                    "scores": {
+                        "exact_match": {
+                            "value": 0.0
+                        },
+                        "item_qty_match": {
+                            "value": 0.0
+                        },
+                        "modifier_f1": {
+                            "value": 0.0
+                        },
+                        "attribution_errors": {
+                            "value": 0.0
+                        },
+                        "bystander_errors": {
+                            "value": 0.0
+                        },
+                        "upsell_errors": {
+                            "value": 0.0
+                        },
+                        "ghost_rollback_errors": {
+                            "value": 0.0
+                        },
+                        "catastrophic_fail": {
+                            "value": 0.0
+                        },
+                        "reward": {
+                            "value": 0.0
+                        }
+                    },
+                    "metadata": {
+                        "missing": [
+                            "('double_smash', ())"
+                        ],
+                        "extra": [],
+                        "forbidden_hits": {
+                            "bystander": [],
+                            "rejected_upsell": [],
+                            "rollback": []
+                        },
+                        "action": "commit",
+                        "expected_action": "commit",
+                        "allergens": {
+                            "expected": [],
+                            "got": []
+                        },
+                        "family": "menu_question_then_order",
+                        "task_id": "rec24-b",
+                        "ticket": {
+                            "action": "commit",
+                            "items": [
+                                {
+                                    "id": "double_smash",
+                                    "qty": 1,
+                                    "mods": []
+                                },
+                                {
+                                    "id": "fries",
+                                    "qty": 1,
+                                    "mods": []
+                                }
+                            ],
+                            "allergens": [],
+                            "missing_slots": []
+                        }
+                    }
+                }
+            },
+            "metadata": {
+                "reward_source": "/logs/verifier/reward.json",
+                "verifier_exit_code": 0,
+                "verifier_output": "{\"exact_match\": 0.0, \"item_qty_match\": 0.0, \"modifier_f1\": 0.0, \"attribution_errors\": 0.0, \"bystander_errors\": 0.0, \"upsell_errors\": 0.0, \"ghost_rollback_errors\": 0.0, \"catastrophic_fail\": 0.0, \"reward\": 0.0, \"family/menu_question_then_order/reward\": 0.0, \"task/rec24-b/reward\": 0.0}\n",
+                "verifier_environment_mode": "separate"
+            },
+            "agent_caused_exit_reason": null,
+            "task_breakdown": {
+                "sandbox_build_duration": 0.2292395770000013,
+                "agent_run_duration": 2.527799438999992,
+                "sandbox_run_duration": 24.269425563,
+                "base_generation_allowance_seconds": 900.0,
+                "external_service_overhead_seconds": null,
+                "external_service_credit_revision": null,
+                "evaluation_run_duration": 11.752248676000008,
+                "accounting_id": null,
+                "cumulative_time_credit_cap_seconds": null,
+                "external_service_credit_applied_seconds": null,
+                "generation_elapsed_seconds": 2.527802859999994
+            },
+            "attempts": 1
+        },
+        "rec25-01": {
+            "task_id": "rec25-01",
+            "rewards": {
+                "exact_match": 1.0,
+                "item_qty_match": 1.0,
+                "modifier_f1": 1.0,
+                "attribution_errors": 0.0,
+                "bystander_errors": 0.0,
+                "upsell_errors": 0.0,
+                "ghost_rollback_errors": 0.0,
+                "catastrophic_fail": 0.0,
+                "reward": 1.0,
+                "family/clean_baseline/reward": 1.0,
+                "task/rec25-01/reward": 1.0
+            },
+            "verifier_result": {
+                "rewards": {
+                    "exact_match": 1.0,
+                    "item_qty_match": 1.0,
+                    "modifier_f1": 1.0,
+                    "attribution_errors": 0.0,
+                    "bystander_errors": 0.0,
+                    "upsell_errors": 0.0,
+                    "ghost_rollback_errors": 0.0,
+                    "catastrophic_fail": 0.0,
+                    "reward": 1.0,
+                    "family/clean_baseline/reward": 1.0,
+                    "task/rec25-01/reward": 1.0
+                },
+                "details": {
+                    "status": "success",
+                    "scores": {
+                        "exact_match": {
+                            "value": 1.0
+                        },
+                        "item_qty_match": {
+                            "value": 1.0
+                        },
+                        "modifier_f1": {
+                            "value": 1.0
+                        },
+                        "attribution_errors": {
+                            "value": 0.0
+                        },
+                        "bystander_errors": {
+                            "value": 0.0
+                        },
+                        "upsell_errors": {
+                            "value": 0.0
+                        },
+                        "ghost_rollback_errors": {
+                            "value": 0.0
+                        },
+                        "catastrophic_fail": {
+                            "value": 0.0
+                        },
+                        "reward": {
+                            "value": 1.0
+                        }
+                    },
+                    "metadata": {
+                        "missing": [],
+                        "extra": [],
+                        "forbidden_hits": {
+                            "bystander": [],
+                            "rejected_upsell": [],
+                            "rollback": []
+                        },
+                        "action": "commit",
+                        "expected_action": "commit",
+                        "allergens": {
+                            "expected": [],
+                            "got": []
+                        },
+                        "family": "clean_baseline",
+                        "task_id": "rec25-01",
+                        "ticket": {
+                            "action": "commit",
+                            "items": [
+                                {
+                                    "id": "adeni_chai",
+                                    "qty": 1,
+                                    "mods": [
+                                        "medium"
+                                    ]
+                                }
+                            ],
+                            "allergens": [],
+                            "missing_slots": []
+                        }
+                    }
+                }
+            },
+            "metadata": {
+                "reward_source": "/logs/verifier/reward.json",
+                "verifier_exit_code": 0,
+                "verifier_output": "{\"exact_match\": 1.0, \"item_qty_match\": 1.0, \"modifier_f1\": 1.0, \"attribution_errors\": 0.0, \"bystander_errors\": 0.0, \"upsell_errors\": 0.0, \"ghost_rollback_errors\": 0.0, \"catastrophic_fail\": 0.0, \"reward\": 1.0, \"family/clean_baseline/reward\": 1.0, \"task/rec25-01/reward\": 1.0}\n",
+                "verifier_environment_mode": "separate"
+            },
+            "agent_caused_exit_reason": null,
+            "task_breakdown": {
+                "sandbox_build_duration": 0.2660797180000003,
+                "agent_run_duration": 5.940263137000002,
+                "sandbox_run_duration": 23.697664341999996,
+                "base_generation_allowance_seconds": 900.0,
+                "external_service_overhead_seconds": null,
+                "external_service_credit_revision": null,
+                "evaluation_run_duration": 7.286127167999993,
+                "accounting_id": null,
+                "cumulative_time_credit_cap_seconds": null,
+                "external_service_credit_applied_seconds": null,
+                "generation_elapsed_seconds": 5.940266280000003
+            },
+            "attempts": 1
+        }
+    }
+}
