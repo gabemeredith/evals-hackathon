@@ -74,6 +74,7 @@ dataset/           built Harbor tasks for counterops/real (clip.mp3 inside)
 dataset-oracle/    same + environment/transcript.txt (oracle rung)
 scenarios/         grader.py, metric.py, build_dataset.py, cards/families yaml
 tests/             adversarial grader tests + dataset invariants
+scripts/rerun.sh   one-command hosted re-run (start → poll → save)
 results/           per-run score dumps + results/runs/ (task-level artifacts)
 docs/              SPEC-REVIEW, TAXONOMY, PLATFORM, VALK
 DECISIONS.md       every design decision + why (audit trail)
@@ -92,23 +93,26 @@ Pure code, zero LLM judging (`scenarios/grader.py`):
 
 ## Run it yourself
 
-### On Valkyrie (hosted, how judges re-run)
+### One command (hosted Valkyrie, how judges re-run)
 
 ```bash
 pip install valkyrie-cli && valk auth login
-valk run --dataset counterops/real@6 \
-         --contract agents/gemini-live \
-         --provider modal --concurrency 5 \
-         --label my-run
-valk run results <run-id> -o results/mine.json
+./scripts/rerun.sh gemini-live                    # start → poll → results/rerun-gemini-live.json
 ```
+
+`scripts/rerun.sh <agent> [dataset] [label]` starts a hosted run, polls until
+it finishes, and saves the results JSON to `results/`. It accepts a published
+agent name (`gemini-live`, `realtime-ws`, `stt-pipeline`, `inkling`,
+`oracle-text`) or a local path (`agents/gemini-live` falls back to the
+published release if the name is taken).
 
 Datasets: `counterops/real@6` (19 real-audio tasks),
 `counterops/oracle@6` (same + quarantined transcripts), `counterops/recorded`
 (87 scripted), `counterops/holdout@4` (14 tasks, second-annotator labels).
 
-Agent secrets used: `OPENAI_API_KEY`, `ELEVENLABS_API_KEY`, `GEMINI_API_KEY`,
-`TINKER_API_KEY` (see each `agents/*/contract.yaml` `secrets:` block).
+Secrets: each `agents/*/contract.yaml` `secrets:` block maps env vars to org
+secrets — set them once with `valk secret set <name>` (e.g. `google-key`,
+`openai-key`, `elevenlabs-key`) or override per-run with `-s ENV_VAR name`.
 
 ### Local
 
