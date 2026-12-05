@@ -1,4 +1,5 @@
 data/real/**/*.m4a
+data/real/**/*.mp3
 data/real/**/*.wav
 
 # secrets
