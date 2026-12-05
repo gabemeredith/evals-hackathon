@@ -13,4 +13,11 @@ egress_allowlist:
 secrets:
   OPENAI_API_KEY: openai-key
 defaults:
-  MODEL: gpt-4o
+  OPENAI_BASE_URL:
+    type: str
+    required: false
+    default: https://gbm66--ep-counterops-flash-server.us-west.modal.direct/v1
+  MODEL:
+    type: str
+    required: false
+    default: deepseek-ai/DeepSeek-V4.1-Flash

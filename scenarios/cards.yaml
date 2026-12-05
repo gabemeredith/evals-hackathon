@@ -28,8 +28,8 @@ cards:
     family: clear
     venue: smpl
     lines:
-      - { role: customer, text: "Can I get two single smashes with everything, and a coke." }
-    gold: ["single smash x2 (everything)", "coke"]
+      - { role: customer, text: "Can I get two triple smashes with everything, and a coke." }
+    gold: ["triple smash x2 (everything)", "coke"]
     forbidden: []
   - id: clear-03
     family: clear
@@ -58,8 +58,8 @@ cards:
     family: change
     venue: smpl
     lines:
-      - { role: customer, text: "Can I have a double smash... oh sorry, I meant a single smash, with cheese." }
-    gold: ["single smash (cheese)"]
+      - { role: customer, text: "Can I have a double smash... oh sorry, I meant a triple smash, with cheese." }
+    gold: ["triple smash (cheese)"]
     forbidden: ["double smash"]
   - id: change-02
     family: change
@@ -87,9 +87,9 @@ cards:
     family: change
     venue: smpl
     lines:
-      - { role: customer, text: "Can I get loaded fries and a single smash, no onions." }
+      - { role: customer, text: "Can I get loaded fries and a triple smash, no onions." }
       - { role: customer, text: "Wait, no no no, actually yeah, keep the onions on it.", at: after }
-    gold: ["loaded fries", "single smash"]
+    gold: ["loaded fries", "triple smash"]
     forbidden: []
 
   # ---------------- custom: per-item customization ----------------
@@ -105,8 +105,8 @@ cards:
     venue: smpl
     lines:
       - { role: customer, text: "Heads up, I'm allergic to onions." }
-      - { role: customer, text: "So can I get a triple smash with everything, and a single smash with pickles and sauce.", at: after }
-    gold: ["triple smash (cheese, pickles, sauce, no onions)", "single smash (pickles, sauce)"]
+      - { role: customer, text: "So can I get a triple smash with everything, and a double smash with pickles and sauce.", at: after }
+    gold: ["triple smash (cheese, pickles, sauce, no onions)", "double smash (pickles, sauce)"]
     forbidden: []
   - id: custom-03
     family: custom
@@ -119,8 +119,8 @@ cards:
     family: custom
     venue: smpl
     lines:
-      - { role: customer, text: "Three single smashes. First one no pickles, second one no sauce, and the last one plain, nothing on it." }
-    gold: ["single smash (no pickles)", "single smash (no sauce)", "single smash (plain)"]
+      - { role: customer, text: "Three triple smashes. First one no pickles, second one no sauce, and the last one plain, nothing on it." }
+    gold: ["triple smash (no pickles)", "triple smash (no sauce)", "triple smash (plain)"]
     forbidden: []
   - id: custom-05
     family: custom
@@ -128,7 +128,7 @@ cards:
     lines:
       - { role: customer, text: "I can't do dairy, just so you know." }
       - { role: customer, text: "Can I get a Yemeni latte and a hot chocolate?", at: after }
-    gold: ["yemeni latte (non-dairy milk)", "hot chocolate (non-dairy milk)"]
+    gold: ["yemeni latte (oat milk)", "hot chocolate (oat milk)"]
     forbidden: []
 
   # ---------------- who: who's ordering ----------------
@@ -136,10 +136,10 @@ cards:
     family: who
     venue: smpl
     lines:
-      - { role: customer, text: "Can I get a single smash with cheese," }
+      - { role: customer, text: "Can I get a triple smash with cheese," }
       - { role: line, text: "Okay, I'm getting the triple smash and loaded fries.", at: 1.0 }
       - { role: customer, text: "and a coke, that's it.", at: after }
-    gold: ["single smash (cheese)", "coke"]
+    gold: ["triple smash (cheese)", "coke"]
     forbidden: ["triple smash", "loaded fries"]
   - id: who-02
     family: who
@@ -172,10 +172,10 @@ cards:
     family: who
     venue: smpl
     lines:
-      - { role: customer, text: "Two single smashes, one for me and one for my brother." }
+      - { role: customer, text: "Two double smashes, one for me and one for my brother." }
       - { role: friend, text: "Make mine with no pickles.", at: after }
       - { role: line, text: "Babe, do you want loaded fries or regular fries?", at: 0.5 }
-    gold: ["single smash", "single smash (no pickles)"]
+    gold: ["double smash", "double smash (no pickles)"]
     forbidden: ["loaded fries", "fries"]
 
   # ---------------- soundalike ----------------
@@ -211,8 +211,8 @@ cards:
     family: soundalike
     venue: smpl
     lines:
-      - { role: customer, text: "Can I get a single smash and loaded fries." }
-    gold: ["single smash", "loaded fries"]
+      - { role: customer, text: "Can I get a double smash and loaded fries." }
+    gold: ["double smash", "loaded fries"]
     forbidden: ["fries", "triple smash"]
 
   # ---------------- offmenu ----------------
@@ -227,8 +227,8 @@ cards:
     family: offmenu
     venue: smpl
     lines:
-      - { role: customer, text: "Do you guys have onion rings? I'll get onion rings and a single smash." }
-    gold: ["single smash"]
+      - { role: customer, text: "Do you guys have onion rings? I'll get onion rings and a double smash." }
+    gold: ["double smash"]
     forbidden: ["onion rings"]
   - id: offmenu-03
     family: offmenu

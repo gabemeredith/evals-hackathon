@@ -13,8 +13,9 @@ Env:
 """
 import json, os, pathlib, sys, time
 
-CLIP, MENU = pathlib.Path("/app/clip.mp3"), pathlib.Path("/app/menu.json")
-OUT = pathlib.Path("/logs/artifacts/ticket.json")
+CLIP = pathlib.Path(os.environ.get("CLIP", "/app/clip.mp3"))
+MENU = pathlib.Path(os.environ.get("MENU", "/app/menu.json"))
+OUT = pathlib.Path(os.environ.get("OUT", "/logs/artifacts/ticket.json"))
 
 PROMPT = """You are the order-ticket system at a food counter. Below is a speech-to-text
 transcript of the audio at the counter. It may include people who are not the customer

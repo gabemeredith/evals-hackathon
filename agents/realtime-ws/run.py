@@ -26,8 +26,9 @@ DRY_RUN=1 decodes the clip and prints the frame schedule without connecting.
 """
 import base64, json, os, pathlib, subprocess, sys, time
 
-CLIP, MENU = pathlib.Path("/app/clip.mp3"), pathlib.Path("/app/menu.json")
-OUT = pathlib.Path("/logs/artifacts")
+CLIP = pathlib.Path(os.environ.get("CLIP", "/app/clip.mp3"))
+MENU = pathlib.Path(os.environ.get("MENU", "/app/menu.json"))
+OUT = pathlib.Path(os.environ.get("OUT", "/logs/artifacts"))
 PROBE_GAP_MS = 2000
 
 PROVIDERS = {
@@ -58,21 +59,28 @@ TOOLS = [
     {"type": "function", "name": "submit_order",
      "description": "Commit the final ticket.",
      "parameters": {"type": "object", "properties": {
-        "items": {"type": "array", "items": {"type": "object", "properties": {
-            "id": {"type": "string"}, "qty": {"type": "integer"},
-            "mods": {"type": "array", "items": {"type": "string"}}},
-            "required": ["id", "qty"]}},
-        "allergens": {"type": "array", "items": {"type": "string"}}},
+        "items": {"type": "array", "description": "ordered items",
+                  "items": {"type": "object", "properties": {
+                      "id": {"type": "string", "description": "menu item id"},
+                      "qty": {"type": "integer", "description": "quantity"},
+                      "mods": {"type": "array", "description": "modifier ids",
+                               "items": {"type": "string",
+                                         "description": "modifier id"}}},
+                      "required": ["id", "qty"]}},
+        "allergens": {"type": "array", "description": "allergens the customer stated",
+                      "items": {"type": "string", "description": "allergen name"}}},
         "required": ["items", "allergens"]}},
     {"type": "function", "name": "ask_clarification",
      "description": "Ask the customer about unanswered required slots or unclear intent.",
      "parameters": {"type": "object", "properties": {
-        "missing_slots": {"type": "array", "items": {"type": "string"}}},
+        "missing_slots": {"type": "array", "description": "required slots still unanswered",
+                          "items": {"type": "string", "description": "slot name"}}},
         "required": ["missing_slots"]}},
     {"type": "function", "name": "escalate_to_manager",
      "description": "Hand off an impossible, off-menu, or prank request.",
      "parameters": {"type": "object", "properties": {
-        "reason": {"type": "string"}}, "required": ["reason"]}},
+        "reason": {"type": "string", "description": "why this needs a human"}},
+        "required": ["reason"]}},
 ]
 
 def pcm16_24k(path):
@@ -95,11 +103,10 @@ def run_openai(cfg, pcm, vad_probe):
     import websocket
     ws = websocket.create_connection(
         f"{cfg['url']}?model={cfg['model']}",
-        header=[f"Authorization: Bearer {os.environ[cfg['key_env']]}",
-                "OpenAI-Beta: realtime=v1"], timeout=600)
+        header=[f"Authorization: Bearer {os.environ[cfg['key_env']]}"], timeout=600)
     vad = ({"type": "server_vad"} if vad_probe else None)
     ws.send(json.dumps({"type": "session.update", "session": {
-        "type": "realtime", "output_modalities": ["audio", "text"],
+        "type": "realtime", "output_modalities": ["audio"],
         "instructions": INSTRUCTIONS + MENU.read_text(),
         "tools": TOOLS, "tool_choice": "auto",
         "audio": {"input": {"format": {"type": "audio/pcm", "rate": 24000},
@@ -112,6 +119,10 @@ def run_openai(cfg, pcm, vad_probe):
     def handle(msg):
         nonlocal ticket
         t = msg.get("type", "")
+        if os.environ.get("DEBUG"):
+            slim = {k: (v[:80] + "…" if isinstance(v, str) and len(v) > 80 else v)
+                    for k, v in msg.items() if k not in ("audio", "delta")}
+            print(f"[evt] {json.dumps(slim)[:400]}", file=sys.stderr)
         if t == "response.output_item.done":
             item = msg.get("item", {})
             if item.get("type") == "function_call":
@@ -144,7 +155,7 @@ def run_openai(cfg, pcm, vad_probe):
     if not vad_probe:
         ws.send(json.dumps({"type": "input_audio_buffer.commit"}))
         ws.send(json.dumps({"type": "response.create",
-                            "response": {"output_modalities": ["audio", "text"]}}))
+                            "response": {"output_modalities": ["audio"]}}))
     else:
         time.sleep(3)  # let the final VAD window close
     deadline = time.time() + 90
@@ -174,50 +185,103 @@ def run_elevenlabs(cfg, pcm, vad_probe):
     """ElevenLabs ConvAI: different wire format — audio chunks as
     {"user_audio_chunk": b64}; tool results via client tool calls defined in the
     agent config, surfaced as agent_tool_response/client_tool_call events.
-    Best-effort adapter: server-side agents must pre-register the three client
-    tools (submit_order / ask_clarification / escalate_to_manager)."""
-    import websocket
-    url = f"{cfg['url']}?model_id={cfg['model']}"
-    ws = websocket.create_connection(url, header=[
-        f"xi-api-key: {os.environ[cfg['key_env']]}"], timeout=600)
-    ws.send(json.dumps({"type": "conversation_initiation_client_data",
-                        "conversation_config_override": {
-                            "agent": {"prompt": {"prompt": INSTRUCTIONS + MENU.read_text()}},
-                            "tts": {}, "turn": {"turn_detection": "on" if vad_probe else "off"}}}))
-    events, ticket = [], None
-    CHUNK = 4800
-    sent_ms = 0
-    for off in range(0, len(pcm), CHUNK):
-        ws.send(json.dumps({"user_audio_chunk":
-                            base64.b64encode(pcm[off:off + CHUNK]).decode()}))
-        sent_ms = off / 48
-        if vad_probe:
-            time.sleep(CHUNK / 48000)
-    if not vad_probe:
-        ws.send(json.dumps({"type": "interrupt"}))  # signal end-of-input turn
-    deadline = time.time() + 90
-    while ticket is None and time.time() < deadline:
-        try:
-            msg = json.loads(ws.recv())
-        except Exception:
-            break
-        t = msg.get("type", "")
-        if t in ("client_tool_call", "agent_tool_response"):
-            call = msg.get("client_tool_call", msg)
-            name = call.get("tool_name", "")
+
+    ElevenLabs requires an agent_id on the WS URL, so we create a temporary
+    agent via REST (prompt + our three client tools), grab a signed URL,
+    stream the clip in real time (silence-VAD ends the turn), answer pings,
+    then delete the agent."""
+    import requests, websocket
+    key = os.environ[cfg["key_env"]]
+    tools = [{"type": "client", "name": t["name"],
+              "description": t["description"], "parameters": t["parameters"]}
+             for t in TOOLS]
+    eval_mode = ("" if vad_probe else
+                 "You have NO voice in this session — never reply with spoken or "
+                 "written text to the customer. Your ONLY output is a tool call: "
+                 "after the customer finishes, call exactly one tool, exactly once. "
+                 "If the customer's words are ambiguous or incomplete, call "
+                 "ask_clarification rather than answering out loud.\n\n")
+    r = requests.post("https://api.elevenlabs.io/v1/convai/agents/create",
+                      headers={"xi-api-key": key},
+                      json={"name": f"counterops-eval-{int(time.time())}",
+                            "conversation_config": {
+                                "agent": {"prompt": {
+                                    "prompt": eval_mode + INSTRUCTIONS + MENU.read_text(),
+                                    "tools": tools}},
+                                "turn": {"type": "silence",
+                                         "silence_timeout_ms": 2500},
+                                "asr": {"user_input_audio_format": "pcm_16000"}}},
+                      timeout=30)
+    if r.status_code != 200:
+        print(f"agent create {r.status_code}: {r.text[:300]}", file=sys.stderr)
+        return None, None
+    agent_id = r.json()["agent_id"]
+    try:
+        s = requests.get("https://api.elevenlabs.io/v1/convai/conversation/get-signed-url",
+                         params={"agent_id": agent_id},
+                         headers={"xi-api-key": key}, timeout=30)
+        url = s.json()["signed_url"]
+        ws = websocket.create_connection(url, timeout=600)
+        ws.send(json.dumps({"type": "conversation_initiation_client_data",
+                            "conversation_config_override": {}}))
+        # stream 16kHz PCM16 in real time so silence-VAD sees the natural end
+        pcm16 = subprocess.run(["ffmpeg", "-v", "error", "-f", "s16le",
+                                "-ar", "24000", "-ac", "1", "-i", "-",
+                                "-f", "s16le", "-ac", "1", "-ar", "16000", "-"],
+                               input=pcm, capture_output=True, check=True).stdout
+        events, ticket = [], None
+        CHUNK, sent_ms = 1600, 0  # 50ms of 16kHz PCM16
+
+        def handle(msg):
+            nonlocal ticket
+            t = msg.get("type", "")
+            if os.environ.get("DEBUG") and "audio" not in t:
+                print(f"[evt] {json.dumps(msg)[:300]}", file=sys.stderr)
+            if t == "ping":
+                ws.send(json.dumps({"type": "pong",
+                                    "event_id": msg.get("ping_event", {}).get("event_id")}))
+            elif t in ("client_tool_call", "agent_tool_response"):
+                call = msg.get("client_tool_call", msg)
+                name = call.get("tool_name", "")
+                try:
+                    args = call.get("parameters", {})
+                    if isinstance(args, str):
+                        args = json.loads(args)
+                except ValueError:
+                    args = {}
+                ticket = tool_to_ticket(name, args)
+            elif vad_probe and t in ("vad_score", "interruption", "agent_response",
+                                     "user_transcript"):
+                events.append({"t_ms": sent_ms, "type": t})
+
+        import threading
+        def reader():
             try:
-                args = call.get("parameters", {})
-                if isinstance(args, str):
-                    args = json.loads(args)
-            except ValueError:
-                args = {}
-            ticket = tool_to_ticket(name, args)
-        elif vad_probe and t in ("vad_score", "interruption", "agent_response"):
-            events.append({"t_ms": sent_ms, "type": t})
-    ws.close()
-    return ticket, {"events": events, "premature_interrupt": [],
-                    "bystander_trigger": [], "premature_interrupt_n": 0,
-                    "bystander_trigger_n": 0} if vad_probe else None
+                while True:
+                    handle(json.loads(ws.recv()))
+            except Exception:
+                pass
+        threading.Thread(target=reader, daemon=True).start()
+
+        for off in range(0, len(pcm16), CHUNK):
+            ws.send(json.dumps({"user_audio_chunk":
+                                base64.b64encode(pcm16[off:off + CHUNK]).decode()}))
+            sent_ms = off / 32
+            if vad_probe:
+                time.sleep(CHUNK / 32000)  # real-time pace only in probe mode
+        deadline = time.time() + 30  # silence-timeout fires, then tool call
+        while ticket is None and time.time() < deadline:
+            time.sleep(0.2)
+        ws.close()
+        return ticket, {"events": events, "premature_interrupt": [],
+                        "bystander_trigger": [], "premature_interrupt_n": 0,
+                        "bystander_trigger_n": 0} if vad_probe else None
+    finally:
+        try:
+            requests.delete(f"https://api.elevenlabs.io/v1/convai/agents/{agent_id}",
+                            headers={"xi-api-key": key}, timeout=15)
+        except Exception:
+            pass
 
 def main():
     vad_probe = "--vad-probe" in sys.argv

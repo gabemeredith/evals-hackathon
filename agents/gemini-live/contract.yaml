@@ -15,4 +15,7 @@ egress_allowlist:
 secrets:
   GOOGLE_API_KEY: google-key
 defaults:
-  MODEL: gemini-2.5-flash-native-audio-preview-09-2025
+  MODEL:
+    type: str
+    required: false
+    default: gemini-2.5-flash-native-audio-preview-09-2025

@@ -9,8 +9,9 @@ DRY_RUN=1 decodes the clip without connecting.
 """
 import asyncio, base64, json, os, pathlib, subprocess, sys, time
 
-CLIP, MENU = pathlib.Path("/app/clip.mp3"), pathlib.Path("/app/menu.json")
-OUT = pathlib.Path("/logs/artifacts")
+CLIP = pathlib.Path(os.environ.get("CLIP", "/app/clip.mp3"))
+MENU = pathlib.Path(os.environ.get("MENU", "/app/menu.json"))
+OUT = pathlib.Path(os.environ.get("OUT", "/logs/artifacts"))
 
 INSTRUCTIONS = """You are the order-taking voice agent at a food counter. The venue menu
 is below. You hear everything at the counter — some voices are NOT the customer
@@ -77,13 +78,18 @@ async def run(pcm, model, vad_probe):
     async with client.aio.live.connect(model=model, config=config) as session:
         CHUNK = 4800  # 100ms @ 24kHz
         sent_ms = 0.0
+        if not vad_probe:
+            await session.send_realtime_input(activity_start=types.ActivityStart())
         for off in range(0, len(pcm), CHUNK):
             await session.send_realtime_input(
                 audio=types.Blob(data=pcm[off:off + CHUNK], mime_type="audio/pcm;rate=24000"))
             sent_ms = off / 48
             if vad_probe:
                 await asyncio.sleep(CHUNK / 48000)
-        await session.send_realtime_input(audio_stream_end=True)
+        if vad_probe:
+            await session.send_realtime_input(audio_stream_end=True)
+        else:
+            await session.send_realtime_input(activity_end=types.ActivityEnd())
         deadline = time.time() + 90
         async for msg in session.receive():
             if vad_probe:
