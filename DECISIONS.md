@@ -131,3 +131,17 @@ Same schema + grader across all three; `task/<id>/reward` and
   in a finally block — no quota leak across sweeps.
 - Default pacing PACE=1.0 real-time; silence_timeout_ms=8000 so mid-clip
   pauses don't trigger premature turns.
+
+## 2026-12-05 cleanup + real@4
+
+- Removed dev-only web apps (studio/, splitter/, labeler/, recorder/) and the
+  synthetic-audio feasibility pipeline (synth.py, run_pipeline.py,
+  prep_audio.py, data/synth/). Outputs are committed; tools remain in git
+  history. Transcript provenance note: data/real/*/transcripts/*.vtt were made
+  locally via recorder/transcribe_tape.py + Whisper medium (see git history).
+- real@4 = 19 tasks: rec24 tape fully labeled (rec24-01..05, rec24-b kept for
+  the menu-question trap; rec24-a superseded by rec24-03) + rec25 x13.
+- rec24-05: cancelled "single smash" lines are misheard/misspoken doubles —
+  SMPL has no single smash. forbidden.rollback can't encode a cancelled item
+  that legitimately lands, so the trap lives in qty over-count / off-menu
+  catastrophic_fail instead.

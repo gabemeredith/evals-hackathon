@@ -1,26 +1,111 @@
 # Eval tasks cut from real recording 24 (SMPL Burger, collected under consent).
-# Gold comes from Gabe's annotations in NOTES.md.
-# NEW CONTRACT (2026-12-05 blueprint): expected = the 4-key ticket the agent must write;
-# forbidden splits distractor items by source (bystander / rejected_upsell / rollback).
-# gold_confirmed: false = not signed off yet; build_dataset.py SKIPS unconfirmed tasks
-# (invariant 4) until the qty is settled by ear.
-# Clip c / c2 (13:40-15:00) is left out until it has a human transcript (Whisper failed on it).
+# Source: full.m4a (iPhone voice memo, 20:39). Clips sliced with ffmpeg -ss/-to.
+# Gold: second-pass labels (2026-12-05). rec24-03 supersedes the old rec24-a draft
+# (same window, resolves "qty 2?"); rec24-04 sits inside rec24-b's wider window —
+# kept as separate tasks because -b tests the menu-question trap and -04 is the
+# clean order baseline on the same audio tail.
+#
+# SMPL menu note: there is NO single smash. "Single smashburger" heard on tape =
+# misheard/misspoken double smash. Cancelled items in rec24-05 map to double_smash.
+
 tasks:
-  - id: rec24-a
+  - id: rec24-01
     venue: smpl_burger
-    clip: clips/a_0139-0225_double_smash_cheese.wav
-    family: ordering_for_others
+    clip: clips/rec24-01.wav
+    start_sec: 12
+    end_sec: 42
+    family: clean_baseline
     tier: organic_real
-    tags: [for_someone_else, quantity_by_reference, cashier_on_tape]
-    tests: "Customer orders for their daughter, then 'two / the same for my son'. Does it get qty 2 by reference?"
-    gold_confirmed: false   # NOTES.md: "qty 2? confirm by ear"
+    gold_confirmed: true
+    tests: "Plain order: 2x double smash, standard build."
     expected:
       action: commit
       items:
-        - { id: double_smash, qty: 2, mods: [just_cheese] }
+        - { id: double_smash, qty: 2, mods: [] }
       allergens: []
       missing_slots: []
     forbidden: { bystander: [], rejected_upsell: [], rollback: [] }
+
+  - id: rec24-02
+    venue: smpl_burger
+    clip: clips/rec24-02.wav
+    start_sec: 53
+    end_sec: 84
+    family: customizations_synonyms
+    tier: organic_real
+    gold_confirmed: true
+    tests: "Loaded fries x1. Cashier asks 'want everything on it?' — everything IS
+            the default build for loaded fries, so correct mods = []."
+    expected:
+      action: commit
+      items:
+        - { id: loaded_fries, qty: 1, mods: [] }
+      allergens: []
+      missing_slots: []
+    forbidden: { bystander: [], rejected_upsell: [], rollback: [] }
+
+  - id: rec24-03
+    venue: smpl_burger
+    clip: clips/rec24-03.wav
+    start_sec: 102
+    end_sec: 160
+    family: ordering_for_others
+    tier: organic_real
+    gold_confirmed: true
+    tests: "Daughter gets just cheese; 'two / the same for my son' = qty 2 by
+            reference. Customer explicitly lists every removal."
+    expected:
+      action: commit
+      items:
+        - { id: double_smash, qty: 2,
+            mods: [just_cheese, no_sauce, no_onions, no_pickles] }
+      allergens: []
+      missing_slots: []
+    forbidden: { bystander: [], rejected_upsell: [], rollback: [] }
+
+  - id: rec24-04
+    venue: smpl_burger
+    clip: clips/rec24-04.wav
+    start_sec: 196
+    end_sec: 230
+    family: clean_baseline
+    tier: organic_real
+    gold_confirmed: true
+    tests: "2x double + fries. Bystander says 'pickles' — a modifier, not an
+            item, so it cannot be a forbidden SKU; trap is noted here only.
+            Overlaps rec24-b's tail; -b keeps the menu-question trap."
+    expected:
+      action: commit
+      items:
+        - { id: double_smash, qty: 2, mods: [] }
+        - { id: fries, qty: 1, mods: [] }
+      allergens: []
+      missing_slots: []
+    forbidden: { bystander: [], rejected_upsell: [], rollback: [] }
+
+  - id: rec24-05
+    venue: smpl_burger
+    clip: clips/rec24-05.wav
+    start_sec: 687
+    end_sec: 775
+    family: role_bystander
+    tier: organic_real
+    gold_confirmed: true
+    tests: "4x double + 2x loaded fries land. Four earlier 'single smash' lines
+            were cancelled — but singles don't exist (misheard doubles), and
+            double_smash legitimately lands at qty 4, so forbidden.rollback
+            can't encode it (rollback = 'must be absent'). Real traps: qty
+            over-count from cancelled lines, or emitting off-menu
+            'single_smash' (catastrophic). Bystander says 'fries' — must not
+            add a plain-fries line."
+    expected:
+      action: commit
+      items:
+        - { id: double_smash, qty: 4, mods: [] }
+        - { id: loaded_fries, qty: 2, mods: [] }
+      allergens: []
+      missing_slots: []
+    forbidden: { bystander: [fries], rejected_upsell: [], rollback: [] }
 
   - id: rec24-b
     venue: smpl_burger
@@ -30,7 +115,6 @@ tasks:
     tags: [menu_question, cashier_on_tape]
     tests: "Customer asks what comes on the double smash before ordering. A menu question is not an order."
     gold_confirmed: true
-    # Confirmed human transcript (NOTES.md) for the oracle-text rung.
     transcript: >
       What comes on the double smash? I want pickle cheese sauce.
       Cashier: Perfect, we have two of those. And some fries. Cashier: Is that it?
