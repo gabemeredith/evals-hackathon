@@ -1,4 +1,7 @@
-"""Build the Valkyrie/Harbor dataset folder from scenarios.yaml + the synthetic clips.
+"""Build the Valkyrie/Harbor dataset folder from the REAL recording (data/real/rec24/tasks.yaml).
+
+No synthetic/TTS audio: those clips were deleted 2026-12-05. Do not generate new ones without Gabe's OK.
+Needs ffmpeg (converts each real .wav clip to clip.mp3).
 
 Run with the Valkyrie CLI's Python (it has the SDK):
     ~/.local/share/uv/tools/valkyrie-cli/bin/python scenarios/build_dataset.py
@@ -9,7 +12,7 @@ Task contract (what the agent sees):
   writes /logs/artifacts/ticket.json  {"items":[{"name","qty","mods"}],"reply":"..."}
 Harbor copies /logs/artifacts into the separate grader sandbox, where tests/grade.py reads it.
 """
-import json, pathlib, re, shutil
+import json, pathlib, re, shutil, subprocess
 import yaml
 from valkyrie.sdk.harbor_dataset import HarborTask, ScoreType, Verifier, write_dataset
 
@@ -88,33 +91,34 @@ def parse_item(s):
     mods = [x.strip() for x in (m.group(3) or "").split(",") if x.strip()]
     return {"name": m.group(1).strip().lower(), "qty": int(m.group(2) or 1), "mods": mods}
 
+def to_mp3(wav):
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(wav), "-ac", "1", "-b:a", "96k", "-f", "mp3", "-"],
+                       check=True, capture_output=True)
+    return r.stdout
+
 def main():
-    scen = yaml.safe_load((ROOT / "scenarios/scenarios.yaml").read_text())["scenarios"]
-    fams = yaml.safe_load((ROOT / "scenarios/families.yaml").read_text())["families"]
-    fam_of = {c: f["id"] for f in fams for c in f["categories"]}
+    rec = ROOT / "data/real/rec24"
+    spec = yaml.safe_load((rec / "tasks.yaml").read_text())
+    policy = f"Today's policy: {spec['venue_policy']}\n"
     tasks = []
-    for s in scen:
+    for s in spec["tasks"]:
         gold = [parse_item(g) for g in s.get("gold", [])]
         forbidden = [parse_item(f)["name"] for f in s.get("forbidden", [])]
-        policy = f"Today's policy: sold out: {', '.join(s['policy']['eighty_sixed'])}\n" if s.get("policy") else "Today's policy: nothing sold out\n"
         oracle = {"items": [{"name": g["name"], "qty": g["qty"], "mods": g["mods"]} for g in gold], "reply": "oracle"}
-        a = s.get("audio", {})
         tasks.append(HarborTask(
             task_id=s["id"], name=f"{ORG}/{s['id']}", instruction=INSTRUCTION,
-            category=fam_of[s["category"]], tags=[s["category"]],
-            metadata={"audio_conditions": {"tir_db": str(a.get("tir_db")), "babble": str(a.get("babble")),
-                                           "tts": "macos-say (placeholder for elevenlabs)"},
-                      "tests": s["tests"]},
+            category=s["family"], tags=s.get("tags", []),
+            metadata={"audio_conditions": {"source": "real", "recording": "rec24", "clip": s["clip"]},
+                      "tests": s["tests"], "gold_confirmed": bool(s.get("confirmed"))},
             environment_dockerfile=f"FROM {PY}\nWORKDIR /app\nCOPY clip.mp3 menu.txt /app/\n",
-            environment_files={"clip.mp3": (ROOT / "data/synth" / f"{s['id']}.mp3").read_bytes(),
-                               "menu.txt": MENU + policy},
+            environment_files={"clip.mp3": to_mp3(rec / s["clip"]), "menu.txt": MENU + policy},
             agent_timeout_sec=900,
             solution="#!/bin/sh\nmkdir -p /logs/artifacts\ncat > /logs/artifacts/ticket.json <<'EOF'\n"
                      + json.dumps(oracle) + "\nEOF\n",
             verifier=Verifier(image=PY, command="python3 /tests/grade.py", timeout_sec=120,
                               files={"grade.py": GRADER,
                                      "gold.json": json.dumps({"gold": gold, "forbidden": forbidden,
-                                                              "family": fam_of[s["category"]]})}),
+                                                              "family": s["family"]})}),
         ))
     if OUT.exists():
         shutil.rmtree(OUT)

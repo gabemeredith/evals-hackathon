@@ -1,0 +1,30 @@
+schema_version = "1.3"
+
+[task]
+name = "put-the-evals-in-the-bag/rec24-a"
+
+[metadata]
+tests = "Customer orders for their daughter, then 'two / the same for my son'. Does it get qty 2 by reference?"
+gold_confirmed = false
+category = "ordering_for_others"
+tags = ["for_someone_else", "quantity_by_reference", "cashier_on_tape"]
+
+[metadata.audio_conditions]
+source = "real"
+recording = "rec24"
+clip = "clips/a_0139-0225_double_smash_cheese.wav"
+
+[metadata.valkyrie]
+verifier_result_file = "details.json"
+
+[agent]
+timeout_sec = 900.0
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 120.0
+
+[verifier.environment]
+cpus = 1.0
+memory_mb = 1024
+storage_mb = 1024
