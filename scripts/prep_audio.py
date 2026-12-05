@@ -17,6 +17,15 @@ import requests
 import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+def _load_env(path=ROOT / ".env"):
+    if path.exists():
+        for line in path.read_text().splitlines():
+            if "=" in line and not line.lstrip().startswith("#"):
+                k, v = line.split("=", 1)
+                os.environ.setdefault(k.strip(), v.strip().strip('"\''))
+_load_env()
+
 OUT = ROOT / "data" / "synth"
 SR = 16000
 KEY = os.environ.get("ELEVENLABS_API_KEY", "")

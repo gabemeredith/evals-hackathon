@@ -8,6 +8,17 @@ leaves the machine. Clip metadata autosaves in the browser.
 
 ## Workflow
 
+### Resume existing work (load folder)
+
+**load a recording folder** — pick e.g. `data/real/rec24/`. The app pulls in
+its `tasks.yaml` gold as editable rows (id / family / expected / forbidden /
+gold_confirmed / transcript), lists every audio file in a picker for listening,
+auto-fills transcript fields from `transcripts/*.vtt`, and shows `NOTES.md` as
+a reference block. Edit, re-listen via the `open` button per row, and re-export
+`tasks.yaml` — prior labeling never has to be redone.
+
+### New audio
+
 1. Drop an audio file (.mp3/.m4a/.wav). Drag on the waveform to select a range.
 2. **+ clip from selection** (or `I`/`O` keys) creates a clip row.
 3. Fill it in: task id, family, `expected` (action + `id x qty (mods)` lines +

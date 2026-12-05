@@ -13,6 +13,8 @@
   button { cursor:pointer; } button:hover { border-color:var(--acc); }
   button.go { background:var(--acc); color:#0b0d10; border:none; font-weight:600; }
   #drop { margin:16px; padding:28px; border:1.5px dashed #3a414c; border-radius:10px; text-align:center; color:var(--dim); }
+  #folder-panel { margin:0 16px 8px; display:none; gap:10px; align-items:center; flex-wrap:wrap; }
+  #notes { margin:0 16px 8px; white-space:pre-wrap; background:#0d0f12; border-radius:8px; padding:8px 12px; color:var(--dim); font-size:12.5px; max-height:120px; overflow:auto; display:none; }
   #wave-wrap { position:relative; margin:8px 16px; }
   canvas { width:100%; height:140px; display:block; background:#0d0f12; border-radius:8px; cursor:crosshair; }
   #pos { position:absolute; inset:0; pointer-events:none; }
@@ -25,6 +27,7 @@
   .sm { font-size:12px; color:var(--dim); }
   .warn { color:#ffd60a; }
   .row-btns button { margin:0 4px 4px 0; font-size:12px; padding:3px 7px; }
+  tr.cur { outline:1px solid var(--acc); }
   #export { margin:0 16px 24px; padding:12px; border:1px solid #262a31; border-radius:8px; }
   kbd { background:#262a31; border-radius:4px; padding:0 5px; font:11px ui-monospace,monospace; }
 </style>
@@ -32,14 +35,26 @@
 <body>
 <header>
   <h1>CounterOps clip splitter</h1>
-  <span class="sm">upload → listen → slice → gold JSON → export <code>clips/*.wav + tasks.yaml</code> for <code>data/real/&lt;id&gt;/</code></span>
+  <span class="sm">upload / load existing → listen → slice → gold JSON → export <code>clips/*.wav + tasks.yaml</code></span>
   <span style="flex:1"></span>
   <label class="sm">recording id <input type="text" id="recid" value="rec25" size="7"></label>
   <label class="sm">venue <select id="venue"><option>smpl_burger</option><option>cafe</option><option>deli</option></select></label>
-  <label class="sm">menu.json <input type="file" id="menufile" accept=".json" style="width:150px"></label>
+  <label class="sm">menu.json <input type="file" id="menufile" accept=".json" style="width:140px"></label>
 </header>
 
-<div id="drop">Drop an audio file here (.mp3 .m4a .wav) or <label style="color:var(--acc);cursor:pointer">browse<input type="file" id="file" accept="audio/*,.m4a" hidden></label></div>
+<div id="drop">
+  Drop an audio file here (.mp3 .m4a .wav) or <label style="color:var(--acc);cursor:pointer">browse<input type="file" id="file" accept="audio/*,.m4a" hidden></label>
+  <br><br>
+  or <label style="color:var(--acc);cursor:pointer"><b>load a recording folder</b> (e.g. data/real/rec24)<input type="file" id="folder" webkitdirectory hidden></label>
+  — pulls in its clips, tasks.yaml gold, transcripts and NOTES.md.
+</div>
+
+<div id="folder-panel" style="display:none">
+  <span class="sm">folder audio:</span>
+  <select id="audioPick"></select>
+  <span class="sm" id="folderInfo"></span>
+</div>
+<pre id="notes"></pre>
 
 <div id="wave-wrap"><canvas id="wave"></canvas><canvas id="pos"></canvas></div>
 <div id="transport">
@@ -62,7 +77,7 @@
 <div id="export">
   <button class="go" id="exportAll">export all: wavs + tasks.yaml</button>
   <button id="exportYaml">tasks.yaml only</button>
-  <span class="sm" id="exportMsg">menu.json not loaded — ids/mods won't be validated (load it in the header to get autocomplete + warnings)</span>
+  <span class="sm" id="exportMsg">menu.json not loaded — ids/mods won't be validated (load it in the header)</span>
 </div>
 
 <script>
@@ -70,8 +85,10 @@
 const $ = s => document.querySelector(s);
 const AC = new (window.AudioContext || window.webkitAudioContext)();
 let buf = null, fileName = "", sel = null, playT = 0, playing = null;
-let menu = null;   // loaded menus/<venue>.json for validation + datalists
+let menu = null;
 let clips = JSON.parse(localStorage.getItem("splitter.clips") || "[]");
+let folderFiles = {};   // name -> File, from load-folder
+let folderDir = "";
 let cursor = 0, markIn = null;
 
 const FAMILIES = ["clean_baseline","next_in_line","distractor_correction","table_chatter",
@@ -84,7 +101,10 @@ async function loadFile(f) {
   fileName = f.name;
   buf = await AC.decodeAudioData(await f.arrayBuffer());
   $("#drop").innerHTML = `<b>${f.name}</b> — ${fmt(buf.duration)}, ${buf.numberOfChannels}ch @ ${buf.sampleRate}Hz. Drag on the waveform to select a range.`;
-  cursor = 0; sel = null; draw();
+  cursor = 0; sel = null; playT = 0;
+  const cur = clips.find(c => clipFile(c) === f.name);
+  if (cur) cur._active = true;
+  draw(); render();
 }
 function peaks(n) {
   const out = new Float32Array(n), ch = buf.getChannelData(0);
@@ -116,10 +136,6 @@ function draw() {
   }
   if (markIn != null) { q.fillStyle = "#ffd60a"; q.fillRect(markIn / buf.duration * W - 1, 0, 2, H); }
   q.fillStyle = "#fff"; q.fillRect(playT / buf.duration * W - 1, 0, 2, H);
-  for (const cl of clips) {
-    q.fillStyle = "rgba(90,200,250,.12)";
-    q.fillRect(cl.a / buf.duration * W, 0, (cl.b - cl.a) / buf.duration * W, 5);
-  }
   $("#time").textContent = `${fmt(playT)} / ${fmt(buf.duration)}` +
     (sel ? `  —  sel ${fmt(sel[0])}–${fmt(sel[1])} (${(sel[1]-sel[0]).toFixed(1)}s)` : "");
 }
@@ -166,6 +182,129 @@ window.addEventListener("keydown", e => {
   else if (e.key === "p" || e.key === "P") { if (sel) play(sel[0], sel[1]); }
 });
 
+// ---------- folder loading (existing data) ----------
+$("#folder").addEventListener("change", async e => {
+  const files = [...e.target.files];
+  if (!files.length) return;
+  folderDir = files[0].webkitRelativePath.split("/")[0];
+  folderFiles = {};
+  let tasksText = null, notesText = null;
+  const transcripts = {};
+  for (const f of files) {
+    const rel = f.webkitRelativePath.split("/").slice(1).join("/");
+    folderFiles[rel] = f;
+    const base = rel.split("/").pop();
+    if (base === "tasks.yaml") tasksText = await f.text();
+    if (base === "NOTES.md") notesText = await f.text();
+    if (base.endsWith(".vtt")) transcripts[base.replace(/\.vtt$/, "")] = vttText(await f.text());
+  }
+  // audio file picker
+  const audio = Object.keys(folderFiles).filter(p => /\.(wav|mp3|m4a|aiff|flac)$/i.test(p));
+  const pick = $("#audioPick");
+  pick.innerHTML = `<option value="">— pick a clip to hear —</option>` +
+    audio.map(p => `<option value="${p}">${p}</option>`).join("");
+  $("#folder-panel").style.display = "flex";
+  if (notesText) { $("#notes").textContent = notesText; $("#notes").style.display = "block"; }
+  // parse tasks.yaml -> clip rows
+  const imported = tasksText ? parseTasksYaml(tasksText) : [];
+  $("#folderInfo").textContent =
+    `${audio.length} audio file(s), ${imported.length} task(s), ${Object.keys(transcripts).length} transcript(s)` +
+    (notesText ? ", NOTES.md shown below" : "");
+  for (const t of imported) {
+    const base = t.clip.split("/").pop().replace(/\.\w+$/, "");
+    if (!t.transcript) {
+      const hit = Object.keys(transcripts).find(k => k === base || base.startsWith(k));
+      if (hit) t.transcript = transcripts[hit];
+    }
+    clips.push(t);
+  }
+  saveClips(); render();
+});
+$("#audioPick").addEventListener("change", e => {
+  const p = e.target.value;
+  if (p && folderFiles[p]) loadFile(folderFiles[p]);
+});
+
+function vttText(vtt) {
+  return vtt.split("\n")
+    .filter(l => l.trim() && !/^\d+$/.test(l.trim()) && !l.includes("-->") && !l.startsWith("WEBVTT"))
+    .map(l => l.replace(/<[^>]+>/g, "").trim())
+    .filter((l, i, a) => l !== a[i - 1])
+    .join(" ");
+}
+
+// Minimal parser for our tasks.yaml schema (flow-style items/forbidden lists).
+function parseTasksYaml(y) {
+  const out = [];
+  let cur = null, ctx = "";
+  const flow = s => {
+    s = s.trim();
+    if (s === "[]" || !s.startsWith("[")) return [];
+    return s.slice(1, s.lastIndexOf("]")).split(",").map(x => x.trim().replace(/^["']|["']$/g, "")).filter(Boolean);
+  };
+  const unq = s => s.trim().replace(/^["']|["']$/g, "").replace(/^>\s*/, "");
+  for (const line of y.split("\n")) {
+    const ind = line.search(/\S/), t = line.trim();
+    if (!t || t.startsWith("#") || t === "tasks:") continue;
+    if (ind === 2 && t.startsWith("- id:")) {
+      if (cur) out.push(cur);
+      cur = { id: unq(t.slice(5)), venue: "", clip: "", family: "", tier: "organic_real", tags: "",
+              tests: "", action: "commit", items: "", allergens: "", missing_slots: "",
+              bystander: "", rejected_upsell: "", rollback: "", confirmed: false,
+              transcript: "", a: 0, b: 0, _imported: true };
+      ctx = "";
+      continue;
+    }
+    if (!cur) continue;
+    if (ind === 4) {
+      const m = t.match(/^(\w+):\s*(.*)$/);
+      if (!m) continue;
+      const [, k, v] = m;
+      if (["expected", "forbidden"].includes(k)) { ctx = k; continue; }
+      if (ctx === "expected" || ctx === "forbidden") ctx = "";
+      if (k === "venue") cur.venue = unq(v);
+      else if (k === "clip") cur.clip = unq(v);
+      else if (k === "family") cur.family = unq(v);
+      else if (k === "tier") cur.tier = unq(v);
+      else if (k === "tags") cur.tags = flow(v).join(", ");
+      else if (k === "tests") cur.tests = unq(v);
+      else if (k === "gold_confirmed") cur.confirmed = v.trim() === "true";
+      else if (k === "transcript") { cur.transcript = unq(v); ctx = v.trim() === ">" ? "scalar:transcript" : ""; }
+      continue;
+    }
+    // folded block scalar: lines deeper than the key's indent join into the value
+    if (ind >= 5 && ctx.startsWith("scalar:")) {
+      cur[ctx.slice(7)] = (cur[ctx.slice(7)] + " " + t).trim();
+      continue;
+    }
+    if (ind === 6 && ctx === "expected") {
+      const m = t.match(/^(\w+):\s*(.*)$/);
+      if (!m) continue;
+      const [, k, v] = m;
+      if (k === "action") cur.action = unq(v);
+      else if (k === "items") { if (v.trim() === "[]") cur.items = ""; ctx = "items"; }
+      else if (k === "allergens") cur.allergens = flow(v).join(", ");
+      else if (k === "missing_slots") cur.missing_slots = flow(v).join(", ");
+      continue;
+    }
+    if (ind === 6 && ctx === "forbidden") {
+      const m = t.match(/^(bystander|rejected_upsell|rollback):\s*(.*)$/);
+      if (m) cur[m[1]] = flow(m[2]).join(", ");
+      continue;
+    }
+    if (ind === 8 && ctx === "items" && t.startsWith("- {")) {
+      const m = t.match(/id:\s*([^,}]+?),\s*qty:\s*(\d+)(?:,\s*mods:\s*\[(.*?)\])?/);
+      if (m) cur.items += `${m[1].trim()}${+m[2] > 1 ? " x" + m[2] : ""}${m[3] ? ` (${m[3]})` : ""}\n`;
+      continue;
+    }
+    if (ind === 8 && ctx === "items" && t === "[]") cur.items = cur.items || "";
+    if (ind === 8 && ctx === "expected") ctx = "";
+    if (t === ">" && cur) continue;
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+
 // ---------- clip rows ----------
 function addClip(a, b) {
   const n = clips.length + 1;
@@ -181,6 +320,7 @@ function render() {
   const dlIds = menu ? `<datalist id="ids">${Object.keys(menu.items).map(i => `<option>${i}</option>`).join("")}</datalist>` : "";
   clips.forEach((c, i) => {
     const tr = document.createElement("tr");
+    if (clipFile(c) === fileName) tr.className = "cur";
     tr.innerHTML = dlIds + `
       <td><b>${fmt(c.a)}–${fmt(c.b)}</b><br><span class="sm">${(c.b - c.a).toFixed(1)}s</span><br>
         <input type="text" data-k="clip" data-i="${i}" placeholder="clips/${c.id}.wav" value="${c.clip}"></td>
@@ -200,6 +340,7 @@ function render() {
         <textarea data-k="transcript" data-i="${i}" placeholder="transcript (oracle-text rung)">${c.transcript}</textarea></td>
       <td class="row-btns">
         <button data-act="play" data-i="${i}">&#9654;</button>
+        <button data-act="open" data-i="${i}" title="load this clip's audio">open</button>
         <button data-act="wav" data-i="${i}">.wav</button>
         <button data-act="del" data-i="${i}">&#10005;</button></td>`;
     tb.appendChild(tr);
@@ -208,15 +349,21 @@ function render() {
     el.addEventListener("input", () => {
       const c = clips[+el.dataset.i], k = el.dataset.k;
       c[k] = el.type === "checkbox" ? el.checked : el.value;
-      localStorage.setItem("splitter.clips", JSON.stringify(clips));
+      saveClips();
     }));
   tb.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
-    const c = clips[+b.dataset.i];
+    const i = +b.dataset.i, c = clips[i];
     if (b.dataset.act === "play") play(c.a, c.b);
     else if (b.dataset.act === "wav") downloadWav(c);
-    else { clips.splice(+b.dataset.i, 1); localStorage.setItem("splitter.clips", JSON.stringify(clips)); render(); draw(); }
+    else if (b.dataset.act === "open") {
+      const hit = Object.keys(folderFiles).find(p => p.endsWith("/" + clipFile(c)) || p === clipFile(c));
+      if (hit) loadFile(folderFiles[hit]);
+      else $("#exportMsg").innerHTML = `<span class="warn">no audio file named ${clipFile(c)} in the loaded folder</span>`;
+    }
+    else { clips.splice(i, 1); saveClips(); render(); draw(); }
   }));
 }
+function saveClips() { localStorage.setItem("splitter.clips", JSON.stringify(clips)); }
 
 // ---------- menu.json for validation ----------
 $("#menufile").addEventListener("change", async e => {
@@ -253,9 +400,6 @@ const qs = s => JSON.stringify(s);
 const list = s => s.split(",").map(x => x.trim()).filter(Boolean);
 function parseItems(c) {
   const items = [], warns = [];
-  const idSet = menu ? new Set([...Object.keys(menu.items),
-    ...Object.values(menu.items).flatMap(i => i.aliases || []), 
-    ...Object.values(menu.items).map(i => i.name)]) : null;
   const norm = s => s.toLowerCase().replace(/[^a-z0-9% ]/g, " ").replace(/\s+/g, " ").trim();
   const toId = s => {
     if (!menu) return norm(s).replace(/ /g, "_");
@@ -286,7 +430,7 @@ function tasksYaml() {
     const { items, warns: w, forb } = parseItems(c);
     warns.push(...w.map(x => `${c.id}: ${x}`));
     y += `  - id: ${c.id}\n    venue: ${$("#venue").value}\n` +
-      `    clip: clips/${clipFile(c)}\n    family: ${c.family}\n    tier: staged_noisy\n`;
+      `    clip: clips/${clipFile(c)}\n    family: ${c.family}\n    tier: ${c.tier || "staged_noisy"}\n`;
     if (c.tags.trim()) y += `    tags: [${list(c.tags).join(", ")}]\n`;
     if (c.tests.trim()) y += `    tests: ${qs(c.tests.trim())}\n`;
     y += `    gold_confirmed: ${c.confirmed}\n`;
