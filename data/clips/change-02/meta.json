@@ -1,0 +1,35 @@
+{
+ "card": "change-02",
+ "family": "change",
+ "venue": "smpl",
+ "snr_db": {
+  "quiet": null,
+  "medium": 10.0,
+  "heavy": 5.0
+ },
+ "noise_beds": [
+  "smpl_rec24_0299-0344.wav"
+ ],
+ "noise_approved": false,
+ "lines": [
+  {
+   "role": "customer",
+   "speaker": "Gabe",
+   "start": 0.6,
+   "end": 3.76
+  },
+  {
+   "role": "customer",
+   "speaker": "Gabe",
+   "start": 4.16,
+   "end": 6.39
+  }
+ ],
+ "gold": [
+  "triple smash",
+  "coke"
+ ],
+ "forbidden": [
+  "fries"
+ ]
+}

@@ -1,0 +1,14 @@
+{
+ "0": {
+  "speaker": "Gabe",
+  "at": "2026-12-05 13:40:25",
+  "heard": "Let me get a triple smash, fries, and coke.",
+  "match": 1.0
+ },
+ "1": {
+  "speaker": "Gabe",
+  "at": "2026-12-05 13:40:29",
+  "heard": "Actually, forget the fries.",
+  "match": 1.0
+ }
+}

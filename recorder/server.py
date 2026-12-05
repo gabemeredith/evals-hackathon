@@ -17,8 +17,9 @@ import mix  # noqa: E402
 REC, CLIPS, NOISE = ROOT / "data/recorded", ROOT / "data/clips", ROOT / "data/noise"
 VERDICTS = CLIPS / "verdicts.json"
 VALK_PY = pathlib.Path.home() / ".local/share/uv/tools/valkyrie-cli/bin/python"
-AGENTS = {"stt-pipeline-dry": "speech-to-text only, no model call (works now)",
-          "./agents/stt-pipeline": "full agent: Whisper + DeepSeek V4.1 Flash on Modal"}
+AGENTS = {"./agents/audio-native": "raw audio straight to Muse Spark on Modal (works now)",
+          "stt-pipeline-dry": "speech-to-text only, no model call",
+          "./agents/stt-pipeline": "speech-to-text then DeepSeek (needs an elevenlabs-key secret)"}
 JOBS, LOCK, _WHISPER = {}, threading.Lock(), {}
 
 def whisper():

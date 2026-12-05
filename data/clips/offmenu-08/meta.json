@@ -1,0 +1,34 @@
+{
+ "card": "offmenu-08",
+ "family": "change",
+ "venue": "smpl",
+ "snr_db": {
+  "quiet": null,
+  "medium": 10.0,
+  "heavy": 7.0
+ },
+ "noise_beds": [
+  "smpl_rec24_0530-0549.wav"
+ ],
+ "noise_approved": false,
+ "lines": [
+  {
+   "role": "customer",
+   "speaker": "Gabe",
+   "start": 0.6,
+   "end": 4.35
+  },
+  {
+   "role": "customer",
+   "speaker": "Gabe",
+   "start": 4.75,
+   "end": 8.19
+  }
+ ],
+ "gold": [
+  "loaded fries",
+  "single smash"
+ ],
+ "forbidden": [],
+ "moved_from": "change-05"
+}

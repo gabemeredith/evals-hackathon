@@ -1,9 +1,10 @@
-# Audio-native agent: raw clip -> audio-capable model -> 4-key ticket. No speech-to-text step.
-# Default: Modal shared endpoint counterops-muse (meta-models/Muse-Spark-Open-816B-A42B), created 2026-12-05.
-# Compare against stt-pipeline (speech-to-text first) to see what transcription loses.
+# Audio-native agent: raw clip -> audio-capable model -> 4-key ticket + reply. No speech-to-text step.
+# Retries up to 3x when the model gives no usable answer; ticket.answered / ticket.attempts record it.
+# Pick the model with -k:  -k MODEL thinkingmachines/Inkling-NVFP4 -k OPENAI_BASE_URL https://...inkling.../v1
+# Modal shared endpoints (2026-12-05): counterops-muse (Muse Spark, default), counterops-inkling (Inkling).
 name: audio-native
 install_cmd: pip install --quiet openai==1.82.0
-run_cmd: OPENAI_BASE_URL={OPENAI_BASE_URL} MODEL={MODEL} python3 /bundle/*/run.py "{problem_statement_path}"
+run_cmd: OPENAI_BASE_URL={OPENAI_BASE_URL} MODEL={MODEL} MAX_TOKENS={MAX_TOKENS} python3 /bundle/*/run.py "{problem_statement_path}"
 output_artifacts:
   - path: artifacts/ticket.json
     source: /logs/artifacts/ticket.json
@@ -11,8 +12,10 @@ install_egress: "*"
 egress_allowlist:
   - "*.modal.run"
   - "*.modal.direct"
+  - api.openai.com
 secrets:
   OPENAI_API_KEY: modal-model-key
-defaults:
-  OPENAI_BASE_URL: { type: str, required: false, default: "https://gbm66--ep-counterops-muse-server.us-west.modal.direct/v1" }
-  MODEL: { type: str, required: false, default: "meta-models/Muse-Spark-Open-816B-A42B" }
+kwargs:
+  OPENAI_BASE_URL: { type: str, required: false, default: "https://gbm66--ep-counterops-muse-server.us-west.modal.direct/v1", description: "OpenAI-compatible endpoint of the audio model" }
+  MODEL: { type: str, required: false, default: "meta-models/Muse-Spark-Open-816B-A42B", description: "model name at that endpoint" }
+  MAX_TOKENS: { type: int, required: false, default: 16000, description: "room for reasoning models to think AND answer" }

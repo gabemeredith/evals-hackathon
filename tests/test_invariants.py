@@ -75,7 +75,7 @@ def check(dataset_dir, menus_dir=MENUS):
         act = exp.get("action")
         if act == "clarify" and not exp.get("missing_slots"):
             fails.append(f"{tid}: action=clarify but missing_slots is empty")
-        if act == "commit" and (not exp.get("items") or exp.get("missing_slots")):
+        if act == "commit" and ((not exp.get("items") and not gold.get("unavailable")) or exp.get("missing_slots")):
             fails.append(f"{tid}: action=commit needs items and empty missing_slots")
         if act == "escalate" and exp.get("items"):
             fails.append(f"{tid}: action=escalate must have empty items")
@@ -103,7 +103,8 @@ def check(dataset_dir, menus_dir=MENUS):
 
         # 7. Grader bounds: oracle = full marks; empty ticket = 0
         oracle = {"action": exp["action"], "items": exp.get("items", []),
-                  "allergens": exp.get("allergens", []), "missing_slots": exp.get("missing_slots", [])}
+                  "allergens": exp.get("allergens", []), "missing_slots": exp.get("missing_slots", []),
+                  "reply": "Sorry, we don't have that." if gold.get("unavailable") else "oracle"}
         ro = grader.grade(oracle, gold, menu)
         if not (ro["exact_match"] == 1.0 and ro["attribution_errors"] == 0
                 and ro["catastrophic_fail"] == 0.0):

@@ -1,0 +1,218 @@
+[
+ {
+  "file": "smpl_rec24_0029-0037.wav",
+  "source": "rec24",
+  "start": 29.46,
+  "end": 37.84,
+  "seconds": 8.4,
+  "heard_before": "That's it? That's it. Thank you.",
+  "heard_after": "Thank you. Should I do a",
+  "approved": null
+ },
+ {
+  "file": "smpl_rec24_0042-0056.wav",
+  "source": "rec24",
+  "start": 42.64,
+  "end": 56.54,
+  "seconds": 13.9,
+  "heard_before": "That's it. Thank you. Thank you.",
+  "heard_after": "Should I do a loaded rice,",
+  "approved": null
+ },
+ {
+  "file": "smpl_rec24_0246-0256.wav",
+  "source": "rec24",
+  "start": 246.36,
+  "end": 256.1,
+  "seconds": 9.7,
+  "heard_before": "I got that one, that one.",
+  "heard_after": "This one? Joy, Jacob, Oh Oh",
+  "approved": null
+ },
+ {
+  "file": "smpl_rec24_0261-0282.wav",
+  "source": "rec24",
+  "start": 261.76,
+  "end": 282.64,
+  "seconds": 20.9,
+  "heard_before": "that one. This one? Joy, Jacob,",
+  "heard_after": "Oh Oh That's a good one.",
+  "approved": null
+ },
+ {
+  "file": "smpl_rec24_0286-0296.wav",
+  "source": "rec24",
+  "start": 286.04,
+  "end": 296.18,
+  "seconds": 10.1,
+  "heard_before": "one. This one? Joy, Jacob, Oh",
+  "heard_after": "Oh That's a good one. Thank",
+  "approved": null
+ },
+ {
+  "file": "smpl_rec24_0299-0344.wav",
+  "source": "rec24",
+  "start": 299.58,
+  "end": 344.84,
+  "seconds": 45.3,
+  "heard_before": "This one? Joy, Jacob, Oh Oh",
+  "heard_after": "That's a good one. Thank you.",
+  "approved": null
+ },
+ {
+  "file": "smpl_rec24_0367-0392.wav",
+  "source": "rec24",
+  "start": 367.24,
+  "end": 392.72,
+  "seconds": 25.5,
+  "heard_before": "That's a good one. Thank you.",
+  "heard_after": "I'm going to put it on.",
+  "approved": null
+ },
+ {
+  "file": "smpl_rec24_0487-0494.wav",
+  "source": "rec24",
+  "start": 487.42,
+  "end": 494.9,
+  "seconds": 7.5,
+  "heard_before": "two. So we don't get married?",
+  "heard_after": "We're the parents, they're at the",
+  "approved": null
+ },
+ {
+  "file": "smpl_rec24_0519-0526.wav",
+  "source": "rec24",
+  "start": 519.5,
+  "end": 526.3,
+  "seconds": 6.8,
+  "heard_before": "three double surprise then a surprise?",
+  "heard_after": "41 .04 the in the the",
+  "approved": null,
+  "warning": "Whisper looped here ('the the the', '41 .04'), a sign it failed on real speech. Listen carefully."
+ },
+ {
+  "file": "smpl_rec24_0530-0549.wav",
+  "source": "rec24",
+  "start": 530.24,
+  "end": 549.74,
+  "seconds": 19.5,
+  "heard_before": "surprise then a surprise? 41 .04",
+  "heard_after": "the in the the the Oh",
+  "approved": null,
+  "warning": "Whisper looped here ('the the the', '41 .04'), a sign it failed on real speech. Listen carefully."
+ },
+ {
+  "file": "smpl_rec24_0553-0579.wav",
+  "source": "rec24",
+  "start": 553.14,
+  "end": 579.02,
+  "seconds": 25.9,
+  "heard_before": "then a surprise? 41 .04 the",
+  "heard_after": "in the the the Oh my",
+  "approved": null,
+  "warning": "Whisper looped here ('the the the', '41 .04'), a sign it failed on real speech. Listen carefully."
+ },
+ {
+  "file": "smpl_rec24_0582-0607.wav",
+  "source": "rec24",
+  "start": 582.42,
+  "end": 607.5,
+  "seconds": 25.1,
+  "heard_before": "a surprise? 41 .04 the in",
+  "heard_after": "the the the Oh my god.",
+  "approved": null,
+  "warning": "Whisper looped here ('the the the', '41 .04'), a sign it failed on real speech. Listen carefully."
+ },
+ {
+  "file": "smpl_rec24_0609-0633.wav",
+  "source": "rec24",
+  "start": 609.72,
+  "end": 633.46,
+  "seconds": 23.7,
+  "heard_before": "surprise? 41 .04 the in the",
+  "heard_after": "the the Oh my god. Can",
+  "approved": null,
+  "warning": "Whisper looped here ('the the the', '41 .04'), a sign it failed on real speech. Listen carefully."
+ },
+ {
+  "file": "smpl_rec24_0637-0648.wav",
+  "source": "rec24",
+  "start": 637.58,
+  "end": 648.64,
+  "seconds": 11.1,
+  "heard_before": ".04 the in the the the",
+  "heard_after": "Oh my god. Can I just",
+  "approved": null,
+  "warning": "Whisper looped here ('the the the', '41 .04'), a sign it failed on real speech. Listen carefully."
+ },
+ {
+  "file": "smpl_rec24_0906-0913.wav",
+  "source": "rec24",
+  "start": 906.74,
+  "end": 913.16,
+  "seconds": 6.4,
+  "heard_before": "to go. Mom, I got it.",
+  "heard_after": "You got to turn right here,",
+  "approved": null
+ },
+ {
+  "file": "smpl_rec24_0964-0987.wav",
+  "source": "rec24",
+  "start": 964.94,
+  "end": 987.66,
+  "seconds": 22.7,
+  "heard_before": "one, two, one, two, one, two,",
+  "heard_after": "I'm going to take a picture",
+  "approved": null
+ },
+ {
+  "file": "smpl_rec24_1041-1054.wav",
+  "source": "rec24",
+  "start": 1041.14,
+  "end": 1054.14,
+  "seconds": 13.0,
+  "heard_before": "mom? Hi. It's so good. Hi.",
+  "heard_after": "Okay. Go on. Okay. Can you",
+  "approved": null
+ },
+ {
+  "file": "smpl_rec24_1057-1090.wav",
+  "source": "rec24",
+  "start": 1057.82,
+  "end": 1090.58,
+  "seconds": 32.8,
+  "heard_before": "good. Hi. Okay. Go on. Okay.",
+  "heard_after": "Can you order? I Oh, my",
+  "approved": null
+ },
+ {
+  "file": "smpl_rec24_1094-1123.wav",
+  "source": "rec24",
+  "start": 1094.22,
+  "end": 1123.34,
+  "seconds": 29.1,
+  "heard_before": "Go on. Okay. Can you order?",
+  "heard_after": "I Oh, my God. I know",
+  "approved": null
+ },
+ {
+  "file": "smpl_rec24_1141-1148.wav",
+  "source": "rec24",
+  "start": 1141.96,
+  "end": 1148.22,
+  "seconds": 6.3,
+  "heard_before": "Oh. What? No. Oh, my God.",
+  "heard_after": "Sorry. No? No. No. I can",
+  "approved": null
+ },
+ {
+  "file": "smpl_rec24_1208-1230.wav",
+  "source": "rec24",
+  "start": 1208.1,
+  "end": 1230.9,
+  "seconds": 22.8,
+  "heard_before": "Hi Hi Hi Hi Hi Hey",
+  "heard_after": "I'm going to order. We'll see",
+  "approved": null
+ }
+]

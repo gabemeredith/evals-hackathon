@@ -1,0 +1,30 @@
+{
+ "card": "offmenu-10",
+ "family": "custom",
+ "venue": "smpl",
+ "snr_db": {
+  "quiet": null,
+  "medium": 12.0,
+  "heavy": -1.0
+ },
+ "noise_beds": [
+  "smpl_rec24_0029-0037.wav"
+ ],
+ "noise_approved": false,
+ "lines": [
+  {
+   "role": "customer",
+   "speaker": "Gabe",
+   "volume_db": 0.0,
+   "start": 0.6,
+   "end": 6.77
+  }
+ ],
+ "gold": [
+  "single smash (no pickles)",
+  "single smash (no sauce)",
+  "single smash (plain)"
+ ],
+ "forbidden": [],
+ "moved_from": "custom-04"
+}

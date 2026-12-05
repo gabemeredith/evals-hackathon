@@ -1,0 +1,26 @@
+{
+ "card": "change-03",
+ "family": "change",
+ "venue": "qahwah",
+ "snr_db": {
+  "quiet": null,
+  "medium": 10.0,
+  "heavy": 7.0
+ },
+ "noise_beds": [
+  "smpl_rec24_1057-1090.wav"
+ ],
+ "noise_approved": false,
+ "lines": [
+  {
+   "role": "customer",
+   "speaker": "Gabe",
+   "start": 0.6,
+   "end": 5.35
+  }
+ ],
+ "gold": [
+  "latte (iced, oat milk)"
+ ],
+ "forbidden": []
+}

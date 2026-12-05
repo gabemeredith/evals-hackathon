@@ -1,0 +1,33 @@
+schema_version = "1.3"
+
+[task]
+name = "put-the-evals-in-the-bag/offmenu-07-medium"
+
+[metadata]
+tests = "Not ringing up things the venue doesn't sell or has sold out"
+tier = "recorded"
+category = "offmenu"
+tags = ["offmenu", "noise_medium", "smpl_burger", "recorded"]
+
+[metadata.audio_conditions]
+source = "recorded"
+noise = "medium"
+snr_db = 10.0
+noise_beds = ["smpl_rec24_1208-1230.wav"]
+speakers = ["Gabe"]
+same_voice = false
+
+[metadata.valkyrie]
+verifier_result_file = "details.json"
+
+[agent]
+timeout_sec = 900.0
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 120.0
+
+[verifier.environment]
+cpus = 1.0
+memory_mb = 1024
+storage_mb = 1024

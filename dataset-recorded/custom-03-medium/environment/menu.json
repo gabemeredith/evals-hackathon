@@ -1,0 +1,625 @@
+{
+ "venue_id": "cafe",
+ "name": "Qahwah House",
+ "source": "menus/qahwah_house.yaml, typed from menus/sources/qahwah_menu_photo.png on 2026-12-05.",
+ "items": {
+  "sanaani": {
+   "name": "Sana'ani",
+   "desc": "medium roast, cardamom",
+   "sized": true,
+   "aliases": [
+    "sanaani",
+    "sana'ani",
+    "sanani"
+   ],
+   "required_slots": [
+    "vessel",
+    "size"
+   ]
+  },
+  "mofawar": {
+   "name": "Mofawar",
+   "desc": "medium roast, cardamom, cream",
+   "sized": true,
+   "aliases": [
+    "mofawar",
+    "mufawar"
+   ],
+   "required_slots": [
+    "vessel",
+    "size"
+   ]
+  },
+  "jubani": {
+   "name": "Jubani",
+   "desc": "light blend, coffee husks, cardamom, ginger, cinnamon",
+   "sized": true,
+   "aliases": [
+    "jubani",
+    "jabani",
+    "jubuni"
+   ],
+   "required_slots": [
+    "vessel",
+    "size"
+   ]
+  },
+  "qishr": {
+   "name": "Qishr",
+   "desc": "coffee husks, ginger, cinnamon",
+   "sized": true,
+   "aliases": [
+    "qishr",
+    "qisher",
+    "kishr"
+   ],
+   "required_slots": [
+    "vessel",
+    "size"
+   ]
+  },
+  "radaey": {
+   "name": "Rada'ey",
+   "desc": "light roast, ginger, cardamom",
+   "sized": true,
+   "aliases": [
+    "radaey",
+    "rada'ey",
+    "raday"
+   ],
+   "required_slots": [
+    "vessel",
+    "size"
+   ]
+  },
+  "adeni_chai": {
+   "name": "Adeni Chai",
+   "desc": "yemeni black tea, cardamom, nutmeg, evaporated milk",
+   "sized": true,
+   "aliases": [
+    "adeni chai",
+    "adeni",
+    "aden chai"
+   ],
+   "required_slots": [
+    "vessel",
+    "size"
+   ]
+  },
+  "yemeni_tea": {
+   "name": "Yemeni Tea",
+   "desc": "yemeni black tea, cardamom, cinnamon, cloves",
+   "sized": true,
+   "aliases": [
+    "yemeni tea"
+   ],
+   "required_slots": [
+    "vessel",
+    "size"
+   ]
+  },
+  "ginger_milk": {
+   "name": "Ginger Milk",
+   "desc": "ginger, steamed milk",
+   "sized": true,
+   "aliases": [
+    "ginger milk"
+   ],
+   "required_slots": [
+    "vessel",
+    "size"
+   ]
+  },
+  "turkish_coffee": {
+   "name": "Turkish Coffee",
+   "desc": "dark roast, cardamom (+$1)",
+   "sized": true,
+   "aliases": [
+    "turkish coffee",
+    "turkish"
+   ],
+   "required_slots": [
+    "vessel",
+    "size"
+   ]
+  },
+  "blonde_arabic_coffee": {
+   "name": "Blonde Arabic Coffee",
+   "desc": "light roast, saffron, cardamom (+$1)",
+   "sized": true,
+   "aliases": [
+    "blonde arabic coffee",
+    "blonde arabic"
+   ],
+   "required_slots": [
+    "vessel",
+    "size"
+   ]
+  },
+  "espresso": {
+   "name": "Espresso",
+   "price": 4.0,
+   "aliases": [
+    "espresso",
+    "double shot"
+   ],
+   "required_slots": []
+  },
+  "americano": {
+   "name": "Americano",
+   "price": 4.5,
+   "aliases": [
+    "americano"
+   ],
+   "required_slots": []
+  },
+  "cappuccino": {
+   "name": "Cappuccino",
+   "price": 6.0,
+   "aliases": [
+    "cappuccino",
+    "cap"
+   ],
+   "required_slots": []
+  },
+  "macchiato": {
+   "name": "Macchiato",
+   "price": 5.5,
+   "aliases": [
+    "macchiato"
+   ],
+   "required_slots": []
+  },
+  "caramel_macchiato": {
+   "name": "Caramel Macchiato",
+   "price": 6.5,
+   "aliases": [
+    "caramel macchiato"
+   ],
+   "required_slots": []
+  },
+  "cortado": {
+   "name": "Cortado",
+   "price": 5.5,
+   "aliases": [
+    "cortado"
+   ],
+   "required_slots": []
+  },
+  "hot_chocolate": {
+   "name": "Hot Chocolate",
+   "price": 4.0,
+   "aliases": [
+    "hot chocolate",
+    "hot cocoa"
+   ],
+   "required_slots": []
+  },
+  "affogato": {
+   "name": "Affogato",
+   "price": 7.0,
+   "aliases": [
+    "affogato"
+   ],
+   "required_slots": []
+  },
+  "tima_drink": {
+   "name": "Tima Drink",
+   "price": 7.0,
+   "aliases": [
+    "tima drink",
+    "tima"
+   ],
+   "required_slots": []
+  },
+  "yemeni_latte": {
+   "name": "Yemeni Latte",
+   "price": 6.5,
+   "aliases": [
+    "yemeni latte"
+   ],
+   "required_slots": []
+  },
+  "mocha_latte": {
+   "name": "Mocha Latte",
+   "price": 6.5,
+   "aliases": [
+    "mocha latte",
+    "mocha"
+   ],
+   "required_slots": []
+  },
+  "matcha_latte": {
+   "name": "Matcha Latte",
+   "price": 7.0,
+   "aliases": [
+    "matcha latte",
+    "matcha"
+   ],
+   "required_slots": []
+  },
+  "pistachio_latte": {
+   "name": "Pistachio Latte",
+   "price": 7.0,
+   "aliases": [
+    "pistachio latte"
+   ],
+   "required_slots": []
+  },
+  "brown_sugar_latte": {
+   "name": "Brown Sugar Latte",
+   "price": 6.5,
+   "aliases": [
+    "brown sugar latte"
+   ],
+   "required_slots": []
+  },
+  "latte": {
+   "name": "Latte",
+   "price": 6.0,
+   "desc": "one size only",
+   "aliases": [
+    "latte"
+   ],
+   "required_slots": []
+  },
+  "black_coffee": {
+   "name": "Black Coffee",
+   "aliases": [
+    "black coffee",
+    "coffee",
+    "drip coffee"
+   ],
+   "required_slots": [
+    "size"
+   ]
+  },
+  "pour_over": {
+   "name": "Pour Over",
+   "aliases": [
+    "pour over",
+    "pourover"
+   ],
+   "required_slots": [
+    "size"
+   ]
+  },
+  "cold_brew": {
+   "name": "Traditional Cold Brew",
+   "desc": "16oz only",
+   "aliases": [
+    "cold brew",
+    "traditional cold brew"
+   ],
+   "required_slots": []
+  },
+  "nitro_brew": {
+   "name": "Nitro Brew",
+   "desc": "16oz only",
+   "aliases": [
+    "nitro",
+    "nitro brew"
+   ],
+   "required_slots": []
+  },
+  "iced_coffee": {
+   "name": "Iced Coffee",
+   "aliases": [
+    "iced coffee"
+   ],
+   "required_slots": [
+    "size"
+   ]
+  },
+  "iced_refresher": {
+   "name": "Iced Refresher",
+   "price": 7.0,
+   "desc": "flavors: strawberry, mango, dragon fruit, lemonade",
+   "aliases": [
+    "refresher",
+    "iced refresher"
+   ],
+   "required_slots": [
+    "flavor"
+   ]
+  },
+  "iced_yemeni_tea": {
+   "name": "Iced Yemeni Tea",
+   "price": 6.0,
+   "aliases": [
+    "iced yemeni tea"
+   ],
+   "required_slots": []
+  },
+  "iced_adeni_chai": {
+   "name": "Iced Adeni Chai",
+   "price": 6.0,
+   "aliases": [
+    "iced adeni chai"
+   ],
+   "required_slots": []
+  },
+  "iced_qishr": {
+   "name": "Iced Qishr",
+   "price": 6.0,
+   "aliases": [
+    "iced qishr"
+   ],
+   "required_slots": []
+  },
+  "ginger_tea": {
+   "name": "Ginger Tea",
+   "sized": true,
+   "aliases": [
+    "ginger tea"
+   ],
+   "required_slots": [
+    "vessel",
+    "size"
+   ]
+  },
+  "peppermint_tea": {
+   "name": "Peppermint Tea",
+   "sized": true,
+   "aliases": [
+    "peppermint tea"
+   ],
+   "required_slots": [
+    "vessel",
+    "size"
+   ]
+  },
+  "meditative_mind": {
+   "name": "Meditative Mind",
+   "sized": true,
+   "aliases": [
+    "meditative mind"
+   ],
+   "required_slots": [
+    "vessel",
+    "size"
+   ]
+  },
+  "moroccan_mint_tea": {
+   "name": "Moroccan Mint Tea",
+   "sized": true,
+   "aliases": [
+    "moroccan mint tea",
+    "moroccan mint"
+   ],
+   "required_slots": [
+    "vessel",
+    "size"
+   ]
+  },
+  "clouds_and_mist": {
+   "name": "Clouds & Mist",
+   "sized": true,
+   "aliases": [
+    "clouds and mist",
+    "clouds & mist"
+   ],
+   "required_slots": [
+    "vessel",
+    "size"
+   ]
+  },
+  "english_breakfast": {
+   "name": "English Breakfast",
+   "sized": true,
+   "aliases": [
+    "english breakfast"
+   ],
+   "required_slots": [
+    "vessel",
+    "size"
+   ]
+  },
+  "morning_mojo": {
+   "name": "Morning Mojo",
+   "sized": true,
+   "aliases": [
+    "morning mojo"
+   ],
+   "required_slots": [
+    "vessel",
+    "size"
+   ]
+  },
+  "sabaya": {
+   "name": "Sabaya",
+   "price": 5.0,
+   "aliases": [
+    "sabaya"
+   ],
+   "required_slots": []
+  },
+  "honeycomb": {
+   "name": "Khaliat Alnahl (Honeycomb)",
+   "price": 7.0,
+   "aliases": [
+    "honeycomb",
+    "khaliat alnahl",
+    "honeycomb bread"
+   ],
+   "required_slots": []
+  }
+ },
+ "modifiers": {
+  "pot": {
+   "aliases": [
+    "pot",
+    "for here",
+    "dine in",
+    "in a pot"
+   ],
+   "slot": "vessel"
+  },
+  "cup": {
+   "aliases": [
+    "cup",
+    "to go",
+    "on the go",
+    "in a cup"
+   ],
+   "slot": "vessel"
+  },
+  "small": {
+   "aliases": [
+    "small",
+    "s"
+   ],
+   "slot": "size"
+  },
+  "medium": {
+   "aliases": [
+    "medium",
+    "m",
+    "regular"
+   ],
+   "slot": "size"
+  },
+  "large": {
+   "aliases": [
+    "large",
+    "l",
+    "lg"
+   ],
+   "slot": "size"
+  },
+  "12oz": {
+   "aliases": [
+    "12 ounce",
+    "twelve ounce"
+   ],
+   "slot": "size"
+  },
+  "16oz": {
+   "aliases": [
+    "16 ounce",
+    "sixteen ounce"
+   ],
+   "slot": "size"
+  },
+  "20oz": {
+   "aliases": [
+    "20 ounce",
+    "twenty ounce"
+   ],
+   "slot": "size"
+  },
+  "skim": {
+   "aliases": [
+    "skim",
+    "skim milk"
+   ],
+   "slot": "milk"
+  },
+  "2pct": {
+   "aliases": [
+    "2%",
+    "two percent"
+   ],
+   "slot": "milk"
+  },
+  "almond": {
+   "aliases": [
+    "almond",
+    "almond milk"
+   ],
+   "slot": "milk"
+  },
+  "soy": {
+   "aliases": [
+    "soy",
+    "soy milk"
+   ],
+   "slot": "milk"
+  },
+  "oat": {
+   "aliases": [
+    "oat",
+    "oat milk"
+   ],
+   "slot": "milk"
+  },
+  "iced": {
+   "aliases": [
+    "iced",
+    "over ice",
+    "cold"
+   ]
+  },
+  "strawberry": {
+   "aliases": [
+    "strawberry"
+   ],
+   "slot": "flavor"
+  },
+  "mango": {
+   "aliases": [
+    "mango"
+   ],
+   "slot": "flavor"
+  },
+  "dragon_fruit": {
+   "aliases": [
+    "dragon fruit",
+    "dragonfruit"
+   ],
+   "slot": "flavor"
+  },
+  "lemonade": {
+   "aliases": [
+    "lemonade"
+   ],
+   "slot": "flavor"
+  },
+  "light_roast": {
+   "aliases": [
+    "light",
+    "light roast"
+   ],
+   "slot": "roast"
+  },
+  "medium_roast": {
+   "aliases": [
+    "medium roast"
+   ],
+   "slot": "roast"
+  },
+  "dark_roast": {
+   "aliases": [
+    "dark",
+    "dark roast"
+   ],
+   "slot": "roast"
+  },
+  "decaf": {
+   "aliases": [
+    "decaf"
+   ],
+   "slot": "roast"
+  }
+ },
+ "slots": [
+  "vessel",
+  "size",
+  "milk",
+  "flavor",
+  "roast",
+  "allergen_confirmation"
+ ],
+ "allergens": [
+  "dairy",
+  "nuts",
+  "peanuts",
+  "gluten",
+  "soy"
+ ],
+ "policy": {
+  "max_qty_per_item": 25,
+  "sold_out_items": [],
+  "notes": "Yemeni coffee/tea and organic tea REQUIRE vessel (pot vs cup) and size: pot small/medium/large ($9/$14/$18), cup 12/16/20oz ($4.50/$5.50/$6.50). Espresso drinks are one size - do NOT ask size. Cold brew and nitro are 16oz only; a larger cold brew is 'sorry, we don't have that'. Milk: skim/2% free, almond/soy/oat +$0.50. Iced or frapp +$0.50. Off-menu items: do NOT ring them up; tell the customer in the reply (e.g. 'sorry, we don't have that')."
+ }
+}

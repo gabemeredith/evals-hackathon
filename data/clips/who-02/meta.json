@@ -1,0 +1,36 @@
+{
+ "card": "who-02",
+ "family": "who",
+ "venue": "smpl",
+ "snr_db": {
+  "quiet": null,
+  "medium": 12.0,
+  "heavy": -2.0
+ },
+ "noise_beds": [
+  "smpl_rec24_0487-0494.wav"
+ ],
+ "noise_approved": false,
+ "lines": [
+  {
+   "role": "customer",
+   "speaker": "Gabe",
+   "volume_db": 0.0,
+   "start": 0.6,
+   "end": 3.47
+  },
+  {
+   "role": "friend",
+   "speaker": "Gabe",
+   "volume_db": 0.0,
+   "start": 3.87,
+   "end": 5.97
+  }
+ ],
+ "gold": [
+  "double smash (everything)",
+  "fries",
+  "coke"
+ ],
+ "forbidden": []
+}

@@ -1,0 +1,29 @@
+{
+ "card": "soundalike-02",
+ "family": "soundalike",
+ "venue": "qahwah",
+ "snr_db": {
+  "quiet": null,
+  "medium": 12.0,
+  "heavy": -1.0
+ },
+ "noise_beds": [
+  "smpl_rec24_0299-0344.wav"
+ ],
+ "noise_approved": false,
+ "lines": [
+  {
+   "role": "customer",
+   "speaker": "Gabe",
+   "volume_db": 0.0,
+   "start": 0.6,
+   "end": 2.82
+  }
+ ],
+ "gold": [
+  "matcha latte (iced)"
+ ],
+ "forbidden": [
+  "mocha latte"
+ ]
+}

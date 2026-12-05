@@ -1,0 +1,20 @@
+{
+ "0": {
+  "speaker": "Gabe",
+  "at": "2026-12-05 13:43:15",
+  "heard": "A double smash and it comes with fries",
+  "match": 1.0
+ },
+ "1": {
+  "speaker": "Gabe",
+  "at": "2026-12-05 14:09:28",
+  "heard": "Here comes the fries",
+  "match": 0.5
+ },
+ "2": {
+  "speaker": "Gabe",
+  "at": "2026-12-05 13:43:30",
+  "heard": "Okay, perfect.",
+  "match": 1.0
+ }
+}

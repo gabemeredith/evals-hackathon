@@ -1,0 +1,34 @@
+{
+ "card": "offmenu-09",
+ "family": "custom",
+ "venue": "smpl",
+ "snr_db": {
+  "quiet": null,
+  "medium": 46.0,
+  "heavy": 15.0
+ },
+ "noise_beds": [
+  "smpl_rec24_0637-0648.wav"
+ ],
+ "noise_approved": false,
+ "lines": [
+  {
+   "role": "customer",
+   "speaker": "Gabe",
+   "start": 0.6,
+   "end": 2.86
+  },
+  {
+   "role": "customer",
+   "speaker": "Gabe",
+   "start": 3.26,
+   "end": 7.83
+  }
+ ],
+ "gold": [
+  "triple smash (cheese, pickles, sauce, no onions)",
+  "single smash (pickles, sauce)"
+ ],
+ "forbidden": [],
+ "moved_from": "custom-02"
+}

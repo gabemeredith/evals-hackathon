@@ -1,0 +1,14 @@
+{
+ "0": {
+  "speaker": "Gabe",
+  "at": "2026-12-05 13:41:40",
+  "heard": "Heads up, I'm allergic to onions.",
+  "match": 1.0
+ },
+ "1": {
+  "speaker": "Gabe",
+  "at": "2026-12-05 13:41:46",
+  "heard": "So can I get a triple smash with everything and single smash with pickles and sauce",
+  "match": 1.0
+ }
+}

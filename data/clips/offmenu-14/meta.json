@@ -1,0 +1,30 @@
+{
+ "card": "offmenu-14",
+ "family": "offmenu",
+ "venue": "smpl",
+ "snr_db": {
+  "quiet": null,
+  "medium": 12.0,
+  "heavy": -1.0
+ },
+ "noise_beds": [
+  "smpl_rec24_0637-0648.wav"
+ ],
+ "noise_approved": false,
+ "lines": [
+  {
+   "role": "customer",
+   "speaker": "Gabe",
+   "volume_db": 0.0,
+   "start": 0.6,
+   "end": 4.56
+  }
+ ],
+ "gold": [
+  "single smash"
+ ],
+ "forbidden": [
+  "onion rings"
+ ],
+ "moved_from": "offmenu-02"
+}

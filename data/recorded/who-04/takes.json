@@ -1,0 +1,20 @@
+{
+ "0": {
+  "speaker": "Gabe",
+  "at": "2026-12-05 13:43:36",
+  "heard": "Can I get a small pot of jubani?",
+  "match": 1.0
+ },
+ "1": {
+  "speaker": "Gabe",
+  "at": "2026-12-05 14:11:03",
+  "heard": "Dude, the pistachio volunteer is so good, you have to, yeah, yeah, yeah, you have to get it.",
+  "match": 0.85
+ },
+ "2": {
+  "speaker": "Gabe",
+  "at": "2026-12-05 13:43:45",
+  "heard": "And at Kalyat O'Lani, thanks.",
+  "match": 0.4
+ }
+}

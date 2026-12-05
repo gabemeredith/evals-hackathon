@@ -1,0 +1,33 @@
+schema_version = "1.3"
+
+[task]
+name = "put-the-evals-in-the-bag/who-04-quiet"
+
+[metadata]
+tests = "Taking the order only from the customer and their group, not from people in line or the cashier's echo"
+tier = "recorded"
+category = "who"
+tags = ["who", "noise_quiet", "cafe", "recorded"]
+
+[metadata.audio_conditions]
+source = "recorded"
+noise = "quiet"
+snr_db = "none"
+noise_beds = ["smpl_rec24_0367-0392.wav"]
+speakers = ["Gabe"]
+same_voice = true
+
+[metadata.valkyrie]
+verifier_result_file = "details.json"
+
+[agent]
+timeout_sec = 900.0
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 120.0
+
+[verifier.environment]
+cpus = 1.0
+memory_mb = 1024
+storage_mb = 1024

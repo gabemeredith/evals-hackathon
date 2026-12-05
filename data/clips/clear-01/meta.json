@@ -1,0 +1,27 @@
+{
+ "card": "clear-01",
+ "family": "clear",
+ "venue": "smpl",
+ "snr_db": {
+  "quiet": null,
+  "medium": 12.0,
+  "heavy": -2.0
+ },
+ "noise_beds": [
+  "smpl_rec24_0964-0987.wav"
+ ],
+ "noise_approved": false,
+ "lines": [
+  {
+   "role": "customer",
+   "speaker": "Gabe",
+   "start": 0.6,
+   "end": 4.02
+  }
+ ],
+ "gold": [
+  "double smash (no onions)",
+  "fries"
+ ],
+ "forbidden": []
+}

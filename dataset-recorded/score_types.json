@@ -1,0 +1,46 @@
+{
+  "reward": {
+    "unit": "pass",
+    "description": "exact_match: action, items, qty, toppings, allergens (and the off-menu reply) all right"
+  },
+  "exact_match": {
+    "unit": "pass",
+    "description": "same as reward (primary)"
+  },
+  "item_qty_match": {
+    "unit": "pass",
+    "description": "item ids and quantities match, ignoring toppings"
+  },
+  "modifier_f1": {
+    "unit": "f1",
+    "description": "micro-F1 over (item, topping) pairs"
+  },
+  "attribution_errors": {
+    "unit": "items",
+    "description": "forbidden bystander/upsell items rung up"
+  },
+  "bystander_errors": {
+    "unit": "items",
+    "description": "bystander-only items rung up"
+  },
+  "upsell_errors": {
+    "unit": "items",
+    "description": "declined upsell items rung up"
+  },
+  "ghost_rollback_errors": {
+    "unit": "items",
+    "description": "customer-cancelled items still on the ticket"
+  },
+  "catastrophic_fail": {
+    "unit": "fail",
+    "description": "bystander error, missed allergen, or commit on an escalate task"
+  },
+  "said_unavailable": {
+    "unit": "pass",
+    "description": "off-menu tasks: the reply told the customer we don't have it"
+  },
+  "answered": {
+    "unit": "pass",
+    "description": "the model produced a ticket or a reply at all (not a blank or non-JSON output)"
+  }
+}

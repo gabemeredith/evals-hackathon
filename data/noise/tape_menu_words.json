@@ -1,0 +1,362 @@
+[
+ {
+  "start": 21.6,
+  "end": 22.42,
+  "word": "double",
+  "p": 0.75
+ },
+ {
+  "start": 23.84,
+  "end": 23.84,
+  "word": "double",
+  "p": 0.98
+ },
+ {
+  "start": 24.92,
+  "end": 25.14,
+  "word": "double",
+  "p": 1.0
+ },
+ {
+  "start": 58.56,
+  "end": 58.64,
+  "word": "loaded",
+  "p": 0.47
+ },
+ {
+  "start": 59.54,
+  "end": 59.58,
+  "word": "Loaded",
+  "p": 0.41
+ },
+ {
+  "start": 67.2,
+  "end": 67.64,
+  "word": "onions.",
+  "p": 0.9
+ },
+ {
+  "start": 106.72,
+  "end": 107.6,
+  "word": "double",
+  "p": 0.84
+ },
+ {
+  "start": 107.6,
+  "end": 107.98,
+  "word": "smash,",
+  "p": 0.88
+ },
+ {
+  "start": 108.7,
+  "end": 108.82,
+  "word": "double",
+  "p": 0.59
+ },
+ {
+  "start": 109.74,
+  "end": 110.14,
+  "word": "cheese.",
+  "p": 0.98
+ },
+ {
+  "start": 114.98,
+  "end": 115.3,
+  "word": "sauce.",
+  "p": 0.95
+ },
+ {
+  "start": 116.12,
+  "end": 116.48,
+  "word": "onions.",
+  "p": 0.98
+ },
+ {
+  "start": 199.98,
+  "end": 200.22,
+  "word": "double",
+  "p": 0.87
+ },
+ {
+  "start": 200.22,
+  "end": 200.78,
+  "word": "smash?",
+  "p": 0.84
+ },
+ {
+  "start": 484.4,
+  "end": 484.96,
+  "word": "two.",
+  "p": 0.33
+ },
+ {
+  "start": 501.1,
+  "end": 501.44,
+  "word": "three.",
+  "p": 0.02
+ },
+ {
+  "start": 503.46,
+  "end": 503.48,
+  "word": "three.",
+  "p": 0.03
+ },
+ {
+  "start": 516.74,
+  "end": 516.86,
+  "word": "three",
+  "p": 0.68
+ },
+ {
+  "start": 516.86,
+  "end": 517.3,
+  "word": "double",
+  "p": 0.76
+ },
+ {
+  "start": 662.08,
+  "end": 662.3,
+  "word": "order",
+  "p": 0.97
+ },
+ {
+  "start": 665.36,
+  "end": 665.36,
+  "word": "order",
+  "p": 0.96
+ },
+ {
+  "start": 693.24,
+  "end": 694.1,
+  "word": "hamburger?",
+  "p": 1.0
+ },
+ {
+  "start": 699.24,
+  "end": 699.68,
+  "word": "double",
+  "p": 0.95
+ },
+ {
+  "start": 699.92,
+  "end": 700.22,
+  "word": "triple.",
+  "p": 1.0
+ },
+ {
+  "start": 705.5,
+  "end": 706.14,
+  "word": "cheese.",
+  "p": 0.8
+ },
+ {
+  "start": 707.12,
+  "end": 707.34,
+  "word": "double?",
+  "p": 0.86
+ },
+ {
+  "start": 708.94,
+  "end": 709.14,
+  "word": "double.",
+  "p": 1.0
+ },
+ {
+  "start": 713.66,
+  "end": 713.66,
+  "word": "Cheese,",
+  "p": 0.85
+ },
+ {
+  "start": 713.84,
+  "end": 714.46,
+  "word": "onion.",
+  "p": 0.86
+ },
+ {
+  "start": 715.1,
+  "end": 715.44,
+  "word": "Onions,",
+  "p": 0.62
+ },
+ {
+  "start": 715.6,
+  "end": 715.92,
+  "word": "pickle,",
+  "p": 0.76
+ },
+ {
+  "start": 716.14,
+  "end": 716.26,
+  "word": "sauce.",
+  "p": 0.98
+ },
+ {
+  "start": 721.54,
+  "end": 721.86,
+  "word": "two",
+  "p": 0.89
+ },
+ {
+  "start": 722.88,
+  "end": 723.36,
+  "word": "Three,",
+  "p": 0.6
+ },
+ {
+  "start": 732.34,
+  "end": 732.82,
+  "word": "double.",
+  "p": 0.99
+ },
+ {
+  "start": 735.14,
+  "end": 735.34,
+  "word": "doubles",
+  "p": 0.55
+ },
+ {
+  "start": 736.36,
+  "end": 736.62,
+  "word": "Three",
+  "p": 0.3
+ },
+ {
+  "start": 737.66,
+  "end": 738.04,
+  "word": "double.",
+  "p": 0.98
+ },
+ {
+  "start": 741.0,
+  "end": 741.26,
+  "word": "doubles",
+  "p": 0.9
+ },
+ {
+  "start": 742.46,
+  "end": 742.76,
+  "word": "doubles",
+  "p": 0.95
+ },
+ {
+  "start": 744.86,
+  "end": 745.06,
+  "word": "doubles.",
+  "p": 0.72
+ },
+ {
+  "start": 745.78,
+  "end": 746.14,
+  "word": "doubles?",
+  "p": 0.93
+ },
+ {
+  "start": 747.36,
+  "end": 747.78,
+  "word": "-three.",
+  "p": 0.71
+ },
+ {
+  "start": 749.0,
+  "end": 749.34,
+  "word": "-three?",
+  "p": 0.96
+ },
+ {
+  "start": 749.54,
+  "end": 749.54,
+  "word": "-three?",
+  "p": 0.95
+ },
+ {
+  "start": 750.98,
+  "end": 751.5,
+  "word": "doubles.",
+  "p": 0.97
+ },
+ {
+  "start": 751.98,
+  "end": 752.06,
+  "word": "Two",
+  "p": 0.93
+ },
+ {
+  "start": 754.76,
+  "end": 755.22,
+  "word": "two",
+  "p": 0.46
+ },
+ {
+  "start": 755.22,
+  "end": 755.62,
+  "word": "pickles.",
+  "p": 0.97
+ },
+ {
+  "start": 756.18,
+  "end": 756.4,
+  "word": "burger.",
+  "p": 0.86
+ },
+ {
+  "start": 948.76,
+  "end": 949.28,
+  "word": "three,",
+  "p": 0.97
+ },
+ {
+  "start": 952.1,
+  "end": 952.66,
+  "word": "three,",
+  "p": 0.99
+ },
+ {
+  "start": 953.12,
+  "end": 953.12,
+  "word": "three,",
+  "p": 0.97
+ },
+ {
+  "start": 953.12,
+  "end": 953.12,
+  "word": "two,",
+  "p": 0.71
+ },
+ {
+  "start": 957.56,
+  "end": 957.94,
+  "word": "two,",
+  "p": 0.14
+ },
+ {
+  "start": 962.82,
+  "end": 962.82,
+  "word": "two,",
+  "p": 0.89
+ },
+ {
+  "start": 963.48,
+  "end": 963.94,
+  "word": "two,",
+  "p": 0.92
+ },
+ {
+  "start": 1093.04,
+  "end": 1093.22,
+  "word": "order?",
+  "p": 0.94
+ },
+ {
+  "start": 1164.22,
+  "end": 1164.94,
+  "word": "Order",
+  "p": 0.07
+ },
+ {
+  "start": 1237.08,
+  "end": 1237.08,
+  "word": "order.",
+  "p": 0.77
+ }
+]

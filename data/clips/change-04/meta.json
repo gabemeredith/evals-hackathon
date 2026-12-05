@@ -1,0 +1,26 @@
+{
+ "card": "change-04",
+ "family": "change",
+ "venue": "smpl",
+ "snr_db": {
+  "quiet": null,
+  "medium": 10.0,
+  "heavy": 7.0
+ },
+ "noise_beds": [
+  "smpl_rec24_1094-1123.wav"
+ ],
+ "noise_approved": false,
+ "lines": [
+  {
+   "role": "customer",
+   "speaker": "Gabe",
+   "start": 0.6,
+   "end": 6.06
+  }
+ ],
+ "gold": [
+  "double smash x1 (everything)"
+ ],
+ "forbidden": []
+}

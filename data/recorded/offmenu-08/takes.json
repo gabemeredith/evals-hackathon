@@ -1,0 +1,14 @@
+{
+ "0": {
+  "speaker": "Gabe",
+  "at": "2026-12-05 13:41:08",
+  "heard": "Can I get loaded fries and single smash no onions?",
+  "match": 0.91
+ },
+ "1": {
+  "speaker": "Gabe",
+  "at": "2026-12-05 13:41:13",
+  "heard": "Wait, no no no, actually yeah, keep the onions.",
+  "match": 0.82
+ }
+}

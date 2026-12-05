@@ -1,0 +1,33 @@
+schema_version = "1.3"
+
+[task]
+name = "put-the-evals-in-the-bag/soundalike-03-heavy"
+
+[metadata]
+tests = "Telling apart items whose names sound alike"
+tier = "recorded"
+category = "soundalike"
+tags = ["soundalike", "noise_heavy", "cafe", "recorded"]
+
+[metadata.audio_conditions]
+source = "recorded"
+noise = "heavy"
+snr_db = -1.0
+noise_beds = ["smpl_rec24_1208-1230.wav"]
+speakers = ["Gabe"]
+same_voice = false
+
+[metadata.valkyrie]
+verifier_result_file = "details.json"
+
+[agent]
+timeout_sec = 900.0
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 120.0
+
+[verifier.environment]
+cpus = 1.0
+memory_mb = 1024
+storage_mb = 1024

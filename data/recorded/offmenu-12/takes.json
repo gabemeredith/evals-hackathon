@@ -1,0 +1,20 @@
+{
+ "0": {
+  "speaker": "Gabe",
+  "at": "2026-12-05 13:43:53",
+  "heard": "Two single smashes one for me and one for my brother",
+  "match": 1.0
+ },
+ "1": {
+  "speaker": "Gabe",
+  "at": "2026-12-05 13:43:56",
+  "heard": "Make mine with no pickles.",
+  "match": 1.0
+ },
+ "2": {
+  "speaker": "Gabe",
+  "at": "2026-12-05 13:44:03",
+  "heard": "Do you want loaded fries or regular fries?",
+  "match": 0.89
+ }
+}

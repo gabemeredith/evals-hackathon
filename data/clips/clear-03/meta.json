@@ -1,0 +1,26 @@
+{
+ "card": "clear-03",
+ "family": "clear",
+ "venue": "qahwah",
+ "snr_db": {
+  "quiet": null,
+  "medium": 10.0,
+  "heavy": 3.0
+ },
+ "noise_beds": [
+  "smpl_rec24_0553-0579.wav"
+ ],
+ "noise_approved": false,
+ "lines": [
+  {
+   "role": "customer",
+   "speaker": "Gabe",
+   "start": 0.6,
+   "end": 4.06
+  }
+ ],
+ "gold": [
+  "cappuccino (oat milk)"
+ ],
+ "forbidden": []
+}

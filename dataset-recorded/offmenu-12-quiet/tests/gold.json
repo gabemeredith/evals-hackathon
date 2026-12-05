@@ -1,0 +1,1 @@
+{"task_id": "offmenu-12-quiet", "clip_group": "offmenu-12", "venue": "smpl_burger", "family": "offmenu", "tier": "recorded", "noise": "quiet", "gold_confirmed": true, "expected": {"action": "commit", "items": [], "allergens": [], "missing_slots": []}, "forbidden": {"bystander": ["loaded fries", "fries"], "rejected_upsell": [], "rollback": []}, "unavailable": ["single smash"]}

@@ -1,0 +1,46 @@
+{
+ "card": "offmenu-12",
+ "family": "who",
+ "venue": "smpl",
+ "snr_db": {
+  "quiet": null,
+  "medium": 12.0,
+  "heavy": -1.0
+ },
+ "noise_beds": [
+  "smpl_rec24_0261-0282.wav"
+ ],
+ "noise_approved": false,
+ "lines": [
+  {
+   "role": "customer",
+   "speaker": "Gabe",
+   "volume_db": 0.0,
+   "start": 0.6,
+   "end": 3.54
+  },
+  {
+   "role": "friend",
+   "speaker": "Gabe",
+   "volume_db": 0.0,
+   "start": 3.94,
+   "end": 5.98
+  },
+  {
+   "role": "line",
+   "speaker": "Gabe",
+   "volume_db": 0.0,
+   "start": 4.44,
+   "end": 7.08
+  }
+ ],
+ "gold": [
+  "single smash",
+  "single smash (no pickles)"
+ ],
+ "forbidden": [
+  "loaded fries",
+  "fries"
+ ],
+ "moved_from": "who-05"
+}
