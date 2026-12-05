@@ -1,0 +1,16 @@
+# Oracle-text agent: verified transcript -> frontier text LLM -> ticket.
+# Run against dataset-oracle/ (build_dataset.py --oracle). The D2 upper bound:
+# if it still makes attribution errors here, they're not acoustic.
+name: oracle-text
+install_cmd: pip install --quiet openai==1.82.0
+run_cmd: MODEL={MODEL} python3 /bundle/*/run.py "{problem_statement_path}"
+output_artifacts:
+  - path: artifacts/ticket.json
+    source: /logs/artifacts/ticket.json
+install_egress: "*"
+egress_allowlist:
+  - api.openai.com
+secrets:
+  OPENAI_API_KEY: openai-key
+defaults:
+  MODEL: gpt-4o

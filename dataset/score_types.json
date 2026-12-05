@@ -1,10 +1,38 @@
 {
   "reward": {
     "unit": "pass",
-    "description": "1 if the ticket's items and quantities match gold exactly"
+    "description": "exact_match: action, items, qty, mods and allergens all match gold"
+  },
+  "exact_match": {
+    "unit": "pass",
+    "description": "same as reward (primary)"
+  },
+  "item_qty_match": {
+    "unit": "pass",
+    "description": "item ids and quantities match, ignoring modifiers"
+  },
+  "modifier_f1": {
+    "unit": "f1",
+    "description": "micro-F1 over (item, modifier) pairs"
   },
   "attribution_errors": {
     "unit": "items",
-    "description": "forbidden (distractor-only) items rung up"
+    "description": "forbidden bystander/upsell items rung up"
+  },
+  "bystander_errors": {
+    "unit": "items",
+    "description": "bystander-only items rung up"
+  },
+  "upsell_errors": {
+    "unit": "items",
+    "description": "declined upsell items rung up"
+  },
+  "ghost_rollback_errors": {
+    "unit": "items",
+    "description": "customer-cancelled items still on the ticket"
+  },
+  "catastrophic_fail": {
+    "unit": "fail",
+    "description": "bystander error, missed allergen, or commit on an escalate task"
   }
 }

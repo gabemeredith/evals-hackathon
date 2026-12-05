@@ -80,6 +80,15 @@ All five from the spec: ElevenLabs realtime agent, GPT-Realtime, Gemini Live, Gr
 ## D12. Labelers (Gabe, 2026-12-05, spec review Q9)
 Gabe is the independent second listener. The first labeler is TBD. Report agreement *before* resolving any disagreement (see SPEC-REVIEW #12).
 
+## D13. Four-key ticket contract + menu.json (Gabe blueprint, 2026-12-05)
+
+- Agent output is `{"action": "commit"|"clarify"|"escalate", "items": [{id,qty,mods}], "allergens": [], "missing_slots": []}` — replaces the old items+reply contract. Clarify/escalate are first-class, gradeable actions.
+- Venue menus are canonical `menus/{venue}.json` (items + aliases + required_slots, modifiers, closed slots, allergens, policy), copied into both `environment/` and `tests/`. No venue names in grader code.
+- Grader emits `exact_match` (primary reward), `item_qty_match`, `modifier_f1`, typed attribution errors (`bystander` / `rejected_upsell` / `rollback`), and `catastrophic_fail`. `metric.py` adds pass@1 vs pass^k and paired McNemar via `--compare`.
+- The 9 invariants in `tests/test_invariants.py` run inside `build_dataset.py`. `gold_confirmed: false` tasks are skipped at build.
+- **Real SMPL menu arrived (2026-12-05): NO Single Smash exists.** Items: Double Cheeseburger $10, Triple $13.50, Fries $5, Loaded Fries $9.50, Sauce $1, Smpl Meal $16 (needs drink slot), Coke/Coke Zero/Sprite $3, Water $2.50. Scenarios using "single smash" are invalid under invariant 3 once rebuilt.
+- The oracle-text rung builds with `build_dataset.py --oracle` → `dataset-oracle/`, adding `transcript.txt` to environment.
+
 ## D5. Group orders: the friend's items count (PROPOSED, revisit under D6)
 
 Recommendation: in category 6, gold **includes** the friend's items. A clarifying question is allowed but not required. The LLM judge reports it as a behavior, and it does not change the reward.

@@ -1,0 +1,18 @@
+# Gemini Live agent (D9): streams clip.mp3 to the Live API, 3 tools -> ticket.json.
+# automatic_activity_detection disabled for the scored one-way path;
+# --vad-probe enables it for the duplex mini-suite.
+name: gemini-live
+install_cmd: pip install --quiet google-genai==1.29.0
+run_cmd: MODEL={MODEL} python3 /bundle/*/run.py "{problem_statement_path}"
+output_artifacts:
+  - path: artifacts/ticket.json
+    source: /logs/artifacts/ticket.json
+  - path: artifacts/vad_probe.json
+    source: /logs/artifacts/vad_probe.json
+install_egress: "*"
+egress_allowlist:
+  - generativelanguage.googleapis.com
+secrets:
+  GOOGLE_API_KEY: google-key
+defaults:
+  MODEL: gemini-2.5-flash-native-audio-preview-09-2025

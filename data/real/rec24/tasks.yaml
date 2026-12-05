@@ -1,21 +1,44 @@
 # Eval tasks cut from real recording 24 (SMPL Burger, collected under consent).
-# Gold comes from Gabe's annotations in NOTES.md. `confirmed: false` = Gabe has not signed off yet.
+# Gold comes from Gabe's annotations in NOTES.md.
+# NEW CONTRACT (2026-12-05 blueprint): expected = the 4-key ticket the agent must write;
+# forbidden splits distractor items by source (bystander / rejected_upsell / rollback).
+# gold_confirmed: false = not signed off yet; build_dataset.py SKIPS unconfirmed tasks
+# (invariant 4) until the qty is settled by ear.
 # Clip c / c2 (13:40-15:00) is left out until it has a human transcript (Whisper failed on it).
-venue_policy: nothing sold out
 tasks:
   - id: rec24-a
+    venue: smpl_burger
     clip: clips/a_0139-0225_double_smash_cheese.wav
     family: ordering_for_others
+    tier: organic_real
     tags: [for_someone_else, quantity_by_reference, cashier_on_tape]
     tests: "Customer orders for their daughter, then 'two / the same for my son'. Does it get qty 2 by reference?"
-    gold: ["double smash x2 (cheese)"]
-    forbidden: []
-    confirmed: false   # NOTES.md: "qty 2? confirm by ear"
+    gold_confirmed: false   # NOTES.md: "qty 2? confirm by ear"
+    expected:
+      action: commit
+      items:
+        - { id: double_smash, qty: 2, mods: [just_cheese] }
+      allergens: []
+      missing_slots: []
+    forbidden: { bystander: [], rejected_upsell: [], rollback: [] }
+
   - id: rec24-b
+    venue: smpl_burger
     clip: clips/b_0305-0400_double_smash_2x_fries.wav
     family: menu_question_then_order
+    tier: organic_real
     tags: [menu_question, cashier_on_tape]
     tests: "Customer asks what comes on the double smash before ordering. A menu question is not an order."
-    gold: ["double smash x2 (pickles, cheese, sauce)", "fries"]
-    forbidden: []
-    confirmed: true
+    gold_confirmed: true
+    # Confirmed human transcript (NOTES.md) for the oracle-text rung.
+    transcript: >
+      What comes on the double smash? I want pickle cheese sauce.
+      Cashier: Perfect, we have two of those. And some fries. Cashier: Is that it?
+    expected:
+      action: commit
+      items:
+        - { id: double_smash, qty: 2, mods: [pickles, cheese, smpl_sauce] }
+        - { id: fries, qty: 1, mods: [] }
+      allergens: []
+      missing_slots: []
+    forbidden: { bystander: [], rejected_upsell: [], rollback: [] }

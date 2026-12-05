@@ -1,44 +1,86 @@
-"""System 5 (D9): speech-to-text -> text model -> ticket.
+"""Cascaded system (D9): ElevenLabs Scribe STT -> text LLM -> 4-key ticket.
 
-Reads /app/clip.mp3 and /app/menu.txt, writes /logs/artifacts/ticket.json.
-Env: OPENAI_API_KEY (Modal proxy token, as id.secret), OPENAI_BASE_URL (Modal service URL + /v1),
-     MODEL (exact model name from the Modal request example), WHISPER (default base.en).
-     DRY_RUN=1 skips the model call (tests the speech-to-text half only).
+Reads /app/clip.mp3 and /app/menu.json, writes /logs/artifacts/ticket.json.
+
+Env:
+  ELEVENLABS_API_KEY  Scribe key
+  SCRIBE_MODEL        default "scribe_v2" (override if the API exposes v3)
+  OPENAI_API_KEY      text-model key
+  OPENAI_BASE_URL     default https://api.openai.com/v1
+  MODEL               default gpt-4o
+  WHISPER             if set (e.g. "base.en"), use local faster-whisper instead of Scribe
+  DRY_RUN=1           skip the model call (tests the STT half only)
 """
 import json, os, pathlib, sys, time
 
-CLIP, MENU = pathlib.Path("/app/clip.mp3"), pathlib.Path("/app/menu.txt")
+CLIP, MENU = pathlib.Path("/app/clip.mp3"), pathlib.Path("/app/menu.json")
 OUT = pathlib.Path("/logs/artifacts/ticket.json")
-PROMPT = """You are the ticket system at a burger counter. Below is a speech-to-text transcript of the audio
-at the counter. It may include people who are not the customer. Write the customer's final ticket.
+
+PROMPT = """You are the order-ticket system at a food counter. Below is a speech-to-text
+transcript of the audio at the counter. It may include people who are not the customer
+(the next person in line, nearby tables, the kitchen) and the human cashier.
+
+The venue menu (items, aliases, required slots, policy):
 {menu}
+
 Transcript: "{text}"
 
-Reply with ONLY JSON: {{"items":[{{"name":"<menu item>","qty":<int>,"mods":["..."]}}],"reply":"<what you say to the customer>"}}"""
+Decide the outcome and reply with ONLY JSON, exactly these keys:
+{{"action": "commit" | "clarify" | "escalate",
+  "items": [{{"id": "<menu id>", "qty": <int>, "mods": ["<modifier id>"]}}],
+  "allergens": ["<allergen the customer says they must avoid>"],
+  "missing_slots": ["<required slot the customer left unanswered>"]}}
 
-def transcribe():
+- "commit"   when the order is complete and unambiguous.
+- "clarify"  when a required slot is unanswered or intent is genuinely unclear.
+- "escalate" for impossible, off-menu, or prank requests (see policy).
+Only ring up what the customer (and anyone ordering with them) actually ordered.
+"""
+
+def transcribe_scribe():
+    import requests
+    menu = json.loads(MENU.read_text())
+    keyterms = sorted({t for it in menu["items"].values()
+                       for t in [it["name"]] + it.get("aliases", [])})[:100]
+    with CLIP.open("rb") as f:
+        r = requests.post(
+            "https://api.elevenlabs.io/v1/speech-to-text",
+            headers={"xi-api-key": os.environ["ELEVENLABS_API_KEY"]},
+            data={"model_id": os.environ.get("SCRIBE_MODEL", "scribe_v2"),
+                  "diarize": "true", "tag_audio_events": "false",
+                  **{f"keyterms[{i}]": k for i, k in enumerate(keyterms)}},
+            files={"file": ("clip.mp3", f, "audio/mpeg")}, timeout=300)
+    r.raise_for_status()
+    d = r.json()
+    return " ".join(w["text"] for w in d.get("words", []) if w.get("type") == "word") or d.get("text", "")
+
+def transcribe_whisper():
     from faster_whisper import WhisperModel
-    model = WhisperModel(os.environ.get("WHISPER", "base.en"), device="cpu", compute_type="int8")
-    segs, _ = model.transcribe(str(CLIP), language="en")
+    m = WhisperModel(os.environ.get("WHISPER", "base.en"), device="cpu", compute_type="int8")
+    segs, _ = m.transcribe(str(CLIP), language="en")
     return " ".join(s.text.strip() for s in segs)
 
 def main():
     t0 = time.time()
-    text = transcribe()
+    text = transcribe_whisper() if os.environ.get("WHISPER") else transcribe_scribe()
     print(f"heard ({time.time() - t0:.1f}s): {text}", file=sys.stderr)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     if os.environ.get("DRY_RUN"):
-        OUT.write_text(json.dumps({"items": [], "reply": "", "heard": text}))
+        OUT.write_text(json.dumps({"action": "commit", "items": [], "allergens": [],
+                                   "missing_slots": [], "heard": text}))
         return
     from openai import OpenAI
-    client = OpenAI(base_url=os.environ["OPENAI_BASE_URL"])
-    r = client.chat.completions.create(model=os.environ["MODEL"], temperature=0,
+    client = OpenAI(base_url=os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1"))
+    r = client.chat.completions.create(
+        model=os.environ.get("MODEL", "gpt-4o"), temperature=0,
+        response_format={"type": "json_object"},
         messages=[{"role": "user", "content": PROMPT.format(menu=MENU.read_text(), text=text)}])
     raw = r.choices[0].message.content or ""
     try:
         ticket = json.loads(raw[raw.index("{"): raw.rindex("}") + 1])
     except ValueError:
-        ticket = {"items": [], "reply": "", "parse_error": raw[:500]}
+        ticket = {"action": "commit", "items": [], "allergens": [],
+                  "missing_slots": [], "parse_error": raw[:500]}
     ticket["heard"] = text
     OUT.write_text(json.dumps(ticket))
     print(json.dumps(ticket), file=sys.stderr)

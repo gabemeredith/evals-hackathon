@@ -4,6 +4,7 @@ schema_version = "1.3"
 name = "put-the-evals-in-the-bag/rec24-b"
 
 [metadata]
+tier = "organic_real"
 tests = "Customer asks what comes on the double smash before ordering. A menu question is not an order."
 gold_confirmed = true
 category = "menu_question_then_order"

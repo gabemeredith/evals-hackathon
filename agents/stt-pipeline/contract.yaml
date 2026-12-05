@@ -1,19 +1,29 @@
-# STT pipeline agent (system 5 in DECISIONS D9): faster-whisper -> OpenAI-compatible text model.
-# Model: Modal shared endpoint counterops-flash (ep-iydSHASeACcTNwTBi9RUNU), created 2026-12-05, live.
-# Verified 2026-12-05 (run 9c13791b, dry run on Modal): run_cmd needs {problem_statement_path} and a
-# full path to run.py (it does not run from this folder); output_artifacts must be relative + source.
+# Cascaded agent (D9 system 5): ElevenLabs Scribe -> OpenAI-compatible text model -> ticket.
+# Defaults point at the live Modal shared endpoint counterops-flash (2026-12-05);
+# override with -k MODEL=... -k OPENAI_BASE_URL=... for direct OpenAI.
+# Verified gotchas kept: run_cmd needs {problem_statement_path} and a full path to run.py;
+# output_artifacts must be relative + source.
+# Whisper fallback: pass WHISPER=base.en as a kwarg (then install
+# faster-whisper==1.1.1 av==13.1.0 and allow *.huggingface.co egress).
 name: stt-pipeline
-install_cmd: pip install --quiet faster-whisper==1.1.1 av==13.1.0 openai==1.82.0 requests==2.32.3
-run_cmd: OPENAI_BASE_URL=https://gbm66--ep-counterops-flash-server.us-west.modal.direct/v1 MODEL=deepseek-ai/DeepSeek-V4.1-Flash python3 /bundle/*/run.py "{problem_statement_path}"
+install_cmd: pip install --quiet openai==1.82.0 requests==2.32.3
+run_cmd: OPENAI_BASE_URL={OPENAI_BASE_URL} MODEL={MODEL} SCRIBE_MODEL={SCRIBE_MODEL} python3 /bundle/*/run.py "{problem_statement_path}"
 output_artifacts:
   - path: artifacts/ticket.json
     source: /logs/artifacts/ticket.json
 install_egress: "*"
 egress_allowlist:
+  - api.elevenlabs.io
+  - api.openai.com
   - "*.modal.run"
   - "*.modal.direct"
   - huggingface.co
   - "*.huggingface.co"
   - "*.hf.co"
 secrets:
+  ELEVENLABS_API_KEY: elevenlabs-key
   OPENAI_API_KEY: modal-model-key
+defaults:
+  OPENAI_BASE_URL: https://gbm66--ep-counterops-flash-server.us-west.modal.direct/v1
+  MODEL: deepseek-ai/DeepSeek-V4.1-Flash
+  SCRIBE_MODEL: scribe_v2

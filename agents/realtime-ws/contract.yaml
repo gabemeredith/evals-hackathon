@@ -1,0 +1,25 @@
+# Shared realtime S2S runner (D9): one codebase driving gpt-realtime, grok-voice,
+# and eleven-realtime via REALTIME_PROVIDER / REALTIME_URL / MODEL config.
+# turn_detection off for the scored one-way path; --vad-probe flips it on for the
+# 6-clip duplex mini-suite (artifacts/vad_probe.json).
+# Select provider/model as kwargs: -k REALTIME_PROVIDER=xai -k MODEL=grok-voice-3.0
+name: realtime-ws
+install_cmd: pip install --quiet websocket-client==1.8.0
+run_cmd: REALTIME_PROVIDER={REALTIME_PROVIDER} MODEL={MODEL} python3 /bundle/*/run.py "{problem_statement_path}"
+output_artifacts:
+  - path: artifacts/ticket.json
+    source: /logs/artifacts/ticket.json
+  - path: artifacts/vad_probe.json
+    source: /logs/artifacts/vad_probe.json
+install_egress: "*"
+egress_allowlist:
+  - api.openai.com
+  - api.x.ai
+  - api.elevenlabs.io
+secrets:
+  OPENAI_API_KEY: openai-key
+  XAI_API_KEY: xai-key
+  ELEVENLABS_API_KEY: elevenlabs-key
+defaults:
+  REALTIME_PROVIDER: openai
+  MODEL: gpt-realtime
