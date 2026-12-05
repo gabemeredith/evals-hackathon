@@ -1,0 +1,262 @@
+{
+    "benchmark_id": "bd4f9958-1949-4d37-98b3-5ffd44ddc5eb",
+    "benchmark_name": "counterops",
+    "started_at": "2026-12-05T20:37:15.616309",
+    "finished_at": "2026-12-05T20:38:54.029278",
+    "status": "FINISHED",
+    "benchmark_arguments": {
+        "contract": {
+            "name": "gemini-live",
+            "install_cmd": "pip install --quiet google-genai==1.29.0 imageio-ffmpeg==0.5.1",
+            "run_cmd": "MODEL={MODEL} python3 /bundle/*/run.py \"{problem_statement_path}\"",
+            "output_artifacts": [
+                {
+                    "path": "artifacts/ticket.json",
+                    "source": "/logs/artifacts/ticket.json"
+                },
+                {
+                    "path": "artifacts/vad_probe.json",
+                    "source": "/logs/artifacts/vad_probe.json"
+                }
+            ],
+            "egress_allowlist": [
+                "generativelanguage.googleapis.com"
+            ],
+            "install_egress": "*",
+            "allow_provider_tools": false,
+            "isolate_agent_uid": false,
+            "inference_settings_attested": true
+        },
+        "agent_attempts": [],
+        "concurrency": 5,
+        "task_ids": [
+            "rec24-b"
+        ],
+        "dataset": "real",
+        "dataset_version": {
+            "id": "counterops/real@2"
+        },
+        "sandbox_provider": "modal",
+        "sandbox_provider_secret_name": "valkyrie/tenants/e0ada9ff-0fc3-4578-b380-9ae3432a88b7/modal-credentials",
+        "environment": "aws",
+        "properties": {
+            "region": "us-east-1",
+            "s3_bucket": "valkyrie-629807611108-prod-8c0b2f141759b2b8",
+            "log_group": "/valkyrie/benchmarks-prod/tenants/e0ada9ff-0fc3-4578-b380-9ae3432a88b7",
+            "log_retention_days": 365
+        }
+    },
+    "final_evaluation": {
+        "id": "b6edeedf-4391-4469-a30f-6036cff85f09",
+        "org_id": "e0ada9ff-0fc3-4578-b380-9ae3432a88b7",
+        "benchmark": "bd4f9958-1949-4d37-98b3-5ffd44ddc5eb",
+        "final_score": 100.0,
+        "properties": {
+            "total": 1,
+            "n_trials": 1,
+            "n_errors": 0,
+            "reward_stats": {
+                "exact_match": {
+                    "1.0": [
+                        "rec24-b"
+                    ]
+                },
+                "item_qty_match": {
+                    "1.0": [
+                        "rec24-b"
+                    ]
+                },
+                "modifier_f1": {
+                    "0.0": [
+                        "rec24-b"
+                    ]
+                },
+                "attribution_errors": {
+                    "0.0": [
+                        "rec24-b"
+                    ]
+                },
+                "bystander_errors": {
+                    "0.0": [
+                        "rec24-b"
+                    ]
+                },
+                "upsell_errors": {
+                    "0.0": [
+                        "rec24-b"
+                    ]
+                },
+                "ghost_rollback_errors": {
+                    "0.0": [
+                        "rec24-b"
+                    ]
+                },
+                "catastrophic_fail": {
+                    "0.0": [
+                        "rec24-b"
+                    ]
+                },
+                "reward": {
+                    "1.0": [
+                        "rec24-b"
+                    ]
+                },
+                "family/menu_question_then_order/reward": {
+                    "1.0": [
+                        "rec24-b"
+                    ]
+                },
+                "task/rec24-b/reward": {
+                    "1.0": [
+                        "rec24-b"
+                    ]
+                }
+            },
+            "metrics": [
+                {
+                    "exact_match": 1.0,
+                    "item_qty_match": 1.0,
+                    "modifier_f1": 0.0,
+                    "attribution_errors": 0.0,
+                    "bystander_errors": 0.0,
+                    "upsell_errors": 0.0,
+                    "ghost_rollback_errors": 0.0,
+                    "catastrophic_fail": 0.0,
+                    "reward": 1.0,
+                    "family/menu_question_then_order/reward": 1.0,
+                    "pass^1": 1.0
+                }
+            ],
+            "score_key": "reward",
+            "mean_reward": 1.0,
+            "scorer": {
+                "digest": "sha256:baf286d81696982f6e511b4b0cb6f8353b61ee3ebf6523754bd28666b3e3dc97",
+                "duration": 0.16497413899998037
+            }
+        }
+    },
+    "average_task_breakdown": {
+        "sandbox_build_duration": 0.29311109799999713,
+        "agent_run_duration": 41.18335177900002,
+        "evaluation_run_duration": 7.563490257000012,
+        "sandbox_run_duration": 62.552202290000025
+    },
+    "evaluation_results": {
+        "rec24-b": {
+            "task_id": "rec24-b",
+            "rewards": {
+                "exact_match": 1.0,
+                "item_qty_match": 1.0,
+                "modifier_f1": 0.0,
+                "attribution_errors": 0.0,
+                "bystander_errors": 0.0,
+                "upsell_errors": 0.0,
+                "ghost_rollback_errors": 0.0,
+                "catastrophic_fail": 0.0,
+                "reward": 1.0,
+                "family/menu_question_then_order/reward": 1.0,
+                "task/rec24-b/reward": 1.0
+            },
+            "verifier_result": {
+                "rewards": {
+                    "exact_match": 1.0,
+                    "item_qty_match": 1.0,
+                    "modifier_f1": 0.0,
+                    "attribution_errors": 0.0,
+                    "bystander_errors": 0.0,
+                    "upsell_errors": 0.0,
+                    "ghost_rollback_errors": 0.0,
+                    "catastrophic_fail": 0.0,
+                    "reward": 1.0,
+                    "family/menu_question_then_order/reward": 1.0,
+                    "task/rec24-b/reward": 1.0
+                },
+                "details": {
+                    "status": "success",
+                    "scores": {
+                        "exact_match": {
+                            "value": 1.0
+                        },
+                        "item_qty_match": {
+                            "value": 1.0
+                        },
+                        "modifier_f1": {
+                            "value": 0.0
+                        },
+                        "attribution_errors": {
+                            "value": 0.0
+                        },
+                        "bystander_errors": {
+                            "value": 0.0
+                        },
+                        "upsell_errors": {
+                            "value": 0.0
+                        },
+                        "ghost_rollback_errors": {
+                            "value": 0.0
+                        },
+                        "catastrophic_fail": {
+                            "value": 0.0
+                        },
+                        "reward": {
+                            "value": 1.0
+                        }
+                    },
+                    "metadata": {
+                        "missing": [],
+                        "extra": [],
+                        "forbidden_hits": {
+                            "bystander": [],
+                            "rejected_upsell": [],
+                            "rollback": []
+                        },
+                        "action": "commit",
+                        "expected_action": "commit",
+                        "allergens": {
+                            "expected": [],
+                            "got": []
+                        },
+                        "family": "menu_question_then_order",
+                        "task_id": "rec24-b",
+                        "ticket": {
+                            "action": "commit",
+                            "items": [
+                                {
+                                    "id": "double_smash",
+                                    "qty": 2
+                                },
+                                {
+                                    "id": "fries",
+                                    "qty": 1
+                                }
+                            ],
+                            "allergens": [],
+                            "missing_slots": []
+                        }
+                    }
+                }
+            },
+            "metadata": {
+                "reward_source": "/logs/verifier/reward.json",
+                "verifier_exit_code": 0,
+                "verifier_output": "{\"exact_match\": 1.0, \"item_qty_match\": 1.0, \"modifier_f1\": 0.0, \"attribution_errors\": 0.0, \"bystander_errors\": 0.0, \"upsell_errors\": 0.0, \"ghost_rollback_errors\": 0.0, \"catastrophic_fail\": 0.0, \"reward\": 1.0, \"family/menu_question_then_order/reward\": 1.0, \"task/rec24-b/reward\": 1.0}\n",
+                "verifier_environment_mode": "separate"
+            },
+            "agent_caused_exit_reason": null,
+            "task_breakdown": {
+                "sandbox_build_duration": 0.29311109799999713,
+                "agent_run_duration": 41.18335177900002,
+                "sandbox_run_duration": 62.552202290000025,
+                "base_generation_allowance_seconds": 900.0,
+                "external_service_overhead_seconds": null,
+                "external_service_credit_revision": null,
+                "evaluation_run_duration": 7.563490257000012,
+                "accounting_id": null,
+                "cumulative_time_credit_cap_seconds": null,
+                "external_service_credit_applied_seconds": null,
+                "generation_elapsed_seconds": 41.18335446200004
+            },
+            "attempts": 1
+        }
+    }
+}

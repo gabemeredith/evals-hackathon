@@ -1,0 +1,1 @@
+{"task_id": "rec25-06", "clip_group": "rec25", "venue": "cafe", "family": "customizations_synonyms", "tier": "organic_real", "gold_confirmed": true, "expected": {"action": "commit", "items": [{"id": "americano", "qty": 1, "mods": ["single_shot"]}], "allergens": [], "missing_slots": []}, "forbidden": {"bystander": [], "rejected_upsell": [], "rollback": []}}

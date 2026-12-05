@@ -1,0 +1,17 @@
+# Inkling agent: raw clip -> Thinking Machines Inkling (Tinker OAI endpoint) -> ticket.
+# No speech-to-text step. MODEL kwarg swaps variants: thinkingmachines/Inkling,
+# thinkingmachines/Inkling-2-Mini, thinkingmachines/Inkling-2-Small.
+name: inkling
+install_cmd: pip install --quiet openai==1.82.0 imageio-ffmpeg==0.5.1
+run_cmd: TINKER_BASE_URL={TINKER_BASE_URL} MODEL={MODEL} python3 /bundle/*/run.py "{problem_statement_path}"
+output_artifacts:
+  - path: artifacts/ticket.json
+    source: /logs/artifacts/ticket.json
+install_egress: "*"
+egress_allowlist:
+  - "tinker.thinkingmachines.dev"
+secrets:
+  TINKER_API_KEY: tinker-key
+defaults:
+  TINKER_BASE_URL: { type: str, required: false, default: "https://tinker.thinkingmachines.dev/services/tinker-prod/oai/api/v1" }
+  MODEL: { type: str, required: false, default: "thinkingmachines/Inkling" }

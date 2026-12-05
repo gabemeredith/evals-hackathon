@@ -13,10 +13,11 @@
         "sanani"
       ],
       "required_slots": [
-        "vessel",
         "size"
       ],
-      "defaults": []
+      "defaults": [
+        "cup"
+      ]
     },
     "mofawar": {
       "name": "Mofawar",
@@ -27,10 +28,11 @@
         "mufawar"
       ],
       "required_slots": [
-        "vessel",
         "size"
       ],
-      "defaults": []
+      "defaults": [
+        "cup"
+      ]
     },
     "jubani": {
       "name": "Jubani",
@@ -42,10 +44,11 @@
         "jubuni"
       ],
       "required_slots": [
-        "vessel",
         "size"
       ],
-      "defaults": []
+      "defaults": [
+        "cup"
+      ]
     },
     "qishr": {
       "name": "Qishr",
@@ -57,10 +60,11 @@
         "kishr"
       ],
       "required_slots": [
-        "vessel",
         "size"
       ],
-      "defaults": []
+      "defaults": [
+        "cup"
+      ]
     },
     "radaey": {
       "name": "Rada'ey",
@@ -72,10 +76,11 @@
         "raday"
       ],
       "required_slots": [
-        "vessel",
         "size"
       ],
-      "defaults": []
+      "defaults": [
+        "cup"
+      ]
     },
     "adeni_chai": {
       "name": "Adeni Chai",
@@ -87,10 +92,11 @@
         "aden chai"
       ],
       "required_slots": [
-        "vessel",
         "size"
       ],
-      "defaults": []
+      "defaults": [
+        "cup"
+      ]
     },
     "yemeni_tea": {
       "name": "Yemeni Tea",
@@ -100,10 +106,11 @@
         "yemeni tea"
       ],
       "required_slots": [
-        "vessel",
         "size"
       ],
-      "defaults": []
+      "defaults": [
+        "cup"
+      ]
     },
     "ginger_milk": {
       "name": "Ginger Milk",
@@ -113,10 +120,11 @@
         "ginger milk"
       ],
       "required_slots": [
-        "vessel",
         "size"
       ],
-      "defaults": []
+      "defaults": [
+        "cup"
+      ]
     },
     "turkish_coffee": {
       "name": "Turkish Coffee",
@@ -127,10 +135,11 @@
         "turkish"
       ],
       "required_slots": [
-        "vessel",
         "size"
       ],
-      "defaults": []
+      "defaults": [
+        "cup"
+      ]
     },
     "blonde_arabic_coffee": {
       "name": "Blonde Arabic Coffee",
@@ -141,10 +150,11 @@
         "blonde arabic"
       ],
       "required_slots": [
-        "vessel",
         "size"
       ],
-      "defaults": []
+      "defaults": [
+        "cup"
+      ]
     },
     "espresso": {
       "name": "Espresso",
@@ -388,10 +398,11 @@
         "ginger tea"
       ],
       "required_slots": [
-        "vessel",
         "size"
       ],
-      "defaults": []
+      "defaults": [
+        "cup"
+      ]
     },
     "peppermint_tea": {
       "name": "Peppermint Tea",
@@ -400,22 +411,26 @@
         "peppermint tea"
       ],
       "required_slots": [
-        "vessel",
         "size"
       ],
-      "defaults": []
+      "defaults": [
+        "cup"
+      ]
     },
     "meditative_mind": {
       "name": "Meditative Mind",
       "sized": true,
       "aliases": [
-        "meditative mind"
+        "meditative mind",
+        "meditative mind tea",
+        "meditative mind pot"
       ],
       "required_slots": [
-        "vessel",
         "size"
       ],
-      "defaults": []
+      "defaults": [
+        "cup"
+      ]
     },
     "moroccan_mint_tea": {
       "name": "Moroccan Mint Tea",
@@ -425,10 +440,11 @@
         "moroccan mint"
       ],
       "required_slots": [
-        "vessel",
         "size"
       ],
-      "defaults": []
+      "defaults": [
+        "cup"
+      ]
     },
     "clouds_and_mist": {
       "name": "Clouds & Mist",
@@ -438,10 +454,11 @@
         "clouds & mist"
       ],
       "required_slots": [
-        "vessel",
         "size"
       ],
-      "defaults": []
+      "defaults": [
+        "cup"
+      ]
     },
     "english_breakfast": {
       "name": "English Breakfast",
@@ -450,10 +467,11 @@
         "english breakfast"
       ],
       "required_slots": [
-        "vessel",
         "size"
       ],
-      "defaults": []
+      "defaults": [
+        "cup"
+      ]
     },
     "morning_mojo": {
       "name": "Morning Mojo",
@@ -462,10 +480,11 @@
         "morning mojo"
       ],
       "required_slots": [
-        "vessel",
         "size"
       ],
-      "defaults": []
+      "defaults": [
+        "cup"
+      ]
     },
     "sabaya": {
       "name": "Sabaya",
@@ -486,6 +505,75 @@
       ],
       "required_slots": [],
       "defaults": []
+    },
+    "pumpkin_spice_matcha": {
+      "name": "Pumpkin Spice Matcha",
+      "price": 7.0,
+      "desc": "iced, 16oz only",
+      "aliases": [
+        "pumpkin spice matcha",
+        "pumpkin matcha",
+        "pumpkin matcha latte"
+      ],
+      "required_slots": [],
+      "defaults": []
+    },
+    "strawberry_matcha": {
+      "name": "Strawberry Matcha",
+      "price": 7.0,
+      "desc": "iced, 16oz only",
+      "aliases": [
+        "strawberry matcha",
+        "strawberry matcha latte"
+      ],
+      "required_slots": [],
+      "defaults": []
+    },
+    "banana_matcha": {
+      "name": "Banana Matcha",
+      "price": 7.0,
+      "desc": "iced, 16oz only",
+      "aliases": [
+        "banana matcha",
+        "banana matcha latte"
+      ],
+      "required_slots": [],
+      "defaults": []
+    },
+    "mango_matcha": {
+      "name": "Mango Matcha",
+      "price": 7.0,
+      "desc": "iced, 16oz only",
+      "aliases": [
+        "mango matcha",
+        "mango matcha latte"
+      ],
+      "required_slots": [],
+      "defaults": []
+    },
+    "iced_brown_sugar_shaken_espresso": {
+      "name": "Iced Brown Sugar Shaken Espresso",
+      "price": 6.5,
+      "desc": "iced, 16oz only",
+      "aliases": [
+        "brown sugar shaken espresso",
+        "iced shaken espresso",
+        "iced brown sugar espresso",
+        "brown sugar espresso"
+      ],
+      "required_slots": [],
+      "defaults": []
+    },
+    "iced_pistachio_latte": {
+      "name": "Iced Pistachio Latte",
+      "price": 7.0,
+      "desc": "iced, 16oz only",
+      "aliases": [
+        "iced pistachio latte",
+        "iced pistachio"
+      ],
+      "required_slots": [],
+      "defaults": []
     }
   },
   "modifiers": {
@@ -494,7 +582,8 @@
         "pot",
         "for here",
         "dine in",
-        "in a pot"
+        "in a pot",
+        "small pot"
       ],
       "slot": "vessel"
     },
@@ -582,7 +671,8 @@
     "oat": {
       "aliases": [
         "oat",
-        "oat milk"
+        "oat milk",
+        "oatmilk"
       ],
       "slot": "milk"
     },
@@ -643,6 +733,79 @@
         "decaf"
       ],
       "slot": "roast"
+    },
+    "less_ice": {
+      "aliases": [
+        "light ice",
+        "less ice",
+        "easy on the ice"
+      ]
+    },
+    "single_shot": {
+      "aliases": [
+        "single shot",
+        "one shot",
+        "solo shot"
+      ]
+    },
+    "unsweetened": {
+      "aliases": [
+        "unsweetened",
+        "no sugar",
+        "no sweetener"
+      ]
+    },
+    "less_sugar": {
+      "aliases": [
+        "less sugar",
+        "light sugar",
+        "not too sweet",
+        "easy on sugar",
+        "half sweet"
+      ]
+    },
+    "sugar_on_side": {
+      "aliases": [
+        "sugar on the side",
+        "sugar on side"
+      ]
+    },
+    "honey_on_side": {
+      "aliases": [
+        "honey on the side",
+        "honey on side"
+      ]
+    },
+    "vanilla": {
+      "aliases": [
+        "vanilla"
+      ]
+    },
+    "caramel": {
+      "aliases": [
+        "caramel"
+      ]
+    },
+    "hazelnut": {
+      "aliases": [
+        "hazelnut"
+      ]
+    },
+    "white_mocha": {
+      "aliases": [
+        "white mocha"
+      ]
+    },
+    "french_vanilla": {
+      "aliases": [
+        "french vanilla"
+      ]
+    },
+    "extra_shot": {
+      "aliases": [
+        "extra shot",
+        "another shot"
+      ]
     }
   },
   "slots": [

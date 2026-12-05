@@ -112,6 +112,10 @@ async def run(pcm, model, vad_probe):
             await session.send_realtime_input(audio_stream_end=True)
         else:
             await session.send_realtime_input(activity_end=types.ActivityEnd())
+            await session.send_client_content(turns=[types.Content(
+                role="user", parts=[types.Part(text=
+                    "The customer has finished. Emit the final tool call now.")])],
+                turn_complete=True)
         deadline = time.time() + 90
         async for msg in session.receive():
             if vad_probe:
