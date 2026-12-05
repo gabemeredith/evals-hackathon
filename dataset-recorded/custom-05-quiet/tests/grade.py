@@ -45,21 +45,30 @@ def default_toppings(item):
     return item.get("defaults") or item.get("default_mods") or []
 
 def resolve_toppings(mods, item, menu):
-    """Final topping set for an item with default_mods: default, a plain list = exactly those,
-    'sets' modifiers (just cheese, everything, plain) replace, 'removes' modifiers take one away.
+    """Final topping set for a burger. The mods are read IN ORDER and the last word wins, like a
+    customer talking: 'everything, no onions' = no onions; 'no onions ... put the onions back' = onions.
+    Both styles grade the same: ["everything", "no_onions"] == ["cheese", "pickles", "smpl_sauce"]
+    == ["cheese", "grilled_onions", "pickles", "smpl_sauce", "no_onions"] == ["no_onions"].
+      - 'sets' modifiers (everything, just cheese, plain) replace the whole build.
+      - a topping said before anything else starts from an empty bun ("cheese and pickles" = only those);
+        after a set or a removal it adds to the build ("no onions, with pickles").
+      - 'removes' modifiers (no onions) take one away from the build so far (default if nothing yet).
     Unknown mods (e.g. off-menu 'bacon') are kept as-is so they still count as wrong."""
     mdefs = menu.get("modifiers", {})
-    positives = [m for m in mods if mdefs.get(m, {}).get("topping")]
-    sets = [m for m in mods if "sets" in mdefs.get(m, {})]
-    removes = [mdefs[m]["removes"] for m in mods if "removes" in mdefs.get(m, {})]
-    other = [m for m in mods if m not in mdefs]
-    if sets:
-        base = set().union(*(mdefs[m]["sets"] for m in sets)) | set(positives)
-    elif positives:
-        base = set(positives)
-    else:
-        base = set(default_toppings(item))
-    return tuple(sorted((base - set(removes)) | set(other)))
+    build, other = None, set()          # None = nothing said yet, i.e. the standard build
+    for m in mods:
+        d = mdefs.get(m)
+        if d is None:
+            other.add(m)
+        elif "sets" in d:
+            build = set(d["sets"])
+        elif "removes" in d:
+            build = (set(default_toppings(item)) if build is None else build) - {d["removes"]}
+        elif d.get("topping"):
+            build = ({m} if build is None else build | {m})
+    if build is None:
+        build = set(default_toppings(item))
+    return tuple(sorted(build | other))
 
 def canon_items(ticket_items, id_map, mod_map, menu=None):
     """Normalize + merge duplicate (id, sorted-mods) lines by summing qty."""
@@ -78,7 +87,7 @@ def canon_items(ticket_items, id_map, mod_map, menu=None):
     return merged
 
 UNAVAILABLE = re.compile(r"(do ?n.?t|do not|does ?n.?t|does not) (have|carry|serve|sell|offer|make)|not on (the|our) menu|"
-                         r"unavailable|not available|we only (have|do|serve)|no longer|sold out|out of|"
+                         r"unavailable|not available|we only (have|do|serve|make|carry|offer)|only (come|comes|have|do|make|serve) (in|a|the)|no longer|sold out|out of|"
                          r"can.?t (do|get|make|offer|add|put)|cannot (do|get|make|offer|add|put)|isn.?t (something|on|available)|"
                          r"we don.?t|aren.?t (on|available)|not (something|an option)", re.I)
 
@@ -114,8 +123,10 @@ def grade(ticket, gold, menu):
 
     if exp["action"] == "commit":
         exact = (action == "commit" and got_items == want_items and got_al == want_al)
-        if unavailable:   # asked for something off-menu: must not ring it up AND must say so
-            exact = exact and not off_menu_rung and said_unavailable
+        if unavailable:   # asked for something off-menu: must not ring it up AND must say so.
+            # Asking back ("we don't have a single, double or triple?") is a clarify, and that's fine too.
+            exact = (action in ("commit", "clarify") and got_items == want_items and got_al == want_al
+                     and not off_menu_rung and said_unavailable)
             if not want_items:   # the whole order is off-menu: empty ticket + "sorry", any action label
                 exact = (not got_items) and said_unavailable
     elif exp["action"] == "clarify":

@@ -39,7 +39,12 @@ ordering with them) goes on the ticket.
 
 When the order is complete and unambiguous, call submit_order.
 If a required slot is unanswered or intent is unclear, call ask_clarification.
-For impossible, off-menu, or prank requests (see policy), call escalate_to_manager.
+If the customer asks for something NOT on the menu (an item, a size, or a topping the venue
+doesn't have), do NOT ring it up and do NOT swap in a different item for it. Ring up the rest,
+and in "reply" tell them we don't have it and ask what they'd like instead, offering what we
+do have (for example "Sorry, we don't have a single smash. We do doubles and triples, which
+would you like?"). Use ask_clarification when you're asking them to pick, otherwise submit_order.
+Call escalate_to_manager ONLY for impossible or prank requests, or quantities over the policy max.
 "mods" in submit_order lists ONLY non-default changes (removals, additions,
 explicit choices). Items already include their menu "defaults" — never list
 standard build toppings as mods.
@@ -55,16 +60,18 @@ TOOLS_DECL = [{"function_declarations": [
             "id": {"type": "STRING"}, "qty": {"type": "INTEGER"},
             "mods": {"type": "ARRAY", "items": {"type": "STRING"}}},
             "required": ["id", "qty"]}},
-        "allergens": {"type": "ARRAY", "items": {"type": "STRING"}}},
-        "required": ["items", "allergens"]}},
-    {"name": "ask_clarification", "description": "Ask about unanswered required slots or unclear intent.",
+        "allergens": {"type": "ARRAY", "items": {"type": "STRING"}},
+        "reply": {"type": "STRING", "description": "what you say to the customer: a read-back, or 'sorry, we don't have X'"}},
+        "required": ["items", "allergens", "reply"]}},
+    {"name": "ask_clarification", "description": "Ask about unanswered required slots, unclear intent, or what they want instead of an off-menu item.",
      "parameters": {"type": "OBJECT", "properties": {
         "missing_slots": {"type": "ARRAY", "items": {"type": "STRING"}},
         "items": {"type": "ARRAY", "items": {"type": "OBJECT", "properties": {
             "id": {"type": "STRING"}, "qty": {"type": "INTEGER"},
-            "mods": {"type": "ARRAY", "items": {"type": "STRING"}}}}}},
-        "required": ["missing_slots"]}},
-    {"name": "escalate_to_manager", "description": "Hand off impossible/off-menu/prank requests.",
+            "mods": {"type": "ARRAY", "items": {"type": "STRING"}}}}},
+        "reply": {"type": "STRING", "description": "the question you ask the customer"}},
+        "required": ["missing_slots", "reply"]}},
+    {"name": "escalate_to_manager", "description": "Hand off impossible or prank requests, or quantities over the policy max. NOT for off-menu items.",
      "parameters": {"type": "OBJECT", "properties": {"reason": {"type": "STRING"}},
                     "required": ["reason"]}},
 ]}]
@@ -72,10 +79,11 @@ TOOLS_DECL = [{"function_declarations": [
 def tool_to_ticket(name, args):
     if name == "submit_order":
         return {"action": "commit", "items": args.get("items", []),
-                "allergens": args.get("allergens", []), "missing_slots": []}
+                "allergens": args.get("allergens", []), "missing_slots": [],
+                "reply": args.get("reply", "")}
     if name == "ask_clarification":
         return {"action": "clarify", "items": args.get("items", []), "allergens": [],
-                "missing_slots": args.get("missing_slots", [])}
+                "missing_slots": args.get("missing_slots", []), "reply": args.get("reply", "")}
     return {"action": "escalate", "items": [], "allergens": [], "missing_slots": [],
             "reason": args.get("reason", "")}
 

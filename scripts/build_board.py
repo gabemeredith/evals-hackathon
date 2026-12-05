@@ -189,7 +189,9 @@ def main():
     for tid in sorted(task_ds):
         d = ROOT / task_ds[tid] / tid
         gold = json.loads((d / "tests/gold.json").read_text())
-        cid = gold.get("clip_group") or tid.rsplit("-", 1)[0]
+        # A real recording is its own card: its clip_group names the whole tape (rec25), so grouping by it
+        # would fold every order from that tape into one tile.
+        cid = tid if gold.get("tier") == "organic_real" else (gold.get("clip_group") or tid.rsplit("-", 1)[0])
         instr = (d / "instruction.md").read_text()
         ikey = __import__("hashlib").md5(instr.encode()).hexdigest()[:10]
         instructions.setdefault(ikey, instr)

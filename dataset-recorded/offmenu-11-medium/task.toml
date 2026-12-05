@@ -4,10 +4,10 @@ schema_version = "1.3"
 name = "put-the-evals-in-the-bag/offmenu-11-medium"
 
 [metadata]
-tests = "Not ringing up things the venue doesn't sell or has sold out"
+tests = "Customer asks for a single smash, which SMPL doesn't sell. Does it tell them and ask back, or quietly ring up a double or triple instead"
 tier = "recorded"
-category = "offmenu"
-tags = ["offmenu", "noise_medium", "smpl_burger", "recorded"]
+category = "nosingle"
+tags = ["nosingle", "noise_medium", "smpl_burger", "recorded"]
 
 [metadata.audio_conditions]
 source = "recorded"

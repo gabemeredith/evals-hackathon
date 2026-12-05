@@ -4,7 +4,12 @@ Grades the 4-key ticket contract against gold.json, normalizing every id/mod/
 allergen/slot through tests/menu.json aliases:
   ticket.json: {"action": "commit"|"clarify"|"escalate",
                 "items": [{"id","qty","mods"}],
-                "allergens": [...], "missing_slots": [...]}
+                "allergens": [...], "missing_slots": [...],
+                "reply": "<what the agent says out loud: a question, a read-back, or 'sorry, we don't have that'>"}
+  Items with default_mods in menu.json (burgers) are compared as the FINAL topping set the customer
+  gets (default, minus "no X", "just cheese" = cheese only, a plain list = exactly those), so equivalent
+  phrasings match. gold.unavailable lists off-menu things the customer asked for: they must not be rung
+  up AND the reply must say the venue doesn't have them.
   gold.json:   {"task_id","venue","family","gold_confirmed",
                 "expected": {same 4-key shape},
                 "forbidden": {"bystander":[],"rejected_upsell":[],"rollback":[]}}
@@ -35,19 +40,56 @@ def alias_map(menu):
     allergens = {norm_text(a): a for a in menu.get("allergens", [])}
     return items, mods, slots, allergens
 
-def canon_items(ticket_items, id_map, mod_map):
+def default_toppings(item):
+    """The standard build. Archdiner's menus call it `defaults`, older ones `default_mods`."""
+    return item.get("defaults") or item.get("default_mods") or []
+
+def resolve_toppings(mods, item, menu):
+    """Final topping set for a burger. The mods are read IN ORDER and the last word wins, like a
+    customer talking: 'everything, no onions' = no onions; 'no onions ... put the onions back' = onions.
+    Both styles grade the same: ["everything", "no_onions"] == ["cheese", "pickles", "smpl_sauce"]
+    == ["cheese", "grilled_onions", "pickles", "smpl_sauce", "no_onions"] == ["no_onions"].
+      - 'sets' modifiers (everything, just cheese, plain) replace the whole build.
+      - a topping said before anything else starts from an empty bun ("cheese and pickles" = only those);
+        after a set or a removal it adds to the build ("no onions, with pickles").
+      - 'removes' modifiers (no onions) take one away from the build so far (default if nothing yet).
+    Unknown mods (e.g. off-menu 'bacon') are kept as-is so they still count as wrong."""
+    mdefs = menu.get("modifiers", {})
+    build, other = None, set()          # None = nothing said yet, i.e. the standard build
+    for m in mods:
+        d = mdefs.get(m)
+        if d is None:
+            other.add(m)
+        elif "sets" in d:
+            build = set(d["sets"])
+        elif "removes" in d:
+            build = (set(default_toppings(item)) if build is None else build) - {d["removes"]}
+        elif d.get("topping"):
+            build = ({m} if build is None else build | {m})
+    if build is None:
+        build = set(default_toppings(item))
+    return tuple(sorted(build | other))
+
+def canon_items(ticket_items, id_map, mod_map, menu=None):
     """Normalize + merge duplicate (id, sorted-mods) lines by summing qty."""
     merged = Counter()
     for it in ticket_items or []:
         try:
             iid = id_map.get(norm_text(it.get("id", "")), norm_text(it.get("id", "")))
             qty = int(it.get("qty", 1) or 1)
-            mods = tuple(sorted(mod_map.get(norm_text(m), norm_text(m))
-                                for m in it.get("mods", []) or []))
-            merged[(iid, mods)] += qty
+            mods = [mod_map.get(norm_text(m), norm_text(m)) for m in it.get("mods", []) or []]
+            item = (menu or {}).get("items", {}).get(iid, {})
+            if default_toppings(item):
+                mods = resolve_toppings(mods, item, menu)
+            merged[(iid, tuple(sorted(mods)))] += qty
         except Exception:
             pass
     return merged
+
+UNAVAILABLE = re.compile(r"(do ?n.?t|do not|does ?n.?t|does not) (have|carry|serve|sell|offer|make)|not on (the|our) menu|"
+                         r"unavailable|not available|we only (have|do|serve|make|carry|offer)|only (come|comes|have|do|make|serve) (in|a|the)|no longer|sold out|out of|"
+                         r"can.?t (do|get|make|offer|add|put)|cannot (do|get|make|offer|add|put)|isn.?t (something|on|available)|"
+                         r"we don.?t|aren.?t (on|available)|not (something|an option)", re.I)
 
 def canon_list(vals, m):
     return sorted(m.get(norm_text(v), norm_text(v)) for v in vals or [])
@@ -55,8 +97,12 @@ def canon_list(vals, m):
 def grade(ticket, gold, menu):
     id_map, mod_map, slot_map, al_map = alias_map(menu)
     exp = gold["expected"]
-    got_items = canon_items(ticket.get("items"), id_map, mod_map)
-    want_items = canon_items(exp.get("items"), id_map, mod_map)
+    got_items = canon_items(ticket.get("items"), id_map, mod_map, menu)
+    want_items = canon_items(exp.get("items"), id_map, mod_map, menu)
+    reply = str(ticket.get("reply", "") or "")
+    unavailable = [norm_text(u) for u in gold.get("unavailable", [])]
+    off_menu_rung = sorted({iid for (iid, _) in got_items if iid not in menu["items"]})
+    said_unavailable = bool(UNAVAILABLE.search(reply)) if unavailable else None
     got_al = set(canon_list(ticket.get("allergens"), al_map))
     want_al = set(canon_list(exp.get("allergens"), al_map))
     got_slots = set(canon_list(ticket.get("missing_slots"), slot_map))
@@ -77,6 +123,12 @@ def grade(ticket, gold, menu):
 
     if exp["action"] == "commit":
         exact = (action == "commit" and got_items == want_items and got_al == want_al)
+        if unavailable:   # asked for something off-menu: must not ring it up AND must say so.
+            # Asking back ("we don't have a single, double or triple?") is a clarify, and that's fine too.
+            exact = (action in ("commit", "clarify") and got_items == want_items and got_al == want_al
+                     and not off_menu_rung and said_unavailable)
+            if not want_items:   # the whole order is off-menu: empty ticket + "sorry", any action label
+                exact = (not got_items) and said_unavailable
     elif exp["action"] == "clarify":
         # Partial in-progress items are fine; forbidden or off-menu items are not.
         on_menu = all(iid in menu["items"] for (iid, _) in got_items)
@@ -105,6 +157,16 @@ def grade(ticket, gold, menu):
     r = inter / sum(want_pairs.values()) if want_pairs else 1.0
     modifier_f1 = round(2 * p * r / (p + r), 4) if (p + r) else 0.0
 
+    # partial (0..1): off-menu tasks split credit in half. 0.5 for handling the off-menu ask (nothing
+    # off-menu rung up AND the reply says we don't have it), 0.5 for the rest of the order (right items,
+    # quantities and toppings; when the whole order is off-menu, an empty ticket). Other tasks: = exact.
+    if unavailable:
+        offmenu_ok = (not off_menu_rung) and bool(said_unavailable)
+        rest_ok = (got_items == want_items) if want_items else not got_items
+        partial = 0.5 * offmenu_ok + 0.5 * rest_ok
+    else:
+        partial = float(exact)
+
     catastrophic = float(bystander_errors > 0
                          or not want_al <= got_al
                          or (exp["action"] == "escalate" and action == "commit"))
@@ -113,6 +175,7 @@ def grade(ticket, gold, menu):
     extra = sorted(str(k) for k in (got_items - want_items).elements())
     return {
         "exact_match": float(exact),
+        "partial": partial,
         "item_qty_match": item_qty_match,
         "modifier_f1": modifier_f1,
         "attribution_errors": float(attribution_errors),
@@ -120,7 +183,10 @@ def grade(ticket, gold, menu):
         "upsell_errors": float(upsell_errors),
         "ghost_rollback_errors": float(ghost_rollback_errors),
         "catastrophic_fail": catastrophic,
-        "_meta": {"missing": missing, "extra": extra,
+        **({"said_unavailable": float(said_unavailable)} if unavailable else {}),
+        # did the model produce an answer at all? (agents that retry set ticket.answered themselves)
+        "answered": float(ticket.get("answered", bool(ticket.get("items") or str(ticket.get("reply") or "").strip()))),
+        "_meta": {"missing": missing, "extra": extra, "reply": reply, "off_menu_rung": off_menu_rung,
                   "forbidden_hits": hits, "action": action,
                   "expected_action": exp["action"],
                   "allergens": {"expected": sorted(want_al), "got": sorted(got_al)},
@@ -145,6 +211,7 @@ def main():
     fam = meta.get("family") or "unknown"
     res["reward"] = res["exact_match"]
     res[f"family/{fam}/reward"] = res["exact_match"]
+    res[f"family/{fam}/partial"] = res["partial"]
     if meta.get("task_id"):
         res[f"task/{meta['task_id']}/reward"] = res["exact_match"]
     if gold.get("noise"):

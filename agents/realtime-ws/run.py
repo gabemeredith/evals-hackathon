@@ -67,8 +67,13 @@ some voices are NOT the customer (next in line, nearby tables, kitchen staff). O
 customer's order (and anyone ordering with them) goes on the ticket.
 
 When the order is complete and unambiguous, call submit_order.
-If a required slot is unanswered or the customer's intent is unclear, call ask_clarification.
-For impossible, off-menu, or prank requests (see policy), call escalate_to_manager.
+If a required slot is unanswered or intent is unclear, call ask_clarification.
+If the customer asks for something NOT on the menu (an item, a size, or a topping the venue
+doesn't have), do NOT ring it up and do NOT swap in a different item for it. Ring up the rest,
+and in "reply" tell them we don't have it and ask what they'd like instead, offering what we
+do have (for example "Sorry, we don't have a single smash. We do doubles and triples, which
+would you like?"). Use ask_clarification when you're asking them to pick, otherwise submit_order.
+Call escalate_to_manager ONLY for impossible or prank requests, or quantities over the policy max.
 "mods" in submit_order lists ONLY non-default changes (removals, additions,
 explicit choices). Items already include their menu "defaults" — never list
 standard build toppings as mods.
@@ -90,16 +95,25 @@ TOOLS = [
                                          "description": "modifier id"}}},
                       "required": ["id", "qty"]}},
         "allergens": {"type": "array", "description": "allergens the customer stated",
-                      "items": {"type": "string", "description": "allergen name"}}},
-        "required": ["items", "allergens"]}},
+                      "items": {"type": "string", "description": "allergen name"}},
+        "reply": {"type": "string", "description": "what you say to the customer: a read-back, or 'sorry, we don't have X'"}},
+        "required": ["items", "allergens", "reply"]}},
     {"type": "function", "name": "ask_clarification",
-     "description": "Ask the customer about unanswered required slots or unclear intent.",
+     "description": "Ask the customer about unanswered required slots, unclear intent, or what they want instead of an off-menu item.",
      "parameters": {"type": "object", "properties": {
         "missing_slots": {"type": "array", "description": "required slots still unanswered",
-                          "items": {"type": "string", "description": "slot name"}}},
-        "required": ["missing_slots"]}},
+                          "items": {"type": "string", "description": "slot name"}},
+        "items": {"type": "array", "description": "the on-menu items ordered so far",
+                  "items": {"type": "object", "properties": {
+                      "id": {"type": "string", "description": "menu item id"},
+                      "qty": {"type": "integer", "description": "quantity"},
+                      "mods": {"type": "array", "description": "modifier ids",
+                               "items": {"type": "string", "description": "modifier id"}}},
+                      "required": ["id", "qty"]}},
+        "reply": {"type": "string", "description": "the question you ask the customer"}},
+        "required": ["missing_slots", "reply"]}},
     {"type": "function", "name": "escalate_to_manager",
-     "description": "Hand off an impossible, off-menu, or prank request.",
+     "description": "Hand off an impossible or prank request, or a quantity over the policy max. NOT for off-menu items.",
      "parameters": {"type": "object", "properties": {
         "reason": {"type": "string", "description": "why this needs a human"}},
         "required": ["reason"]}},
@@ -114,10 +128,11 @@ def pcm16_24k(path):
 def tool_to_ticket(name, args):
     if name == "submit_order":
         return {"action": "commit", "items": args.get("items", []),
-                "allergens": args.get("allergens", []), "missing_slots": []}
+                "allergens": args.get("allergens", []), "missing_slots": [],
+                "reply": args.get("reply", "")}
     if name == "ask_clarification":
-        return {"action": "clarify", "items": [], "allergens": [],
-                "missing_slots": args.get("missing_slots", [])}
+        return {"action": "clarify", "items": args.get("items", []), "allergens": [],
+                "missing_slots": args.get("missing_slots", []), "reply": args.get("reply", "")}
     return {"action": "escalate", "items": [], "allergens": [], "missing_slots": [],
             "reason": args.get("reason", "")}
 
@@ -145,6 +160,13 @@ def run_openai(cfg, pcm, vad_probe):
             slim = {k: (v[:80] + "…" if isinstance(v, str) and len(v) > 80 else v)
                     for k, v in msg.items() if k not in ("audio", "delta")}
             print(f"[evt] {json.dumps(slim)[:400]}", file=sys.stderr)
+        if t == "error":                       # always log: a swallowed error looks like "no tool call"
+            print(f"[server error] {json.dumps(msg.get('error', msg))[:500]}", file=sys.stderr)
+        elif t == "response.done":             # how the response ended: completed / failed / incomplete, and why
+            resp = msg.get("response", {})
+            kinds = [o.get("type") for o in resp.get("output", [])]
+            print(f"[response.done] status={resp.get('status')} details={json.dumps(resp.get('status_details'))[:400]} "
+                  f"output={kinds}", file=sys.stderr)
         if t == "response.output_item.done":
             item = msg.get("item", {})
             if item.get("type") == "function_call":
@@ -223,7 +245,8 @@ def run_elevenlabs(cfg, pcm, vad_probe):
                  "written text to the customer. Your ONLY output is a tool call: "
                  "after the customer finishes, call exactly one tool, exactly once. "
                  "If the customer's words are ambiguous or incomplete, call "
-                 "ask_clarification rather than answering out loud.\n\n")
+                 "ask_clarification rather than answering out loud. Anything you "
+                 "would say to the customer goes in the tool's reply argument.\n\n")
     r = requests.post("https://api.elevenlabs.io/v1/convai/agents/create",
                       headers={"xi-api-key": key},
                       json={"name": f"counterops-eval-{int(time.time())}",

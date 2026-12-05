@@ -131,3 +131,18 @@ Same schema + grader across all three; `task/<id>/reward` and
   in a finally block — no quota leak across sweeps.
 - Default pacing PACE=1.0 real-time; silence_timeout_ms=8000 so mid-clip
   pauses don't trigger premature turns.
+
+## Off-menu: ask back, never escalate (2026-12-05)
+- Off-menu asks (item, size or topping) are NOT escalations. Don't ring it up, don't swap in a
+  different item, ring up the rest, and tell the customer we don't have it and ask what they'd like
+  instead. Escalate only for impossible/prank asks or quantities over the policy max.
+- Why: realtime-ws, gemini-live, stt-pipeline and oracle-text prompts said "off-menu -> escalate",
+  and their tools had no reply field, so every voice agent and the pipeline scored 0/36 on off-menu
+  and single smash even when it understood the clip (GPT-Realtime's escalate reasons all say "single
+  smash isn't on the menu"). Fixed: same rule in every prompt, reply added to submit_order and
+  ask_clarification.
+- Grader: on off-menu tasks, clarify counts as well as commit (asking back is a question), and
+  "only come in double or triple" counts as saying we don't have it.
+- offmenu-06..14 (all "single smash", recorded before the real menu) moved to their own family,
+  nosingle, so one repeated ask doesn't swamp the off-menu score. Off-menu is now offmenu-01/04/05.
+- Runs before this change used the old prompts; the board now shows the new instruction text for them.

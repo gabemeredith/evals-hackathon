@@ -26,11 +26,17 @@ Decide the outcome and reply with ONLY JSON, exactly these keys:
 {{"action": "commit" | "clarify" | "escalate",
   "items": [{{"id": "<menu id>", "qty": <int>, "mods": ["<modifier id>"]}}],
   "allergens": ["<allergen the customer says they must avoid>"],
-  "missing_slots": ["<required slot the customer left unanswered>"]}}
+  "missing_slots": ["<required slot the customer left unanswered>"],
+  "reply": "<what you say out loud to the customer: a read-back, a question, or a comment>"}}
 
 - "commit"   when the order is complete and unambiguous.
 - "clarify"  when a required slot is unanswered or intent is genuinely unclear.
-- "escalate" for impossible, off-menu, or prank requests (see policy).
+- "escalate" ONLY for impossible or prank requests, or quantities over the policy max.
+- If the customer asks for something NOT on the menu (an item, a size, or a topping the venue
+  doesn't have), do NOT ring it up and do NOT swap in a different item for it. Ring up the rest,
+  and in "reply" tell them we don't have it and ask what they'd like instead, offering what we
+  do have (for example "Sorry, we don't have a single smash. We do doubles and triples, which
+  would you like?"). Use "clarify" when you're asking them to pick, otherwise "commit".
 "mods" lists ONLY non-default changes (removals like no_onions, additions like
 extra_*, or explicit choices like just_cheese / size / milk picks). Items already
 include their "defaults" — never list standard build toppings as mods.

@@ -826,7 +826,7 @@
  "policy": {
   "max_qty_per_item": 25,
   "sold_out_items": [],
-  "notes": "Yemeni coffee/tea and organic tea REQUIRE vessel (pot vs cup) and size: pot small/medium/large ($9/$14/$18), cup 12/16/20oz ($4.50/$5.50/$6.50). Espresso drinks are one size - do NOT ask size. Cold brew and nitro are 16oz only; a larger cold brew is 'sorry, we don't have that'. Milk: skim/2% free, almond/soy/oat +$0.50. Iced or frapp +$0.50."
+  "notes": "Yemeni coffee/tea and organic tea REQUIRE vessel (pot vs cup) and size: pot small/medium/large ($9/$14/$18), cup 12/16/20oz ($4.50/$5.50/$6.50). Espresso drinks are one size - do NOT ask size. Cold brew and nitro are 16oz only; a larger cold brew is 'sorry, we don't have that'. Milk: skim/2% free, almond/soy/oat +$0.50. Iced or frapp +$0.50. Off-menu items: do NOT ring them up; tell the customer in the reply (e.g. 'sorry, we don't have that')."
  },
  "mods_rule": "mods records ONLY non-default changes: size/milk/roast/flavor choices and explicit requests. Drink recipes already include their `defaults` \u2014 never list recipe ingredients."
 }

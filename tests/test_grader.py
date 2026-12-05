@@ -92,6 +92,36 @@ def main():
     # rang up the off-menu topping -> off-menu half lost
     r = grader.grade(ticket(items=[{"id": "triple_smash", "qty": 1, "mods": ["bacon"]}], reply="Triple smash with bacon!"), off, MENU)
     cases.append(("offmenu: bacon rung up -> partial 0", r["partial"] == 0.0))
+    # asking back is fine: clarify + the right items + "we don't have it" -> pass
+    single = dict(GOLD, family="nosingle", unavailable=["single smash"], forbidden={},
+                  expected={"action": "commit", "items": [{"id": "loaded_fries", "qty": 1, "mods": []}],
+                            "allergens": [], "missing_slots": []})
+    r = grader.grade(ticket(action="clarify", items=[{"id": "loaded_fries", "qty": 1, "mods": []}],
+                            reply="Sorry, we don't have a single smash. We do doubles and triples, which would you like?"), single, MENU)
+    cases.append(("offmenu: ask back (clarify) with right items -> exact 1", r["exact_match"] == 1.0))
+    r = grader.grade(ticket(action="clarify", items=[{"id": "loaded_fries", "qty": 1, "mods": []}],
+                            reply="Our burgers only come in double or triple. Which one?"), single, MENU)
+    cases.append(("offmenu: 'only come in double or triple' counts as saying so", r["exact_match"] == 1.0))
+    # swapping in a different burger for the single is still wrong
+    r = grader.grade(ticket(items=[{"id": "loaded_fries", "qty": 1, "mods": []}, {"id": "double_smash", "qty": 1, "mods": []}],
+                            reply="Loaded fries and a double smash."), single, MENU)
+    cases.append(("offmenu: double swapped in for single -> exact 0", r["exact_match"] == 0.0))
+    # escalating is not asking back
+    r = grader.grade(ticket(action="escalate", reply="Sorry, we don't have a single smash."), single, MENU)
+    cases.append(("offmenu: escalate with no items -> exact 0", r["exact_match"] == 0.0))
+    # toppings: "everything, no onions" written either way grades the same; contradictions -> last word wins
+    eno = dict(GOLD, forbidden={}, expected={"action": "commit", "allergens": [], "missing_slots": [],
+               "items": [{"id": "triple_smash", "qty": 1, "mods": ["everything", "no_onions"]}]})
+    for name, mods in [("explicit list", ["cheese", "pickles", "smpl_sauce"]),
+                       ("all four then no onions", ["cheese", "grilled_onions", "pickles", "smpl_sauce", "no_onions"]),
+                       ("just the change", ["no_onions"])]:
+        r = grader.grade(ticket(items=[{"id": "triple_smash", "qty": 1, "mods": mods}]), eno, MENU)
+        cases.append((f"toppings: everything+no onions == {name}", r["exact_match"] == 1.0))
+    r = grader.grade(ticket(items=[{"id": "triple_smash", "qty": 1, "mods": ["cheese", "grilled_onions", "pickles", "smpl_sauce"]}]), eno, MENU)
+    cases.append(("toppings: onions left on -> exact 0", r["exact_match"] == 0.0))
+    std = dict(eno, expected=dict(eno["expected"], items=[{"id": "double_smash", "qty": 1, "mods": []}]))
+    r = grader.grade(ticket(items=[{"id": "double_smash", "qty": 1, "mods": ["no_onions", "grilled_onions"]}]), std, MENU)
+    cases.append(("toppings: 'no onions... put them back' == standard build", r["exact_match"] == 1.0))
     # non-off-menu tasks: partial == exact
     r = grader.grade(ticket(items=[{"id": "double_smash", "qty": 2, "mods": ["just_cheese"]}]), GOLD, MENU)
     cases.append(("non-offmenu: partial == exact", r["partial"] == r["exact_match"] == 1.0))

@@ -9,7 +9,8 @@
 #   by type (bystander / rejected_upsell / rollback). unavailable: off-menu things the customer asked for;
 #   the reply must say the venue doesn't have them. gold / forbidden: human-readable copies for the recorder.
 # offmenu-06..14 are the recordings made before the real menu arrived: they say "single smash", which
-#   SMPL doesn't sell (moved_from = the card they were recorded as).
+#   SMPL doesn't sell (moved_from = the card they were recorded as). They are their own family (nosingle)
+#   so one repeated ask doesn't swamp the off-menu score; ids kept so old runs still line up.
 # No TTS: every line is spoken by a real person (Gabe or a teammate).
 
 families:
@@ -31,6 +32,9 @@ families:
   offmenu:
     name: Off-menu
     measures: Not ringing up things the venue doesn't sell or has sold out
+  nosingle:
+    name: Single smash (a size SMPL doesn't make)
+    measures: Customer asks for a single smash, which SMPL doesn't sell. Does it tell them and ask back, or quietly ring up a double or triple instead
 cards:
 - id: clear-01
   family: clear
@@ -845,7 +849,7 @@ cards:
   unavailable:
   - chicken shawarma wrap
 - id: offmenu-06
-  family: offmenu
+  family: nosingle
   venue: smpl_burger
   lines:
   - role: customer
@@ -871,7 +875,7 @@ cards:
   unavailable:
   - single smash
 - id: offmenu-07
-  family: offmenu
+  family: nosingle
   venue: smpl_burger
   lines:
   - role: customer
@@ -895,7 +899,7 @@ cards:
   unavailable:
   - single smash
 - id: offmenu-08
-  family: offmenu
+  family: nosingle
   venue: smpl_burger
   lines:
   - role: customer
@@ -924,7 +928,7 @@ cards:
   unavailable:
   - single smash
 - id: offmenu-09
-  family: offmenu
+  family: nosingle
   venue: smpl_burger
   lines:
   - role: customer
@@ -955,7 +959,7 @@ cards:
   unavailable:
   - single smash
 - id: offmenu-10
-  family: offmenu
+  family: nosingle
   venue: smpl_burger
   lines:
   - role: customer
@@ -977,7 +981,7 @@ cards:
   unavailable:
   - single smash
 - id: offmenu-11
-  family: offmenu
+  family: nosingle
   venue: smpl_burger
   lines:
   - role: customer
@@ -1013,7 +1017,7 @@ cards:
   unavailable:
   - single smash
 - id: offmenu-12
-  family: offmenu
+  family: nosingle
   venue: smpl_burger
   lines:
   - role: customer
@@ -1045,7 +1049,7 @@ cards:
   unavailable:
   - single smash
 - id: offmenu-13
-  family: offmenu
+  family: nosingle
   venue: smpl_burger
   lines:
   - role: customer
@@ -1071,7 +1075,7 @@ cards:
   unavailable:
   - single smash
 - id: offmenu-14
-  family: offmenu
+  family: nosingle
   venue: smpl_burger
   lines:
   - role: customer

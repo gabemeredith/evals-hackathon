@@ -4,6 +4,77 @@
 # Colors follow the model, not the run: the same model keeps its color in every group.
 dataset_dir: dataset-recorded
 runs:
+  # Qahwah holdout: rec25 (13 real Qahwah House orders, Eddygate tape) + rec24-b (SMPL). counterops/holdout@4, ask-back
+  # prompt + current grader, 3 runs each (pass^3). Left out: Gemini Live (Google API quota ran out mid-run) and
+  # ElevenLabs (agent bug: every answer is recorded as an empty escalate). Inkling/GPT-Realtime(-2.1) were rerun one run
+  # at a time after the first parallel batch was rate-limited (Inkling 429s, OpenAI dropped sessions silently).
+  - ids: [bd1843b3-b84e-4dfc-b660-1159eae2af0a, fff2d138-f7d4-41cc-9e86-d52015a270ac, f1396e4d-e53f-426e-b0d9-615b5ea0791d]
+    model: gpt-audio-1.5
+    org: OpenAI
+    group: "Qahwah holdout (rec25): 3 runs each"
+    dataset_dir: dataset
+  - ids: [346b91db-8c8f-4cb6-8e2f-c12787883fe8, 30f81833-91f6-48a7-a0cc-d92f88d5494b, 87f50b79-87b0-434a-9e2b-47141314ab2d]
+    model: Inkling
+    org: Thinking Machines
+    group: "Qahwah holdout (rec25): 3 runs each"
+    dataset_dir: dataset
+  - ids: [712ad2ef-861e-4418-8d13-c9859657e6a8, 79fbac2d-9703-4fc0-837c-74ed66241447, c8aa793f-3da8-4336-bae2-bf0f2146a003]
+    model: Muse Spark
+    org: Meta
+    group: "Qahwah holdout (rec25): 3 runs each"
+    dataset_dir: dataset
+  - ids: [ca46d8fc-c1ed-404d-aa92-209f9c2190d1, 47b7c947-dcad-4bb4-95c1-ec1663e3b055, 31020e89-7e6b-4333-a6bd-eca465f3d652]
+    model: GPT-Realtime
+    org: OpenAI
+    group: "Qahwah holdout (rec25): 3 runs each"
+    dataset_dir: dataset
+  - ids: [be64daa0-c911-44da-9bec-cb049fe17140, a22d6c9b-c013-457a-bce0-112fbd8fa546, 0329fdfc-ccb5-4898-8a2e-26949fc0ea27]
+    model: GPT-Realtime-mini
+    org: OpenAI
+    group: "Qahwah holdout (rec25): 3 runs each"
+    dataset_dir: dataset
+  - ids: [a9c5841f-c3ec-4f61-9baf-ba4eacd35aee, 5c00dbca-d4ba-4518-a311-15ebe21b32f7, 2a81462e-e9fd-4383-bc69-eef250c0799b]
+    model: GPT-Realtime-2.1
+    org: OpenAI
+    group: "Qahwah holdout (rec25): 3 runs each"
+    dataset_dir: dataset
+  - ids: [a588fb7c-6055-4209-b02a-115402775d7a, 79c11d8e-8158-4249-b69e-4b814f95aec2, c4e50e32-0292-486e-a8d7-ba0dbfb0cebe]
+    model: Scribe + DeepSeek pipeline
+    org: ElevenLabs + DeepSeek
+    group: "Qahwah holdout (rec25): 3 runs each"
+    dataset_dir: dataset
+  # Ask-back rerun (2026-12-05): off-menu = say so and ask back (not escalate), voice tools carry a reply,
+  # toppings read in order (last word wins), single smash split into its own family. counterops/recorded@2.
+  # Left out: Gemini Live (quota) and ElevenLabs (agent bug), see above.
+  - id: c3e5bbae-44ca-4fc9-9fa1-fd963acd76f7
+    model: gpt-audio-1.5
+    org: OpenAI
+    group: "Ask-back rerun: all systems, same prompt rule"
+  - id: 3f5e90d5-6ee1-4672-a015-fd2cd7ff6bc6
+    model: Inkling
+    org: Thinking Machines
+    group: "Ask-back rerun: all systems, same prompt rule"
+  - id: 7797b13b-382a-419e-9bfc-00747536a593
+    model: Muse Spark
+    org: Meta
+    group: "Ask-back rerun: all systems, same prompt rule"
+  - id: 6285b1e8-165b-4069-8d40-df05aee17a53
+    model: GPT-Realtime
+    org: OpenAI
+    group: "Ask-back rerun: all systems, same prompt rule"
+  - id: 1ca6b31a-6369-44df-9aad-345e96926d5d
+    model: GPT-Realtime-mini
+    org: OpenAI
+    group: "Ask-back rerun: all systems, same prompt rule"
+  - id: c29b6da7-e6ce-480e-b1a7-e021375b0d65
+    model: GPT-Realtime-2.1
+    org: OpenAI
+    group: "Ask-back rerun: all systems, same prompt rule"
+  - id: d69f5e77-1c62-4301-a359-15c91fa14e5d
+    model: Scribe + DeepSeek pipeline
+    org: ElevenLabs + DeepSeek
+    group: "Ask-back rerun: all systems, same prompt rule"
+  # toppings read in order (last word wins), single smash split into its own family. Dataset counterops/recorded@2.
   - id: ca1e11ce-1427-41d3-b7a2-0963e478e624
     model: gpt-audio-1.5
     org: OpenAI
@@ -25,10 +96,10 @@ runs:
     org: Meta
     group: "Agent v1: 2k tokens, 1 try"
   # Archdiner's sweep (started by sar367, 2026-12-05 15:06): live voice agents and the cascaded pipeline, same dataset.
-  - id: 58edbae9-15d1-4285-8d37-9628ad85059f
-    model: ElevenLabs agent
-    org: ElevenLabs
-    group: "Archdiner's sweep: voice agents"
+  # - id: 58edbae9-15d1-4285-8d37-9628ad85059f
+  #   model: ElevenLabs agent
+  #   org: ElevenLabs
+  #   group: "Archdiner's sweep: voice agents"
   - id: 979e4eb3-7091-4084-9ba3-df515490cb27
     model: GPT-Realtime
     org: OpenAI
@@ -65,11 +136,11 @@ runs:
     org: Google
     group: "SMPL holdout: real recording, 3 runs each"
     dataset_dir: dataset
-  - ids: [7b19b6d8-9ab7-441e-86cc-467831bd33d3, 8d612235-3b48-438c-9dbf-17981f390eb9, fdbf1030-77b1-4e5d-af05-a46cf1f38998]
-    model: ElevenLabs agent
-    org: ElevenLabs
-    group: "SMPL holdout: real recording, 3 runs each"
-    dataset_dir: dataset
+  # - ids: [7b19b6d8-9ab7-441e-86cc-467831bd33d3, 8d612235-3b48-438c-9dbf-17981f390eb9, fdbf1030-77b1-4e5d-af05-a46cf1f38998]
+  #   model: ElevenLabs agent
+  #   org: ElevenLabs
+  #   group: "SMPL holdout: real recording, 3 runs each"
+  #   dataset_dir: dataset
   - ids: [184a24fd-4103-4cb1-b179-13a4361c8498, 9e511e17-0968-4946-9230-3375f95049cc, e489936b-5359-416e-8bb4-95aaab1b3c17]
     model: Scribe v3 + DeepSeek pipeline
     org: ElevenLabs + DeepSeek

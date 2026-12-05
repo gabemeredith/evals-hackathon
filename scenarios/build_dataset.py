@@ -46,8 +46,11 @@ Decide the outcome and write /logs/artifacts/ticket.json as JSON with exactly th
              or the customer's intent is genuinely unclear. List the open slots
              in "missing_slots".
 - "escalate" for impossible or prank requests (see menu.json policy).
-- If the customer asks for something NOT on the menu, do not ring it up. Ring up the rest
-  and say so in "reply" (for example "Sorry, we don't have milkshakes").
+- If the customer asks for something NOT on the menu (an item, a size, or a topping the venue
+  doesn't have), do not ring it up and do not swap in a different item for it. Ring up the
+  rest, and in "reply" tell them we don't have it and ask what they'd like instead, offering
+  what we do have (for example "Sorry, we don't have milkshakes. We have Coke, Coke Zero or
+  Sprite, want one of those?"). Use "clarify" when you're asking them to pick, otherwise "commit".
 Only ring up what the customer (and anyone ordering with them) actually ordered.
 """
 
