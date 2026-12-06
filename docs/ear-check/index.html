@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ear check: Inkling's extra items on real tape</title>
+<style>
+  :root { --ink:#1d1d1f; --mute:#6b6b70; --line:#e3e3e6; --bad:#c2410c; --badbg:#fff3ec; --ok:#15803d; --bg:#fafaf9; }
+  * { box-sizing:border-box; }
+  body { font:15px/1.5 -apple-system, system-ui, sans-serif; color:var(--ink); background:var(--bg); margin:0; }
+  main { max-width:980px; margin:0 auto; padding:32px 20px 80px; }
+  h1 { font-size:24px; margin:0 0 4px; }
+  h2 { font-size:19px; margin:0; }
+  .sub { color:var(--mute); margin:0 0 20px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:20px; margin:20px 0; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .lbl { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--mute); margin:14px 0 4px; }
+  .gold { color:var(--ok); font-weight:600; }
+  .wrong { background:var(--badbg); color:var(--bad); padding:1px 6px; border-radius:4px; font-weight:600; }
+  audio { width:100%; margin-top:10px; }
+  .speed button, .jump button { font:inherit; font-size:13px; padding:3px 9px; margin:4px 4px 0 0; border:1px solid var(--line); background:#fff; border-radius:6px; cursor:pointer; }
+  .speed button.on { background:var(--ink); color:#fff; }
+  .tx { font-family:ui-monospace, Menlo, monospace; font-size:13px; background:#f4f4f5; padding:10px 12px; border-radius:6px; white-space:pre-wrap; }
+  .hyp { border-left:3px solid #f59e0b; padding:6px 12px; background:#fffbeb; font-size:14px; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  td, th { text-align:left; padding:4px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  .q { margin:12px 0; }
+  .q > b { display:block; margin-bottom:4px; }
+  label.opt { display:block; padding:4px 0; cursor:pointer; }
+  input[type=text], textarea { width:100%; font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; }
+  textarea { min-height:60px; }
+  .bar { position:sticky; bottom:0; background:#fff; border-top:1px solid var(--line); padding:12px 20px; display:flex; gap:12px; justify-content:center; }
+  .bar button { font:inherit; padding:8px 16px; border-radius:8px; border:1px solid var(--ink); background:var(--ink); color:#fff; cursor:pointer; }
+  .bar button.sec { background:#fff; color:var(--ink); }
+  .blind-only { display:none; }
+  body.blind .full-only { display:none; }
+  body.blind .blind-only { display:block; }
+  .note { font-size:13px; color:var(--mute); }
+</style>
+</head>
+<body>
+<main>
+  <h1 class="full-only">Ear check: where did Inkling's extra items come from?</h1>
+  <h1 class="blind-only">Listening task: three short café orders</h1>
+  <p class="sub full-only">Three real clips from the Qahwah House tape. For each one: listen, find the wrong item, write down who said it and when, then pick a group. Answers save in this browser as you type. When you're done, press "Copy results" and paste them back to Claude.
+    For an independent second listener, send them <a href="?blind=1">this page with ?blind=1</a>. That version hides the transcripts, the model outputs and our guesses.</p>
+  <p class="sub blind-only">Each clip is a real order at a café counter. Please listen as many times as you like and write down, in order, everything you hear people say, and who says it (customer, cashier, someone else). Mark anything you're unsure of with a question mark. You don't need to know anything else about the project. When done, press "Copy results" and send the text back.</p>
+
+  <div id="clips"></div>
+</main>
+<div class="bar">
+  <button id="copy">Copy results</button>
+  <button class="sec" id="reset">Clear my answers</button>
+</div>
+
+<script>
+const BLIND = new URLSearchParams(location.search).get('blind') === '1';
+if (BLIND) document.body.classList.add('blind');
+const KEY = 'earcheck:' + (BLIND ? 'blind' : 'full');
+
+// Every value below was copied from the repo on 2026-12-06:
+// gold = data/real/rec25/tasks.yaml, outputs = board/data.js (Qahwah holdout group, 3 runs per model),
+// machine transcript = ElevenLabs Scribe "heard" lines in board/cache/<scribe run>/logs/<clip>.txt (3 runs).
+const CLIPS = [
+  {
+    id:'rec25-04', len:33,
+    gold:'1 × caramel macchiato, iced',
+    inkling:['<span class="wrong">2 ×</span> caramel macchiato, iced + <span class="wrong">oat</span>  (run 1)',
+             '<span class="wrong">2 ×</span> caramel macchiato, iced + <span class="wrong">oat</span>  (run 2)',
+             '1 × caramel macchiato, iced + cup  (run 3)'],
+    reply:'"Two iced caramel macchiatos with oat milk. Is that right?"',
+    others:'No other model (6 models × 3 runs = 18 tickets) put 2 × or oat on this clip. All 18 said 1 × iced caramel macchiato. Some added "cup" for "to go", which is a separate grading issue.',
+    tx:'Hey, guys. Hello. Cool guys, right? Yes. Um, could I have an iced caramel macchiato? What\'s that? Could I have an iced caramel, caramel macchiato? Yeah. Iced caramel macchiato. For here or to go? Uh, to go. All right, that\'s it.',
+    txNote:'Same in all 3 Scribe runs, except run 1 heard the opening as "You have cold ice cream."',
+    hyp:'The drink name is said three times. The cashier says "What\'s that?" so the customer repeats it, then someone (probably the cashier) says "Iced caramel macchiato" back. Guess: Inkling counted a repeat as a second drink. "Oat" never shows up in the transcript, so it may be made up, unless a background voice says it.',
+    targets:['2 × (where does a second drink come from?)','oat (does anyone say "oat"?)']
+  },
+  {
+    id:'rec25-11', len:22,
+    gold:'1 × matcha latte, iced + unsweetened',
+    inkling:['<span class="wrong">2 ×</span> matcha latte, iced + cup  (run 1)',
+             '1 × matcha latte, iced + cup  (run 2)',
+             'clarify: <span class="wrong">2 ×</span> matcha latte, iced + cup  (run 3)'],
+    reply:'"Two iced matcha lattes to go with sweetener, got it."',
+    others:'No other model put 2 × on this clip. But every model failed this clip in every run, and most of them read back "with sweetener". That is a warning sign about the answer key, see the extra question below.',
+    tx:'Hello. Hi. Can I just get a matcha latte, please? Iced matcha? Yeah. Just, uh, iced matcha. Matcha. Yeah. Just a regular matcha, right? Mm-hmm. No sweetener, nothing? Uh, can I get a sweetener? All right.',
+    txNote:'Same in all 3 Scribe runs (small wording differences).',
+    hyp:'"Matcha" is said four or five times, split between the customer and the cashier checking the order. Same guess as 04: a repeat counted as a second drink. Separately, the transcript says the customer ASKED FOR sweetener after "No sweetener, nothing?", but the answer key says unsweetened. The answer key may be wrong.',
+    targets:['2 × (where does a second drink come from?)'],
+    extra:{q:'Answer key check: after the cashier asks about sweetener, does the customer want sweetener or not?', opts:['Wants sweetener (answer key is wrong)','No sweetener (answer key is right)','Can\'t tell']}
+  },
+  {
+    id:'rec25-14', len:11,
+    gold:'1 × cappuccino',
+    inkling:['1 × cappuccino + <span class="wrong">1 × latte</span>  (run 1)',
+             '1 × cappuccino + <span class="wrong">almond</span>  (run 2)',
+             '1 × cappuccino + <span class="wrong">almond</span>  (run 3)'],
+    reply:'"One hot cappuccino and one latte, is that right?" / "One hot cappuccino with almond milk."',
+    others:'No other model added a latte or almond milk. 17 of the other 18 tickets were exactly right (one was blank).',
+    tx:'Run 1: Can I have a hot cappuccino? With milk? Uh, no.\nRuns 2 and 3: Hi, can I have a hot cappuccino? Sure. Anything else? Uh, no.',
+    txNote:'The Scribe runs disagree on the middle line: "With milk?" or "Sure. Anything else?". This is the line to listen to.',
+    hyp:'If the cashier says "With milk?" and the customer says "no", Inkling may have taken the cashier\'s question as an order (milk turned into latte or almond milk). If the cashier actually says "Anything else?", nobody mentions milk and Inkling made it up.',
+    targets:['latte (does anyone say "latte" or "milk"?)','almond (does anyone say "almond"?)']
+  }
+];
+
+const GROUPS = [
+  'A. Another voice said it (cashier repeating back, or someone in line)',
+  'B. The customer said something ambiguous (a mishearing)',
+  'C. Nobody said it (the model made it up)',
+  'Can\'t tell'
+];
+
+const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+const save = () => localStorage.setItem(KEY, JSON.stringify(saved));
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function field(name, label, kind='text', ph='') {
+  const v = esc(saved[name] || '');
+  return `<div class="q"><b>${label}</b>${kind==='area'
+    ? `<textarea data-k="${name}" placeholder="${esc(ph)}">${v}</textarea>`
+    : `<input type="text" data-k="${name}" placeholder="${esc(ph)}" value="${v}">`}</div>`;
+}
+function radios(name, label, opts) {
+  return `<div class="q"><b>${label}</b>${opts.map(o =>
+    `<label class="opt"><input type="radio" name="${name}" data-k="${name}" value="${esc(o)}" ${saved[name]===o?'checked':''}> ${esc(o)}</label>`).join('')}</div>`;
+}
+
+document.getElementById('clips').innerHTML = CLIPS.map((c, n) => {
+  const audio = `
+    <audio controls preload="metadata" id="a-${c.id}" src="../../dataset/${c.id}/environment/clip.mp3"></audio>
+    <div class="speed" data-a="a-${c.id}">Speed: ${[0.5,0.75,1].map(s=>`<button data-s="${s}" class="${s===1?'on':''}">${s}×</button>`).join('')}</div>
+    <div class="jump" data-a="a-${c.id}">Back: <button data-j="-5">−5 s</button><button data-j="-2">−2 s</button></div>`;
+  if (BLIND) return `<section class="card"><h2>Clip ${n+1} <span class="note">(${c.len} s)</span></h2>${audio}
+    ${field(c.id+'/blind_transcript','Everything you hear, in order. Start each line with who says it.','area','customer: ...\ncashier: ...\nsomeone else: ...')}
+    ${field(c.id+'/blind_count','How many drinks does the customer end up ordering, and what are they?')}
+    ${field(c.id+'/blind_notes','Anything else? (background voices, words you weren\'t sure of)','area')}</section>`;
+  return `<section class="card">
+    <h2>${c.id} <span class="note">(${c.len} s)</span></h2>
+    ${audio}
+    <div class="row">
+      <div>
+        <div class="lbl">Answer key</div><div class="gold">${c.gold}</div>
+        <div class="lbl">Inkling's tickets</div>${c.inkling.map(x=>`<div>${x}</div>`).join('')}
+        <div class="lbl">Inkling said out loud</div><div>${c.reply}</div>
+        <div class="lbl">Other models on this clip</div><div class="note">${c.others}</div>
+      </div>
+      <div>
+        <div class="lbl">Machine transcript (no speaker labels, may be wrong)</div><div class="tx">${esc(c.tx)}</div>
+        <div class="note">${c.txNote}</div>
+        <div class="lbl">Our guess, to confirm or reject</div><div class="hyp">${c.hyp}</div>
+      </div>
+    </div>
+    ${c.targets.map((t,i) => `
+      <div class="lbl" style="margin-top:22px">Wrong item ${i+1}: ${esc(t)}</div>
+      ${field(`${c.id}/t${i}/time`,'Timestamp (or "none")','text','e.g. 0:14')}
+      ${field(`${c.id}/t${i}/who`,'Who says it','text','customer / cashier / someone in line / nobody')}
+      ${field(`${c.id}/t${i}/words`,'Exact words you hear','text','e.g. "iced caramel macchiato?" (cashier, checking)')}
+      ${radios(`${c.id}/t${i}/group`,'Which group?',GROUPS)}`).join('')}
+    ${c.extra ? radios(c.id+'/extra', c.extra.q, c.extra.opts) : ''}
+    ${field(c.id+'/notes','Other notes','area')}
+  </section>`;
+}).join('');
+
+document.addEventListener('input', e => {
+  const k = e.target.dataset.k; if (!k) return;
+  saved[k] = e.target.value; save();
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const host = b.parentElement.dataset.a; if (!host) return;
+  const a = document.getElementById(host);
+  if (b.dataset.s) { a.playbackRate = +b.dataset.s; b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on', x===b)); }
+  if (b.dataset.j) a.currentTime = Math.max(0, a.currentTime + +b.dataset.j);
+});
+
+document.getElementById('copy').onclick = async () => {
+  const lines = [BLIND ? '# Blind listen (second listener)' : '# Ear check results (Gabe)'];
+  CLIPS.forEach((c, n) => {
+    lines.push('', `## ${BLIND ? 'Clip '+(n+1)+' ('+c.id+')' : c.id}`);
+    Object.keys(saved).filter(k => k.startsWith(c.id+'/')).sort().forEach(k => {
+      if (saved[k]) lines.push(`- ${k.slice(c.id.length+1)}: ${saved[k].replace(/\n/g,' / ')}`);
+    });
+  });
+  const text = lines.join('\n');
+  try { await navigator.clipboard.writeText(text); document.getElementById('copy').textContent = 'Copied'; }
+  catch { prompt('Copy this:', text); }
+  setTimeout(() => document.getElementById('copy').textContent = 'Copy results', 1500);
+};
+document.getElementById('reset').onclick = () => {
+  for (const k in saved) delete saved[k]; save(); location.reload();
+};
+</script>
+</body>
+</html>
