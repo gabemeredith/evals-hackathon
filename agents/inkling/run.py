@@ -46,9 +46,12 @@ def main():
     ]
     from openai import OpenAI
     t0 = time.time()
+    kw = {"max_tokens": 8000}
+    if "Inkling-Small" not in os.environ["MODEL"]:
+        kw["temperature"] = 0  # Inkling-Small rejects sampling params
     r = OpenAI(base_url=os.environ["TINKER_BASE_URL"], timeout=600,
                api_key=os.environ["TINKER_API_KEY"]).chat.completions.create(
-        model=os.environ["MODEL"], temperature=0, max_tokens=8000,
+        model=os.environ["MODEL"], **kw,
         messages=[{"role": "user", "content": content}])
     raw = r.choices[0].message.content or ""
     print(f"model ({time.time() - t0:.1f}s, usage {r.usage}): {raw[:800]}", file=sys.stderr)

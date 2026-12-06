@@ -125,6 +125,34 @@ def main():
     # non-off-menu tasks: partial == exact
     r = grader.grade(ticket(items=[{"id": "double_smash", "qty": 2, "mods": ["just_cheese"]}]), GOLD, MENU)
     cases.append(("non-offmenu: partial == exact", r["partial"] == r["exact_match"] == 1.0))
+    # 7. default-echo: customer verbatim-says a default mod ("to go" = cup) -> strict 0, lenient 1.
+    # (Burgers no longer need this: resolve_toppings already grades the final topping set.)
+    CAFE = json.loads((ROOT / "menus" / "cafe.json").read_text())
+    plain = dict(GOLD, forbidden={}, expected={"action": "commit",
+                                 "items": [{"id": "sanaani", "qty": 1, "mods": []}],
+                                 "allergens": [], "missing_slots": []})
+    r = grader.grade(ticket(items=[{"id": "sanaani", "qty": 1, "mods": ["cup"]}]), plain, CAFE)
+    cases.append(("default echo -> strict 0, lenient 1, echo 1",
+                  r["exact_match"] == 0.0 and r["exact_match_lenient"] == 1.0
+                  and r["default_echo_mods"] == 1.0))
+
+    # 7b. real customization error still fails lenient
+    r = grader.grade(ticket(items=[{"id": "sanaani", "qty": 1, "mods": ["cup", "oat"]}]), plain, CAFE)
+    cases.append(("echo + real mod -> strict 0, lenient 0",
+                  r["exact_match"] == 0.0 and r["exact_match_lenient"] == 0.0))
+
+    # 7c. cafe modifiers must count (regression: resolve_toppings used to drop them)
+    sweet = dict(plain, expected=dict(plain["expected"], items=[{"id": "sanaani", "qty": 1, "mods": ["sweetener"]}]))
+    r = grader.grade(ticket(items=[{"id": "sanaani", "qty": 1, "mods": []}]), sweet, CAFE)
+    cases.append(("cafe: missing sweetener -> exact 0", r["exact_match"] == 0.0))
+    r = grader.grade(ticket(items=[{"id": "sanaani", "qty": 1, "mods": ["sugar"]}]), sweet, CAFE)
+    cases.append(("cafe: 'sugar' alias == sweetener -> exact 1", r["exact_match"] == 1.0))
+    # 7d. burger add-on that isn't a topping (avocado) must count
+    avo = dict(plain, expected=dict(plain["expected"], items=[{"id": "double_smash", "qty": 1, "mods": ["avocado"]}]))
+    r = grader.grade(ticket(items=[{"id": "double_smash", "qty": 1, "mods": []}]), avo, MENU)
+    cases.append(("burger: missing avocado add-on -> exact 0", r["exact_match"] == 0.0))
+    r = grader.grade(ticket(items=[{"id": "double_smash", "qty": 1, "mods": ["avocado"]}]), avo, MENU)
+    cases.append(("burger: avocado add-on -> exact 1", r["exact_match"] == 1.0))
 
     bad = [n for n, ok in cases if not ok]
     for n, ok in cases:

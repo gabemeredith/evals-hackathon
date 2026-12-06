@@ -308,7 +308,7 @@ function App({D}){
 
   <h3 id="s123">1.2.3 Define what "good" means</h3>
   <p><b>Optimal behaviour:</b> a perfect model tells who is speaking (diarization), keeps an internal state of the customer's order as it changes, and remembers the customer's preferences, such as allergens, for the whole order.</p>
-  <p><b>How we know each task is passable:</b> every task was checked by one of us, confirming that a person could hear the audio and make a clear decision. So 100% is the ceiling for the benchmark. The Qahwah answer keys still await a second listener.</p>
+  <p><b>How we know each task is passable:</b> every task was checked by one of us, confirming that a person could hear the audio and make a clear decision. So 100% is the ceiling for the benchmark. A second listening pass over the Qahwah keys corrected four answer keys (a missed avocado add-on, and three modifiers the customer explicitly asked for: oat milk, sweetener, whole milk). Every real-world score is graded against the corrected keys.</p>
 
   <h3 id="s125">1.2.5 Why this eval captures the capability</h3>
   <div class="panel scroll"><table class="t txt"><tbody>
@@ -318,7 +318,7 @@ function App({D}){
       ["Representative","Two real venues (burgers and a Yemeni coffee house), real crowds, and three noise levels on the acted set. Weak spot: the acted set is one speaker."],
       ["Unbiased","Mostly. Refusing everything passes 12 of the 27 single-smash tasks (see 1.2.8)."],
       ["Full score range","An empty ticket scores 0% on both sets, and the best real-world score is 57.9%, so the range is far from saturated."],
-      ["Practical","One full 87-task run takes 6 to 11 minutes. We did not log spend per run."]].map(r=>html`<tr key=${r[0]}><td style=${{width:"11em"}}><b>${r[0]}</b></td><td>${r[1]}</td></tr>`)}
+      ["Practical","One full 87-task run takes 6 to 11 minutes. Across all runs we estimate roughly 3,150 task rollouts and about $80 to $120 of API spend, mostly the speech-to-speech sessions."]].map(r=>html`<tr key=${r[0]}><td style=${{width:"11em"}}><b>${r[0]}</b></td><td>${r[1]}</td></tr>`)}
   </tbody></table></div>
 
   <h3 id="s127">1.2.7 Scoring</h3>
@@ -356,9 +356,9 @@ function App({D}){
     <li><b>Losing customizations in noise.</b> Toppings drop off or move to the wrong burger. Per-item customization fails ${pct(1-famAvg("custom"))} of the time, like Muse Spark's heavy-noise example in 1.2.1.</li>
     <li><b>Missing the cashier's add-on.</b> On the real SMPL tape no system caught the cashier adding avocado to an order: 0 of 6 systems.</li>
   </ul>
-  <p><b>Does the eval separate models?</b> Yes at the extremes. On the acted set the spread from best (${pct(best.p)}) to worst (${pct(worst.p)}) is ${((best.p-worst.p)*100).toFixed(0)} points, wider than either interval (about ±${(50*(best.ci[1]-best.ci[0])).toFixed(0)} points). Neighbours overlap, so we claim tiers, not exact places.</p>
-  <p><b>Total spend and time:</b> spend was not logged per run. The seven acted-set runs took ${totalMin.toFixed(0)} minutes of wall-clock time in total.</p>
-  <div class="note">What changed on the way: our first run scored every voice agent 0 on off-menu orders, because our prompt told them to escalate and their tools had no reply field. After the fix GPT-Realtime-2.1 went from 41 to 67 of 87. Not scored: ElevenLabs (harness bug) and Gemini Live on the newest runs (API quota ran out).</div>
+  <p><b>Does the eval separate models?</b> Yes at the extremes. On the acted set the spread from best (${pct(best.p)}) to worst (${pct(worst.p)}) is ${((best.p-worst.p)*100).toFixed(0)} points, wider than either interval (about ±${(50*(best.ci[1]-best.ci[0])).toFixed(0)} points). Neighbours overlap, so we claim tiers, not exact places. On the 19 real orders, Gemini Live over Inkling is 8/0 discordant (exact McNemar p=0.008).</p>
+  <p><b>Total spend and time:</b> about $80 to $120 across all runs (estimated, not logged per run). The seven acted-set runs took ${totalMin.toFixed(0)} minutes of wall-clock time in total.</p>
+  <div class="note">What changed on the way: our first run scored every voice agent 0 on off-menu orders, because our prompt told them to escalate and their tools had no reply field. After the fix GPT-Realtime-2.1 went from 41 to 67 of 87. Not scored: ElevenLabs. On the hosted sandbox its sessions stream the clip but return no tool call, so every answer lands as an empty escalate. We treat that as a harness limitation, not a model score. Gemini Live's real-world score comes from an earlier clean run (a key-quota issue hit one later sweep).</div>
   <p class="faint" style=${{fontSize:13,marginTop:30}}>Real-world scores: team scoreboard, real@6 corrected answer key. Acted and 3-run scores: stored results of each run.</p>
   </div>`;
 }

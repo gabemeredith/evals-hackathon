@@ -234,6 +234,13 @@
     "plain burger"
    ],
    "sets": []
+  },
+  "avocado": {
+   "aliases": [
+    "avocado",
+    "with avocado",
+    "add avocado"
+   ]
   }
  },
  "slots": [
@@ -252,5 +259,5 @@
   "sold_out_items": [],
   "notes": "Off-menu items: do NOT ring them up; tell the customer in the reply (e.g. 'sorry, we don't have that'). Escalate only impossible or prank requests, or quantities above 25. Burgers default to cheese + grilled onions + pickles + Smpl sauce; 'just cheese' means cheese only. Smpl Meal needs a drink choice (Coke, Coke Zero, Sprite). No single/smaller burger exists; no gluten-free bun, shakes, chicken, or onion rings."
  },
- "mods_rule": "mods records ONLY non-default changes: removals (no_*), additions (extra_*), or explicit choices (just_cheese, size/milk picks). Items already include their `defaults` \u2014 never list standard build toppings."
+ "mods_rule": "mods records ONLY non-default changes: removals (no_*), additions (extra_*), or explicit choices (just_cheese, size/milk picks). Items already include their `defaults` — never list standard build toppings."
 }

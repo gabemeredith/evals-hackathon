@@ -140,6 +140,18 @@ def check(dataset_dir, menus_dir=MENUS):
     for bad in dataset_dir.rglob("*"):
         if bad.suffix.lower() in (".wav", ".m4a", ".aiff", ".flac"):
             fails.append(f"raw audio in dataset: {bad}")
+
+    # 10. No-transcript policy: the audio rung must never carry transcripts.
+    #     (dataset-oracle/ is the control rung where transcript.txt is the input.)
+    if dataset_dir.name != "dataset-oracle":
+        for bad in dataset_dir.rglob("*transcript*"):
+            fails.append(f"transcript leaked into audio dataset: {bad}")
+        for tasks_yaml in (ROOT / "data" / "real").glob("*/tasks.yaml"):
+            import yaml as _y
+            for s in _y.safe_load(tasks_yaml.read_text()).get("tasks", []):
+                if "transcript" in s:
+                    fails.append(f"{s.get('id')}: transcript field in tasks.yaml "
+                                 "(keep transcripts in transcripts/<id>.txt only)")
     gi = (ROOT / ".gitignore").read_text() if (ROOT / ".gitignore").exists() else ""
     if "wav" not in gi and "m4a" not in gi and "data/real" not in gi:
         fails.append(".gitignore does not cover raw recordings (data/real clips)")

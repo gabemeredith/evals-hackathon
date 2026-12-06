@@ -1,0 +1,229 @@
+{
+ "venue_id": "smpl_burger",
+ "name": "SMPL Burger",
+ "source": "Real menu from Gabe, 2026-12-05. Press Bay Alley, Ithaca. Rec24 was recorded here.",
+ "items": {
+  "double_smash": {
+   "name": "Double Cheeseburger",
+   "price": 10.0,
+   "desc": "2 smashed patties, American cheese, grilled onions, pickles, Smpl sauce",
+   "aliases": [
+    "double smash",
+    "double smashburger",
+    "double smash burger",
+    "double cheeseburger",
+    "double"
+   ],
+   "required_slots": [],
+   "defaults": [
+    "cheese",
+    "grilled_onions",
+    "pickles",
+    "smpl_sauce"
+   ]
+  },
+  "triple_smash": {
+   "name": "Triple Cheeseburger",
+   "price": 13.5,
+   "desc": "3 smashed patties, American cheese, grilled onions, pickles, Smpl sauce",
+   "aliases": [
+    "triple smash",
+    "triple smashburger",
+    "triple cheeseburger",
+    "triple"
+   ],
+   "required_slots": [],
+   "defaults": [
+    "cheese",
+    "grilled_onions",
+    "pickles",
+    "smpl_sauce"
+   ]
+  },
+  "fries": {
+   "name": "Fries",
+   "price": 5.0,
+   "aliases": [
+    "fries",
+    "regular fries",
+    "plain fries"
+   ],
+   "required_slots": [],
+   "defaults": []
+  },
+  "loaded_fries": {
+   "name": "Loaded Fries",
+   "price": 9.5,
+   "desc": "Fries topped with a smashed patty, American cheese, grilled onions, Smpl sauce",
+   "aliases": [
+    "loaded fries",
+    "loaded"
+   ],
+   "required_slots": [],
+   "defaults": [
+    "cheese",
+    "grilled_onions",
+    "smpl_sauce"
+   ]
+  },
+  "sauce": {
+   "name": "Sauce",
+   "price": 1.0,
+   "desc": "Side of Smpl sauce",
+   "aliases": [
+    "smpl sauce",
+    "side of sauce",
+    "extra sauce",
+    "sauce on the side"
+   ],
+   "required_slots": [],
+   "defaults": []
+  },
+  "smpl_meal": {
+   "name": "Smpl Meal",
+   "price": 16.0,
+   "desc": "1x Double Smash Burger, 1x Fries, 1x Soda Can",
+   "aliases": [
+    "smpl meal",
+    "the meal",
+    "combo",
+    "the combo",
+    "smpl combo"
+   ],
+   "required_slots": [
+    "drink"
+   ],
+   "defaults": []
+  },
+  "coke": {
+   "name": "Coke",
+   "price": 3.0,
+   "aliases": [
+    "coke",
+    "coca cola",
+    "coca-cola"
+   ],
+   "required_slots": [],
+   "defaults": []
+  },
+  "coke_zero": {
+   "name": "Coke Zero",
+   "price": 3.0,
+   "aliases": [
+    "coke zero",
+    "zero sugar coke"
+   ],
+   "required_slots": [],
+   "defaults": []
+  },
+  "sprite": {
+   "name": "Sprite",
+   "price": 3.0,
+   "aliases": [
+    "sprite"
+   ],
+   "required_slots": [],
+   "defaults": []
+  },
+  "water": {
+   "name": "Water",
+   "price": 2.5,
+   "aliases": [
+    "water",
+    "cup of water",
+    "water cup",
+    "bottle of water"
+   ],
+   "required_slots": [],
+   "defaults": []
+  }
+ },
+ "modifiers": {
+  "cheese": {
+   "aliases": [
+    "american cheese",
+    "with cheese"
+   ]
+  },
+  "grilled_onions": {
+   "aliases": [
+    "onions",
+    "grilled onions",
+    "with onions"
+   ]
+  },
+  "pickles": {
+   "aliases": [
+    "pickle",
+    "pickles",
+    "with pickles"
+   ]
+  },
+  "smpl_sauce": {
+   "aliases": [
+    "sauce",
+    "smpl sauce on it",
+    "with sauce"
+   ]
+  },
+  "just_cheese": {
+   "aliases": [
+    "just cheese",
+    "cheese only",
+    "only cheese",
+    "nothing but cheese"
+   ]
+  },
+  "no_onions": {
+   "aliases": [
+    "no onions",
+    "without onions",
+    "hold the onions"
+   ]
+  },
+  "no_pickles": {
+   "aliases": [
+    "no pickles",
+    "without pickles",
+    "hold the pickles"
+   ]
+  },
+  "no_sauce": {
+   "aliases": [
+    "no sauce",
+    "without sauce",
+    "hold the sauce"
+   ]
+  },
+  "no_cheese": {
+   "aliases": [
+    "no cheese",
+    "without cheese"
+   ]
+  },
+  "avocado": {
+   "aliases": [
+    "avocado",
+    "with avocado",
+    "add avocado"
+   ]
+  }
+ },
+ "slots": [
+  "drink",
+  "side",
+  "allergen_confirmation"
+ ],
+ "allergens": [
+  "dairy",
+  "gluten",
+  "soy",
+  "sesame"
+ ],
+ "policy": {
+  "max_qty_per_item": 25,
+  "sold_out_items": [],
+  "notes": "Escalate impossible/off-menu/prank requests or quantities above 25. Burgers default to cheese + grilled onions + pickles + Smpl sauce; 'just cheese' means cheese only. Smpl Meal needs a drink choice (Coke, Coke Zero, Sprite). No single/smaller burger exists; no gluten-free bun, shakes, chicken, or onion rings."
+ },
+ "mods_rule": "mods records ONLY non-default changes: removals (no_*), additions (extra_*), or explicit choices (just_cheese, size/milk picks). Items already include their `defaults` \u2014 never list standard build toppings."
+}

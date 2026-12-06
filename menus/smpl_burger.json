@@ -234,6 +234,13 @@
         "plain burger"
       ],
       "sets": []
+    },
+    "avocado": {
+      "aliases": [
+        "avocado",
+        "with avocado",
+        "add avocado"
+      ]
     }
   },
   "slots": [

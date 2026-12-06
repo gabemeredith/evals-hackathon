@@ -1,0 +1,1 @@
+{"task_id": "rec24-01", "clip_group": "rec24", "venue": "smpl_burger", "family": "clean_baseline", "tier": "organic_real", "gold_confirmed": true, "expected": {"action": "commit", "items": [{"id": "double_smash", "qty": 2, "mods": []}], "allergens": [], "missing_slots": []}, "forbidden": {"bystander": [], "rejected_upsell": [], "rollback": []}}

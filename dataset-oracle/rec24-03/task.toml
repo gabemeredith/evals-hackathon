@@ -1,0 +1,30 @@
+schema_version = "1.3"
+
+[task]
+name = "put-the-evals-in-the-bag/rec24-03"
+
+[metadata]
+tier = "organic_real"
+tests = "Daughter gets just cheese; 'two / the same for my son' = qty 2 by reference. Customer explicitly lists every removal."
+gold_confirmed = true
+category = "ordering_for_others"
+
+[metadata.audio_conditions]
+source = "real"
+recording = "rec24"
+clip = "clips/rec24-03.wav"
+
+[metadata.valkyrie]
+verifier_result_file = "details.json"
+
+[agent]
+timeout_sec = 900.0
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 120.0
+
+[verifier.environment]
+cpus = 1.0
+memory_mb = 1024
+storage_mb = 1024

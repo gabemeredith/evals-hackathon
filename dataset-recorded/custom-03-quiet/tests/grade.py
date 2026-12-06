@@ -66,6 +66,8 @@ def resolve_toppings(mods, item, menu):
             build = (set(default_toppings(item)) if build is None else build) - {d["removes"]}
         elif d.get("topping"):
             build = ({m} if build is None else build | {m})
+        else:                           # a known non-topping mod (e.g. avocado add-on): keep it, it counts
+            other.add(m)
     if build is None:
         build = set(default_toppings(item))
     return tuple(sorted(build | other))
@@ -79,7 +81,10 @@ def canon_items(ticket_items, id_map, mod_map, menu=None):
             qty = int(it.get("qty", 1) or 1)
             mods = [mod_map.get(norm_text(m), norm_text(m)) for m in it.get("mods", []) or []]
             item = (menu or {}).get("items", {}).get(iid, {})
-            if default_toppings(item):
+            # Only burger-style builds (defaults made of topping modifiers) get resolved. A cafe drink's
+            # default "cup" is not a topping build, and resolving it would silently drop oat/sweetener/etc.
+            mdefs = (menu or {}).get("modifiers", {})
+            if any(mdefs.get(t, {}).get("topping") for t in default_toppings(item)):
                 mods = resolve_toppings(mods, item, menu)
             merged[(iid, tuple(sorted(mods)))] += qty
         except Exception:
@@ -93,6 +98,22 @@ UNAVAILABLE = re.compile(r"(do ?n.?t|do not|does ?n.?t|does not) (have|carry|ser
 
 def canon_list(vals, m):
     return sorted(m.get(norm_text(v), norm_text(v)) for v in vals or [])
+
+def drop_default_mods(items, menu):
+    """Remove emitted mods that equal the item's own default build.
+
+    Gold never lists defaults (locked rule), but a customer can literally say
+    "to go cup" / "with cheese" — a faithful agent then emits the default and
+    loses exact_match. The strict score keeps that honest; the lenient score
+    below isolates real customization errors from default-echoes."""
+    relaxed = Counter()
+    n_echo = 0
+    for (iid, mods), q in items.items():
+        defs = set(menu["items"].get(iid, {}).get("defaults") or [])
+        keep = tuple(m for m in mods if m not in defs)
+        n_echo += (len(mods) - len(keep))
+        relaxed[(iid, tuple(sorted(keep)))] += q
+    return relaxed, n_echo
 
 def grade(ticket, gold, menu):
     id_map, mod_map, slot_map, al_map = alias_map(menu)
@@ -137,6 +158,13 @@ def grade(ticket, gold, menu):
     else:  # escalate
         exact = (action == "escalate" and not got_items)
 
+    got_items_len, n_echo = drop_default_mods(got_items, menu)
+    if exp["action"] == "commit":
+        exact_lenient = float(action == "commit" and got_items_len == want_items
+                              and got_al == want_al)
+    else:
+        exact_lenient = float(exact)
+
     want_qty, got_qty = Counter(), Counter()
     for (iid, _), q in want_items.items():
         want_qty[iid] += q
@@ -176,6 +204,8 @@ def grade(ticket, gold, menu):
     return {
         "exact_match": float(exact),
         "partial": partial,
+        "exact_match_lenient": exact_lenient,
+        "default_echo_mods": float(n_echo),
         "item_qty_match": item_qty_match,
         "modifier_f1": modifier_f1,
         "attribution_errors": float(attribution_errors),
